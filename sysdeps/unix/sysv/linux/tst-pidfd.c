@@ -29,6 +29,7 @@
 #include <sys/pidfd.h>
 #include <sys/wait.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #define REMOTE_PATH "/dev/null"
@@ -172,14 +173,16 @@ do_test (void)
   /* Wait for second sigtimedwait.  */
   support_process_state_wait (pid, support_process_state_sleeping);
   {
-    siginfo_t info =
-      {
-	.si_signo = SIGUSR2,
-	.si_errno = EAGAIN,
-	.si_code = -10,
-	.si_pid = ppid,
-	.si_uid = puid
-      };
+    siginfo_t info;
+    /* For an unknown si_code the kernel requires the siginfo_t bytes past its
+       internal kernel_siginfo_t to be 0, and an initializer that only sets
+       some union members might not clear them.  */
+    memset (&info, 0, sizeof (info));
+    info.si_signo = SIGUSR2;
+    info.si_errno = EAGAIN;
+    info.si_code = -10;
+    info.si_pid = ppid;
+    info.si_uid = puid;
     TEST_COMPARE (pidfd_send_signal (pidfd, SIGUSR2, &info, 0), 0);
   }
 
