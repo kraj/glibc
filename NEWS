@@ -71,6 +71,9 @@ Security related changes:
   GLIBC-SA-2026-0005: gethostbyaddr and gethostbyaddr_r may incorrectly
   handle DNS response (CVE-2026-4437).
 
+  GLIBC-SA-2026-0006: gethostbyaddr and gethostbyaddr_r return invalid
+  DNS hostnames (CVE-2026-4438).
+
   GLIBC-SA-2026-0027: scanf %s and %[ one-byte buffer overflow in wide
   character conversion (CVE-2026-115819).
 
@@ -205,6 +208,8 @@ The following bugs are resolved with this release:
     uninitialized memory
   [34014] network: gethostbyaddr and gethostbyaddr_r may incorrectly
     handle DNS response (CVE-2026-4437)
+  [34015] network: gethostbyaddr and gethostbyaddr_r return invalid DNS
+    hostnames (CVE-2026-4438)
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
