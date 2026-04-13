@@ -60,6 +60,10 @@ The following CVEs were fixed in this release:
     Potential stack-based buffer clash during tilde expansion in wordexp
     (CVE-2026-6791)
 
+  GLIBC-SA-2026-0014
+    wordexp with WRDE_APPEND may result in an invalid call to free()
+    (CVE-2026-6368)
+
   GLIBC-SA-2026-0027
     scanf %s and %[ one-byte buffer overflow in wide character
     conversion (CVE-2026-115819)
@@ -163,6 +167,8 @@ The following bugs are resolved with this release:
     buflen and can overflow caller buffer (CVE-2026-5435)
   [34069] network: Buffer overread in ns_sprintrrf with corrupted RDATA
     field (CVE-2026-6238)
+  [34090] libc: wordexp WRDE_APPEND rollback restores stale we_wordv,
+    leading to invalid free in wordfree (CVE-2026-6368)
   [34091] libc: wordexp: unbounded alloca (strndupa) in parse_tilde
     (CVE-2026-6791)
   [34289] network: ns_sprintrrf uses p_class, p_type internally
