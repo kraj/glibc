@@ -41,6 +41,8 @@ The following bugs are resolved with this release:
     buflen and can overflow caller buffer (CVE-2026-5435)
   [34069] network: Buffer overread in ns_sprintrrf with corrupted RDATA
     field (CVE-2026-6238)
+  [34090] libc: wordexp WRDE_APPEND rollback restores stale we_wordv,
+    leading to invalid free in wordfree (CVE-2026-6368)
   [34091] libc: wordexp: unbounded alloca (strndupa) in parse_tilde
     (CVE-2026-6791)
   [34289] network: ns_sprintrrf uses p_class, p_type internally
