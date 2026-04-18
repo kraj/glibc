@@ -77,6 +77,9 @@ Security related changes:
   GLIBC-SA-2026-0007: iconv crash due to assertion failure with
   untrusted input (CVE-2026-4046).
 
+  GLIBC-SA-2026-0009: scanf %mc off-by-one heap buffer overflow
+  (CVE-2026-5450).
+
   GLIBC-SA-2026-0010: Potential buffer under-read in ungetwc
   (CVE-2026-5928).
 
@@ -216,6 +219,8 @@ The following bugs are resolved with this release:
     to internal while lack enough room (CVE-2026-4046)
   [33998] stdio: libio: ungetwc could be used to leak data on special
     conditions (CVE-2026-5928)
+  [34008] stdio: stdio-common: scanf %mc pattern will cause heap
+    overflow when width > 1024 (CVE-2026-5450)
   [34014] network: gethostbyaddr and gethostbyaddr_r may incorrectly
     handle DNS response (CVE-2026-4437)
   [34015] network: gethostbyaddr and gethostbyaddr_r return invalid DNS
