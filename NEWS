@@ -54,6 +54,9 @@ Security related changes:
   GLIBC-SA-2026-0003: wordexp with WRDE_REUSE and WRDE_APPEND may return
   uninitialized memory (CVE-2025-15281).
 
+  GLIBC-SA-2026-0009: scanf %mc off-by-one heap buffer overflow
+  (CVE-2026-5450).
+
   GLIBC-SA-2026-0010: Potential buffer under-read in ungetwc
   (CVE-2026-5928).
 
@@ -144,6 +147,8 @@ The following bugs are resolved with this release:
     uninitialized memory
   [33998] stdio: libio: ungetwc could be used to leak data on special
     conditions (CVE-2026-5928)
+  [34008] stdio: stdio-common: scanf %mc pattern will cause heap
+    overflow when width > 1024 (CVE-2026-5450)
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34752] libc: <sys/pidfd.h> not protected for C++
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
