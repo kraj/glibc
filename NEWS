@@ -52,6 +52,10 @@ The following CVEs were fixed in this release:
     Potential buffer overflow in ns_sprintrrf TSIG handling path
     (CVE-2026-5435)
 
+  GLIBC-SA-2026-0012
+    Buffer overread in ns_printrrf with corrupted RDATA field
+    (CVE-2026-6238)
+
   GLIBC-SA-2026-0027
     scanf %s and %[ one-byte buffer overflow in wide character
     conversion (CVE-2026-115819)
@@ -153,6 +157,8 @@ The following bugs are resolved with this release:
     overflow when width > 1024 (CVE-2026-5450)
   [34033] network: resolv/ns_print.c: ns_sprintrrf TSIG path bypasses
     buflen and can overflow caller buffer (CVE-2026-5435)
+  [34069] network: Buffer overread in ns_sprintrrf with corrupted RDATA
+    field (CVE-2026-6238)
   [34289] network: ns_sprintrrf uses p_class, p_type internally
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34752] libc: <sys/pidfd.h> not protected for C++
