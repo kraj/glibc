@@ -37,6 +37,8 @@ The following bugs are resolved with this release:
     conditions (CVE-2026-5928)
   [34008] stdio: stdio-common: scanf %mc pattern will cause heap
     overflow when width > 1024 (CVE-2026-5450)
+  [34033] network: resolv/ns_print.c: ns_sprintrrf TSIG path bypasses
+    buflen and can overflow caller buffer (CVE-2026-5435)
   [34289] network: ns_sprintrrf uses p_class, p_type internally
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34752] libc: <sys/pidfd.h> not protected for C++
