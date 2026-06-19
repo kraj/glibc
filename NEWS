@@ -225,6 +225,7 @@ The following bugs are resolved with this release:
     handle DNS response (CVE-2026-4437)
   [34015] network: gethostbyaddr and gethostbyaddr_r return invalid DNS
     hostnames (CVE-2026-4438)
+  [34289] network: ns_sprintrrf uses p_class, p_type internally
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
