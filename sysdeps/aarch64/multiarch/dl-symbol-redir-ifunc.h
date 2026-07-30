@@ -23,6 +23,7 @@ asm ("memcpy = __memcpy_generic");
 asm ("memset = __memset_generic");
 asm ("strlen = __strlen_generic");
 #ifndef SHARED
+asm ("strchr = __strchr_generic");
 asm ("memmove = __memmove_generic");
 asm ("memcmp = __memcmp_generic");
 #endif

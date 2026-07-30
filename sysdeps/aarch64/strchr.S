@@ -26,6 +26,10 @@
  * MTE compatible.
  */
 
+#ifndef STRCHR
+# define STRCHR strchr
+#endif
+
 #define srcin		x0
 #define chrin		w1
 #define result		x0
@@ -51,7 +55,7 @@
    zeroes gives the position of the matching byte if it is a multiple of 4.
    If it is not a multiple of 4, there was no match.  */
 
-ENTRY (strchr)
+ENTRY (STRCHR)
 	bic	src, srcin, 15
 	dup	vrepchr.16b, chrin
 	ld1	{vdata.16b}, [src]
@@ -109,6 +113,6 @@ L(end):
 	csel	result, result, xzr, eq
 	ret
 
-END (strchr)
-libc_hidden_builtin_def (strchr)
-weak_alias (strchr, index)
+END (STRCHR)
+libc_hidden_builtin_def (STRCHR)
+weak_alias (STRCHR, index)

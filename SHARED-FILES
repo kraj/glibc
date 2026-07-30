@@ -850,6 +850,8 @@ arm-optimized-routines:
   sysdeps/aarch64/stpcpy.S
   # string/aarch64/strchr-mte.S, revision 41e5ae5
   sysdeps/aarch64/strchr.S
+  # string/aarch64/strchr-sve2.S, revision 6712604
+  sysdeps/aarch64/multiarch/strchr_sve2.S
   # string/aarch64/strchrnul-mte.S, revision 41e5ae5
   sysdeps/aarch64/strchrnul.S
   # string/aarch64/strcmp.S, revision 41e5ae5

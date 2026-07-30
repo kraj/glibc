@@ -19,6 +19,8 @@ sysdep_routines += \
   memset_oryon1 \
   memset_sve_zva64 \
   memset_zva64 \
+  strchr_generic \
+  strchr_sve2 \
   strlen_asimd \
   strlen_generic \
   strlen_sve2 \
