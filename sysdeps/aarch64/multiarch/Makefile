@@ -21,6 +21,8 @@ sysdep_routines += \
   memset_zva64 \
   strchr_generic \
   strchr_sve2 \
+  strchrnul_generic \
+  strchrnul_sve2 \
   strlen_asimd \
   strlen_generic \
   strlen_sve2 \

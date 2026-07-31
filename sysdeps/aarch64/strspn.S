@@ -128,7 +128,7 @@ L(early):
 	mov	w1, w2
 	mov	fp, sp
 	mov	x19, x0
-	bl	__strchrnul
+	bl	HIDDEN_JUMPTARGET (__strchrnul)
 	sub	x0, x0, x19
 	ldr	x19, [sp, 16]
 	ldp	fp, lr, [sp], 32

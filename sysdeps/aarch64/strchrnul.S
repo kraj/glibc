@@ -26,6 +26,10 @@
  * MTE compatible.
  */
 
+#ifndef STRCHRNUL
+# define STRCHRNUL __strchrnul
+#endif
+
 #define srcin		x0
 #define chrin		w1
 #define result		x0
@@ -50,7 +54,7 @@
    which things occur in the original string, counting leading zeros identifies
    exactly which byte matched.  */
 
-ENTRY (__strchrnul)
+ENTRY (STRCHRNUL)
 	bic	src, srcin, 15
 	dup	vrepchr.16b, chrin
 	ld1	{vdata.16b}, [src]
@@ -93,6 +97,6 @@ L(end):
 	add	result, src, tmp1, lsr 2
 	ret
 
-END(__strchrnul)
-libc_hidden_def (__strchrnul)
-weak_alias (__strchrnul, strchrnul)
+END (STRCHRNUL)
+hidden_def (__strchrnul)
+weak_alias (STRCHRNUL, strchrnul)
