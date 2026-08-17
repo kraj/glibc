@@ -85,6 +85,12 @@ Security related changes:
   GLIBC-SA-2026-0021: Assertion failure in the DNS stub resolver with a
   long search domain (CVE-2026-8674).
 
+  GLIBC-SA-2026-0022: AT_SECURE programs may load attacker-controlled
+  code via $ORIGIN (CVE-2026-86805).
+
+  GLIBC-SA-2026-0023: AT_SECURE program buffer overflow via $ORIGIN
+  processing (CVE-2026-95818).
+
   GLIBC-SA-2026-0027: scanf %s and %[ one-byte buffer overflow in wide
   character conversion (CVE-2026-115819).
 
@@ -157,6 +163,9 @@ The following bugs are resolved with this release:
   [34091] libc: wordexp: unbounded alloca (strndupa) in parse_tilde
     (CVE-2026-6791)
   [34289] network: ns_sprintrrf uses p_class, p_type internally
+  [34360] dynamic-link: TOCTOU race condition in processing RPATH with
+    $ORIGIN DST for setuid/setgid binaries (CVE-2026-86805,
+    CVE-2026-95818)
   [34506] libc: Out-of-bounds stack array access in tdelete
     (CVE-2026-19542)
   [34510] locale: Buffer overflow in strfmon right-justification padding
