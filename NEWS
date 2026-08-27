@@ -64,6 +64,10 @@ The following CVEs were fixed in this release:
     wordexp with WRDE_APPEND may result in an invalid call to free()
     (CVE-2026-6368)
 
+  GLIBC-SA-2026-0017
+    Buffer overflow in strfmon and strfmon_l right-justification padding
+    (CVE-2026-19499)
+
   GLIBC-SA-2026-0018
     Stack-based out-of-bounds write in tdelete during tree rebalancing
     (CVE-2026-19542)
@@ -178,6 +182,8 @@ The following bugs are resolved with this release:
   [34289] network: ns_sprintrrf uses p_class, p_type internally
   [34506] libc: Out-of-bounds stack array access in tdelete
     (CVE-2026-19542)
+  [34510] locale: Buffer overflow in strfmon right-justification padding
+    (CVE-2026-19499)
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34752] libc: <sys/pidfd.h> not protected for C++
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
