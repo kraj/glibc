@@ -223,6 +223,7 @@ tests := \
   tst-setcontext8 \
   tst-setcontext9 \
   tst-setenv-environ \
+  tst-strfmon-bug34510 \
   tst-strfmon_l \
   tst-strfrom \
   tst-strfrom-locale \
