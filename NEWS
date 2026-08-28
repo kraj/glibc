@@ -72,6 +72,9 @@ The following CVEs were fixed in this release:
     Stack-based out-of-bounds write in tdelete during tree rebalancing
     (CVE-2026-19542)
 
+  GLIBC-SA-2026-0019
+    SHIFT_JISX0213 decoding may hang on crafted input (CVE-2026-77117)
+
   GLIBC-SA-2026-0027
     scanf %s and %[ one-byte buffer overflow in wide character
     conversion (CVE-2026-115819)
@@ -185,6 +188,8 @@ The following bugs are resolved with this release:
   [34510] locale: Buffer overflow in strfmon right-justification padding
     (CVE-2026-19499)
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
+  [34556] locale: SHIFT_JISX0213 converter hang in shift_jisx0213.c
+    (CVE-2026-77117)
   [34752] libc: <sys/pidfd.h> not protected for C++
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
