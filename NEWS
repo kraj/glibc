@@ -55,6 +55,8 @@ The following bugs are resolved with this release:
     (CVE-2026-77117)
   [34568] locale: EUC_JISX0213 converter hang in euc-jisx0213.c
     (CVE-2026-80489)
+  [34574] stdio: Buffer overflow in fopen ,ccs= argument processing
+    (CVE-2026-18374)
   [34752] libc: <sys/pidfd.h> not protected for C++
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
