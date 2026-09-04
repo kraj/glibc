@@ -67,6 +67,9 @@ Security related changes:
   GLIBC-SA-2026-0014: wordexp with WRDE_APPEND may result in an invalid
   call to free() (CVE-2026-6368).
 
+  GLIBC-SA-2026-0015: Buffer overflow in fopen mode argument processing
+  (CVE-2026-18374).
+
   GLIBC-SA-2026-0017: Buffer overflow in strfmon and strfmon_l
   right-justification padding (CVE-2026-19499).
 
@@ -157,6 +160,8 @@ The following bugs are resolved with this release:
     (CVE-2026-77117)
   [34568] locale: EUC_JISX0213 converter hang in euc-jisx0213.c
     (CVE-2026-80489)
+  [34574] stdio: Buffer overflow in fopen ,ccs= argument processing
+    (CVE-2026-18374)
   [34752] libc: <sys/pidfd.h> not protected for C++
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
