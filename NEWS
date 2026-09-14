@@ -89,6 +89,10 @@ Security related changes:
   GLIBC-SA-2026-0020
     EUC_JISX0213 decoding may hang on crafted input (CVE-2026-80489)
 
+  GLIBC-SA-2026-0021
+    Assertion failure in the DNS stub resolver with a long search domain
+    (CVE-2026-8674)
+
   GLIBC-SA-2026-0027
     scanf %s and %[ one-byte buffer overflow in wide character
     conversion (CVE-2026-115819)
@@ -127,6 +131,9 @@ The following bugs are resolved with this release:
     -D_FILE_OFFSET_BITS=64
   [30842] Stack read overflow in getaddrinfo in no-aaaa mode (CVE-2023-4527)
   [30843] potential use-after-free in getcanonname (CVE-2023-4806)
+  [31026] network: Reachable assertion in resolv_conf.c:570:
+    update_from_conf: Assertion `resolv_conf_matches (resp, conf)'
+    failed. (CVE-2026-8674)
   [31183] Wide stream buffer size reduced MB_LEN_MAX bytes after bug 17522 fix
   [31184] FAIL: elf/tst-tlsgap
   [31185] Incorrect thread point access in _dl_tlsdesc_undefweak and _dl_tlsdesc_dynamic
