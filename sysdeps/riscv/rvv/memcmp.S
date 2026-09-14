@@ -30,14 +30,14 @@
 #define num a2
 
 #define ivl a3
-#define temp a4
+#define char1 a4
+#define char2 a5
+#define offset t0
 
 #define ELEM_LMUL_SETTING m8
 #define vdata1 v0
 #define vdata2 v8
 #define vmask v16
-#define vtemp1 v16
-#define vtemp2 v24
 
 ENTRY (MEMCMP)
 .option push
@@ -51,9 +51,9 @@ L(loop):
 
     vmsne.vv vmask, vdata1, vdata2
     sub num, num, ivl
-    vfirst.m temp, vmask
+    vfirst.m offset, vmask
 
-    bgez temp, L(found)
+    bgez offset, L(found)
 
     add src1, src1, ivl
     add src2, src2, ivl
@@ -64,13 +64,13 @@ L(equal):
     li result, 0
     ret
 L(found):
-    vrgather.vx vtemp1, vdata1, temp
-    vrgather.vx vtemp2, vdata2, temp
-    vmv.x.s result, vtemp1
-    vmv.x.s temp, vtemp2
-    andi result, result, 0xff
-    andi temp, temp, 0xff
-    sub result, result, temp
+    /* src1/src2 still point at the chunk bases when this branch is taken,
+       so the differing bytes can be loaded directly.  */
+    add src1, src1, offset
+    add src2, src2, offset
+    lbu char1, 0(src1)
+    lbu char2, 0(src2)
+    sub result, char1, char2
     ret
 .option pop
 END (MEMCMP)
