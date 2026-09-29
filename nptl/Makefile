@@ -326,6 +326,7 @@ tests = \
   tst-pthread_exit-nothreads \
   tst-pthread_exit-nothreads-static \
   tst-robust-fork \
+  tst-robust-trylock-notrecoverable \
   tst-robustpi1 \
   tst-robustpi2 \
   tst-robustpi3 \

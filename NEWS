@@ -23,6 +23,7 @@ The following bugs were resolved with this release:
   [17142] locale: LANGUAGE environment variable processing and directory
     traversal
   [19341] ctype: Fallback initialization of TLS using relocations
+  [27458] nptl: pthread_mutex_trylock ENOTRECOVERABLE
   [28940] nss: __nss_database_get doesn't check for allocation failure
   [29190] Fix handling of symbol versions which hash to zero
   [30664] math: FAIL: math/test-double-fma
