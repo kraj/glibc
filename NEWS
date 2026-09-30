@@ -104,6 +104,9 @@ Security related changes:
     AT_SECURE program buffer overflow via $ORIGIN processing
     (CVE-2026-95818)
 
+  GLIBC-SA-2026-0024
+    One-byte overread in strncasecmp on Power8 (CVE-2026-97399)
+
   GLIBC-SA-2026-0027
     scanf %s and %[ one-byte buffer overflow in wide character
     conversion (CVE-2026-115819)
@@ -191,6 +194,8 @@ The following bugs are resolved with this release:
     (CVE-2026-18374)
   [34624] nscd: unbound alloca use in aicache and hostcache
     (CVE-2026-89092)
+  [34683] string: power8: one byte overread in strncasecmp
+    (CVE-2026-97399)
   [34752] libc: <sys/pidfd.h> not protected for C++
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
