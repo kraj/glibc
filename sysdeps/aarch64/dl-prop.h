@@ -56,6 +56,7 @@ _dl_process_gnu_property (struct link_map *l, int fd, uint32_t type,
 	return 0;
 
       unsigned int feature_1 = *(unsigned int *) data;
+      l->l_mach.feature_1 = feature_1;
       if (feature_1 & GNU_PROPERTY_AARCH64_FEATURE_1_BTI)
 	if (GLRO(dl_aarch64_cpu_features).bti)
 	  _dl_bti_protect (l, fd);
@@ -68,6 +69,26 @@ _dl_process_gnu_property (struct link_map *l, int fd, uint32_t type,
     }
   /* Continue.  */
   return 1;
+}
+
+/* The strings used in this function to describe each property
+   should be consistent with the output of readelf -n and
+   readelf -A.  The list of properties is space-delimited,
+   lower-case, and should use hyphens when more than one word
+   is required to describe a property.  */
+static inline void
+_dl_trace_print_target_info (const struct link_map *l)
+{
+  unsigned int feature_1 = l->l_mach.feature_1;
+  if (feature_1 == 0)
+    return;
+  _dl_printf (":");
+  if (feature_1 & GNU_PROPERTY_AARCH64_FEATURE_1_BTI)
+    _dl_printf (" bti");
+  if (feature_1 & GNU_PROPERTY_AARCH64_FEATURE_1_PAC)
+    _dl_printf (" pac");
+  if (feature_1 & GNU_PROPERTY_AARCH64_FEATURE_1_GCS)
+    _dl_printf (" gcs");
 }
 
 #endif /* _DL_PROP_H */

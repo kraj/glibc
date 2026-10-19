@@ -300,6 +300,7 @@ dl_main_state_init (struct dl_main_state *state)
   state->glibc_hwcaps_mask = NULL;
   state->mode = rtld_mode_normal;
   state->version_info = false;
+  state->target_info = false;
 }
 
 #ifndef HAVE_INLINED_SYSCALLS
@@ -1559,6 +1560,12 @@ dl_main (const ElfW(Phdr) *phdr,
 	    --_dl_argc;
 	    ++_dl_argv;
 	  }
+	else if (! strcmp (_dl_argv[1], "--target-info"))
+	  {
+	    state.target_info = true;
+	    --_dl_argc;
+	    ++_dl_argv;
+	  }
 	else if (strcmp (_dl_argv[1], "--help") == 0)
 	  {
 	    state.mode = rtld_mode_help;
@@ -2188,10 +2195,16 @@ dl_main (const ElfW(Phdr) *phdr,
 	  _exit (first != true);
 	}
       else if (! main_map->l_info[DT_NEEDED])
-	_dl_printf ("\tstatically linked\n");
+	{
+	  _dl_printf ("\tstatically linked");
+	  if (state.target_info)
+	    _dl_trace_print_target_info (main_map);
+	  _dl_printf ("\n");
+	}
       else
 	{
-	  for (l = state.mode_trace_program ? main_map : main_map->l_next;
+	  bool trace_program = state.mode_trace_program || state.target_info;
+	  for (l = trace_program ? main_map : main_map->l_next;
 	       l; l = l->l_next) {
 	    if (l->l_faked)
 	      /* The library was not found.  */
@@ -2199,16 +2212,26 @@ dl_main (const ElfW(Phdr) *phdr,
 	    else if (strcmp (l->l_libname->name, l->l_name) == 0)
 	      /* Print vDSO like libraries without duplicate name.  Some
 		 consumers depend of this format.  */
-	      _dl_printf ("\t%s (0x%0*zx)\n",
-			  DSO_FILENAME (l->l_libname->name),
-			  (int) sizeof l->l_map_start * 2,
-			  (size_t) l->l_map_start);
+	      {
+		_dl_printf ("\t%s (0x%0*zx)",
+			    DSO_FILENAME (l->l_libname->name),
+			    (int) sizeof l->l_map_start * 2,
+			    (size_t) l->l_map_start);
+	        if (state.target_info)
+		  _dl_trace_print_target_info (l);
+		_dl_printf ("\n");
+	      }
 	    else
-	      _dl_printf ("\t%s => %s (0x%0*zx)\n",
-			  DSO_FILENAME (l->l_libname->name),
-			  DSO_FILENAME (l->l_name),
-			  (int) sizeof l->l_map_start * 2,
-			  (size_t) l->l_map_start);
+	      {
+		_dl_printf ("\t%s => %s (0x%0*zx)",
+			    DSO_FILENAME (l->l_libname->name),
+			    DSO_FILENAME (l->l_name),
+			    (int) sizeof l->l_map_start * 2,
+			    (size_t) l->l_map_start);
+	        if (state.target_info)
+		  _dl_trace_print_target_info (l);
+		_dl_printf ("\n");
+	      }
 	  }
 	}
 
@@ -2700,7 +2723,8 @@ process_envvars_secure (struct dl_main_state *state)
       || GLRO(dl_lazy) != 1
       || GLRO(dl_bind_not) != 0
       || state->mode != rtld_mode_normal
-      || state->version_info)
+      || state->version_info
+      || state->target_info)
     _exit (5);
 
   return skip_env;

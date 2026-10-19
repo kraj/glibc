@@ -200,6 +200,7 @@ setting environment variables (which would be inherited by subprocesses).\n\
 DL_PROGRAM_FD_HELP "\
   --list-tunables       list all tunables with minimum and maximum values\n\
   --list-diagnostics    list diagnostics information\n\
+  --target-info         show target-specific information\n\
   --help                display this help and exit\n\
   --version             output version information and exit\n\
 \n\

@@ -25,4 +25,5 @@ struct link_map_machine
   bool bti_fail;	  /* Failed to enable Branch Target Identification.  */
   bool gcs;		  /* Guarded Control Stack marking.  */
   bool bti;		  /* Branch Target Identification marking.  */
+  unsigned int feature_1; /* GNU_PROPERTY_AARCH64_FEATURE_1_AND.  */
 };

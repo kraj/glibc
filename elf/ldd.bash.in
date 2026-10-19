@@ -29,8 +29,10 @@ TEXTDOMAINDIR=@TEXTDOMAINDIR@
 RTLDLIST=@RTLD@
 warn=
 bind_now=
+targetinfo=
 verbose=
 unused=
+ld_so_options=
 
 while test $# -gt 0; do
   case "$1" in
@@ -52,6 +54,7 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
   -r, --function-relocs   process data and function relocations
   -u, --unused            print unused direct dependencies
   -v, --verbose           print all information
+  -t, --target-info       print target-specific properties
 "
     printf $"For bug reporting instructions, please see:\\n%s.\\n" \
       "@REPORT_BUGS_TO@"
@@ -67,6 +70,11 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
   --function-relo | --function-reloc | --function-relocs)
     warn=yes
     bind_now=yes
+    shift
+    ;;
+  -t | --t | --ta | --tar | --targ | --targe | --target | \
+  --target- | --target-i | --target-in | --target-inf | --target-info)
+    targetinfo=yes
     shift
     ;;
   -v | --verb | --verbo | --verbos | --verbose)
@@ -100,6 +108,10 @@ nonelf ()
   # Maybe extra code for non-ELF binaries.
   return 1;
 }
+
+if test "$targetinfo" = yes; then
+  ld_so_options="--target-info"
+fi
 
 add_env="LD_TRACE_LOADED_OBJECTS=1 LD_WARN=$warn LD_BIND_NOW=$bind_now"
 add_env="$add_env LD_VERBOSE=$verbose"
@@ -173,7 +185,7 @@ warning: you do not have execution permission for" "\`$file'" >&2
       }
       ;;
     0|2)
-      try_trace "$RTLD" "$file" || result=1
+      try_trace "$RTLD" $ld_so_options "$file" || result=1
       ;;
     *)
       echo 'ldd:' ${RTLD} $"exited with unknown exit code" "($ret)" >&2

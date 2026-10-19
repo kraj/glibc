@@ -50,9 +50,20 @@ The @command{ld.so} program supports various options.  Options start
 Some of the supported options are listed below.
 
 @table @code
+@item --list
+List all dependencies of the program or module and how they are resolved.
 @item --list-diagnostics
 Print system diagnostic information in a machine-readable format.
 @xref{Dynamic Linker Diagnostics}.
+@item --target-info
+Print target-specific information related to the main program and its
+dependencies.  This option always lists the main program.  The information
+for a static PIE program is shown on the @samp{statically linked} line.
+@code{ld.so} and the vDSO will not have any information shown which means
+these dependencies are not checked.  This option is silently ignored unless
+listing dependencies is explicitly requested via @samp{--list} or
+@env{LD_TRACE_LOADED_OBJECTS}.  Currently, this option shows information
+only on AArch64.
 @end table
 
 @menu

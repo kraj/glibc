@@ -85,6 +85,11 @@ Major new features:
   lacks Shadow Stack (SHSTK) support, when SHSTK is enabled or may be
   enabled at startup.
 
+* The ldd tool has a new -t/--target-info option, and ld.so a new
+  --target-info option, that print target-specific information for the
+  main program and its dependencies.  Currently only AArch64 prints
+  this information (the BTI, PAC and GCS markings).
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir

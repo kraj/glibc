@@ -81,6 +81,11 @@ _dl_open_check (struct link_map *m, int dlopne_mode)
 #endif
 }
 
+static inline void __attribute__ ((always_inline))
+_dl_trace_print_target_info (const struct link_map *m)
+{
+}
+
 /* Check the GNU property and return its value.  It returns:
    -1: Skip this note.
     0: Stop checking.

@@ -99,6 +99,9 @@ struct dl_main_state
 
   /* True if information about versions has to be printed.  */
   bool version_info;
+
+  /* True if target-specific information needs to be printed.  */
+  bool target_info;
 };
 
 /* Helper function to invoke _dl_init_paths with the right arguments
