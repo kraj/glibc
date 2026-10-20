@@ -10,7 +10,8 @@ Version 2.45
 Major new features:
 
 * Additional optimized and correctly rounded mathematical functions have
-  been imported from the CORE-MATH project, in particular cbrt.
+  been imported from the CORE-MATH project, in particular cbrt and rsqrt
+  for both float and double format.
 
 * On Linux, the membarrier function has been added, along with the
   <sys/membarrier.h> header.  It issues memory barriers on a set of
