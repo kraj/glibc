@@ -12,6 +12,10 @@ Deprecated and removed features, and other changes affecting compatibility:
 * __rseq_size now denotes the size of the active rseq area (20 bytes
   initially), not the size of struct rseq (32 bytes initially).
 
+* The gettext functions now reject LANGUAGE values containing '/' or
+  equal to '..' for all programs.  Previously this check only applied
+  to SUID/SGID binaries.
+
 Security related changes:
 
 The following CVEs were fixed in this release:
@@ -99,6 +103,10 @@ The following CVEs were fixed in this release:
   GLIBC-SA-2026-0024
     One-byte overread in strncasecmp on Power8 (CVE-2026-97399)
 
+  GLIBC-SA-2026-0025
+    gettext: Directory traversal via the LANGUAGE environment variable
+    (CVE-2026-84243)
+
   GLIBC-SA-2026-0027
     scanf %s and %[ one-byte buffer overflow in wide character
     conversion (CVE-2026-115819)
@@ -123,6 +131,8 @@ The following CVEs were fixed in this release:
 
 The following bugs are resolved with this release:
 
+  [17142] locale: LANGUAGE environment variable processing and directory
+    traversal (CVE-2026-84243)
   [19341] ctype: Fallback initialization of TLS using relocations
   [19622] network: Support aliasing with struct sockaddr
   [27821] ungetc: Fix backup buffer leak on program exit
