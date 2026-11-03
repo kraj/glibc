@@ -340,6 +340,7 @@ LOCALES := \
   eo.UTF-8 \
   es_ES.UTF-8 \
   et_EE.UTF-8 \
+  eu_ES.UTF-8 \
   fa_IR.UTF-8 \
   fi_FI.UTF-8 \
   fil_PH.UTF-8 \
@@ -348,6 +349,7 @@ LOCALES := \
   fr_FR.UTF-8 \
   fur_IT.UTF-8 \
   gez_ER.UTF-8@abegede \
+  gl_ES.UTF-8 \
   ha_NG.UTF-8 \
   hr_HR.ISO-8859-2 \
   hr_HR.UTF-8 \

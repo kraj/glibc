@@ -133,6 +133,14 @@ en_US.ISO-8859-1	%#5n	123.45		 $   123.45
 en_US.ISO-8859-1	%#5n	-123.45		-$   123.45
 en_US.ISO-8859-1	%#5n	3456.781	 $ 3,456.78
 #
+# check Basque (Spain) has currency symbol after the amount
+eu_ES.UTF-8	%n	123.45		123,45 €
+eu_ES.UTF-8	%n	-123.45		-123,45 €
+#
+# check Galician (Spain) has currency symbol after the amount
+gl_ES.UTF-8	%n	123.45		123,45 €
+gl_ES.UTF-8	%n	-123.45		-123,45 €
+#
 # check all cs_precedes/sign_posn/sep_by_space combinations using
 # special test locales.  The six characters after the "_" indicate
 # these three values for positive and then negative quantities.
