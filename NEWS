@@ -122,6 +122,9 @@ Security related changes:
   GLIBC-SA-2026-0032: Double free after allocation failure in glob
   (CVE-2026-126765).
 
+  GLIBC-SA-2026-0033: Privilege escalation in AT_SECURE programs using
+  OUTPUT_CHARSET (CVE-2026-136270).
+
   GLIBC-SA-2026-0034: Double free after allocation failure in regcomp
   and regexec (CVE-2026-145112).
 
