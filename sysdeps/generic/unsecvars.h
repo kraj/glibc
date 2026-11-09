@@ -32,6 +32,7 @@
   "MALLOC_TRIM_THRESHOLD_\0"						      \
   "NIS_PATH\0"								      \
   "NLSPATH\0"								      \
+  "OUTPUT_CHARSET\0"							      \
   "RESOLV_HOST_CONF\0"							      \
   "RES_OPTIONS\0"							      \
   "TMPDIR\0"								      \
