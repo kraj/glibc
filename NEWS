@@ -140,6 +140,9 @@ The following bugs are resolved with this release:
     (CVE-2026-121758)
   [34922] math: AArch64: SVE tanf returns incorrect results when another
     lane requires scalar fallback
+  [34949] regex: check_matching() returns reg_errcode_t as a match
+    position on allocation failure with backreference patterns, causing
+    NULL/uninitialized deref in check_halt_state_context (SIGSEGV)
   [34989] stdio: Wide scanf %s and %[ write an extra null byte past the
     destination (CVE-2026-115819)
   [34991] regex: double free after partial realloc failure
