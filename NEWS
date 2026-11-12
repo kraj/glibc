@@ -158,6 +158,9 @@ The following bugs are resolved with this release:
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
     (CVE-2026-121758)
+  [34914] locale: iconv: IBM1390/IBM1399 encoders read up to 3 bytes
+    past the input buffer when the last complete character is a
+    combining base (CVE-2026-124024)
   [34949] regex: check_matching() returns reg_errcode_t as a match
     position on allocation failure with backreference patterns, causing
     NULL/uninitialized deref in check_halt_state_context (SIGSEGV)
@@ -259,6 +262,9 @@ Security related changes:
 
   GLIBC-SA-2026-0030: ISO-2022-CN-EXT decoder may read past input
   (CVE-2026-121758).
+
+  GLIBC-SA-2026-0031: IBM1390/IBM1399 encoders may read past input
+  (CVE-2026-124024).
 
   GLIBC-SA-2026-0032: Double free after allocation failure in glob
   (CVE-2026-126765).
