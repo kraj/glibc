@@ -12,6 +12,10 @@ Major new features:
 * Additional optimized and correctly rounded mathematical functions have
   been imported from the CORE-MATH project, in particular cbrt.
 
+* On Linux, the fchroot function has been added to <unistd.h>.  It
+  changes the root directory to the directory referred to by a file
+  descriptor.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir

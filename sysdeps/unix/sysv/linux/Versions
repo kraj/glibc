@@ -343,6 +343,9 @@ libc {
     mseal;
     openat2;
   }
+  GLIBC_2.45 {
+    fchroot;
+  }
   GLIBC_PRIVATE {
     # functions used in other libraries
     __syscall_rt_sigqueueinfo;
