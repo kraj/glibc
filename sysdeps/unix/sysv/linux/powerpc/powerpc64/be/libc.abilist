@@ -2924,6 +2924,7 @@ GLIBC_2.45 file_getattr F
 GLIBC_2.45 file_setattr F
 GLIBC_2.45 getxattrat F
 GLIBC_2.45 listxattrat F
+GLIBC_2.45 memfd_secret F
 GLIBC_2.45 open_tree_attr F
 GLIBC_2.45 posix_spawn_file_actions_addchdir F
 GLIBC_2.45 posix_spawn_file_actions_addfchdir F
