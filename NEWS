@@ -20,6 +20,11 @@ Major new features:
   It opens a mount tree as open_tree, and also changes the properties of
   the new mount as mount_setattr.
 
+* On Linux, the setxattrat, getxattrat, listxattrat, and removexattrat
+  functions have been added to <sys/xattr.h>.  They are variants of the
+  extended attribute functions which take a directory file descriptor
+  and AT_* flags, like openat.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir

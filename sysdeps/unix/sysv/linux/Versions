@@ -345,7 +345,11 @@ libc {
   }
   GLIBC_2.45 {
     fchroot;
+    getxattrat;
+    listxattrat;
     open_tree_attr;
+    removexattrat;
+    setxattrat;
   }
   GLIBC_PRIVATE {
     # functions used in other libraries
