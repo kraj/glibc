@@ -348,6 +348,8 @@ libc {
     file_getattr;
     file_setattr;
     getxattrat;
+    ioprio_get;
+    ioprio_set;
     listxattrat;
     memfd_secret;
     open_tree_attr;
