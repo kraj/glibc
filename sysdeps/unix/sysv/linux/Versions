@@ -345,6 +345,7 @@ libc {
   }
   GLIBC_2.45 {
     fchroot;
+    open_tree_attr;
   }
   GLIBC_PRIVATE {
     # functions used in other libraries

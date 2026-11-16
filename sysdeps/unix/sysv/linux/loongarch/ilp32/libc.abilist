@@ -2288,5 +2288,6 @@ GLIBC_2.44 write F
 GLIBC_2.44 writev F
 GLIBC_2.44 wscanf F
 GLIBC_2.45 fchroot F
+GLIBC_2.45 open_tree_attr F
 GLIBC_2.45 posix_spawn_file_actions_addchdir F
 GLIBC_2.45 posix_spawn_file_actions_addfchdir F
