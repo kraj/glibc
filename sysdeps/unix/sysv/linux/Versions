@@ -350,6 +350,7 @@ libc {
     getxattrat;
     listxattrat;
     open_tree_attr;
+    quotactl_fd;
     removexattrat;
     setxattrat;
   }

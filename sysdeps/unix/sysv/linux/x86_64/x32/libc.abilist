@@ -2798,5 +2798,6 @@ GLIBC_2.45 listxattrat F
 GLIBC_2.45 open_tree_attr F
 GLIBC_2.45 posix_spawn_file_actions_addchdir F
 GLIBC_2.45 posix_spawn_file_actions_addfchdir F
+GLIBC_2.45 quotactl_fd F
 GLIBC_2.45 removexattrat F
 GLIBC_2.45 setxattrat F
