@@ -350,6 +350,7 @@ libc {
     getxattrat;
     ioprio_get;
     ioprio_set;
+    listns;
     listxattrat;
     memfd_secret;
     open_tree_attr;

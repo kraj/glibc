@@ -183,6 +183,7 @@ sysdep_headers += \
   sys/kd.h \
   sys/klog.h \
   sys/mount.h \
+  sys/nsfs.h \
   sys/pci.h \
   sys/personality.h \
   sys/pidfd.h \
@@ -216,6 +217,7 @@ tests += \
   tst-gettid-kill \
   tst-ioprio \
   tst-linux-mremap1 \
+  tst-listns \
   tst-memfd_create \
   tst-memfd_secret \
   tst-misalign-clone \

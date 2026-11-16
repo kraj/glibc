@@ -39,6 +39,7 @@ ioprio_get	EXTRA	ioprio_get	i:ii	ioprio_get
 ioprio_set	EXTRA	ioprio_set	i:iii	ioprio_set
 klogctl		EXTRA	syslog		i:isi	klogctl
 lchown		-	lchown		i:sii	__lchown	lchown
+listns		EXTRA	listns		i:ppUU	listns
 listxattrat	EXTRA	listxattrat	i:iSUBU	listxattrat
 mincore		-	mincore		i:aUV	mincore
 mlock		-	mlock		i:bU	mlock

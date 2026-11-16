@@ -44,6 +44,11 @@ Major new features:
   with the <sys/ioprio.h> header.  They retrieve and set the I/O
   scheduling class and priority of processes.
 
+* On Linux, the listns function has been added, along with the
+  <sys/nsfs.h> header.  It lists the IDs of the namespaces the caller is
+  allowed to see, optionally only those of some types or owned by a user
+  namespace.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir

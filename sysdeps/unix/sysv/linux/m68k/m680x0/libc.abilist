@@ -2981,6 +2981,7 @@ GLIBC_2.45 file_setattr F
 GLIBC_2.45 getxattrat F
 GLIBC_2.45 ioprio_get F
 GLIBC_2.45 ioprio_set F
+GLIBC_2.45 listns F
 GLIBC_2.45 listxattrat F
 GLIBC_2.45 memfd_secret F
 GLIBC_2.45 open_tree_attr F
