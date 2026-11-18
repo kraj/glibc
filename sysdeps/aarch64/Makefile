@@ -29,7 +29,59 @@ $(objpfx)tst-audit27: $(objpfx)tst-audit27mod.so \
 $(objpfx)tst-audit27mod.so: $(libsupport)
 LDFLAGS-tst-audit27 += -Wl,-z,lazy
 tst-audit27-ENV = LD_AUDIT=$(objpfx)tst-auditmod27.so
+
+test-srcs += \
+  tst-ldd-target-info \
+  # test-srcs
+
+ifeq (yes,$(enable-static-pie))
+tests-static += \
+  tst-ldd-target-info-static \
+  # tests-static
 endif
+
+$(objpfx)tst-ldd-target-info: $(objpfx)tst-ldd-target-info-none.so
+modules-names += tst-ldd-target-info-none
+
+ifeq (yes,$(have-test-bti))
+$(objpfx)tst-ldd-target-info: $(objpfx)tst-ldd-target-info-bti.so
+modules-names += tst-ldd-target-info-bti
+CFLAGS-tst-ldd-target-info.o += -DHAS_BTI
+endif
+
+ifeq (yes,$(have-test-pac))
+$(objpfx)tst-ldd-target-info: $(objpfx)tst-ldd-target-info-pac.so
+modules-names += tst-ldd-target-info-pac
+CFLAGS-tst-ldd-target-info.o += -DHAS_PAC
+endif
+
+ifeq (yes,$(have-test-gcs))
+$(objpfx)tst-ldd-target-info: $(objpfx)tst-ldd-target-info-gcs.so
+modules-names += tst-ldd-target-info-gcs
+CFLAGS-tst-ldd-target-info.o += -DHAS_GCS
+endif
+
+tests-special += $(objpfx)tst-ldd-target-info.out
+$(objpfx)tst-ldd-target-info.out: \
+	$(addprefix $(..)sysdeps/aarch64/,tst-ldd-target-info.sh tst-ldd-target-info.awk) \
+	$(objpfx)tst-ldd-target-info
+	AWK=$(AWK) $(SHELL) $< $(objpfx)ld.so '$(test-wrapper-env)' '$(run-program-env)' '$(rpath-link)' \
+	  $(objpfx)tst-ldd-target-info \
+	  $(..)sysdeps/aarch64/tst-ldd-target-info.awk \
+	  '$(have-test-bti)' '$(have-test-pac)' '$(have-test-gcs)' > $@; $(evaluate-test)
+
+ifeq (yes,$(enable-static-pie))
+tests-special += $(objpfx)tst-ldd-target-info-static.out
+$(objpfx)tst-ldd-target-info-static.out: \
+	$(addprefix $(..)sysdeps/aarch64/,tst-ldd-target-info.sh tst-ldd-target-info-static.awk) \
+	$(objpfx)tst-ldd-target-info-static
+	AWK=$(AWK) $(SHELL) $< $(objpfx)ld.so '$(test-wrapper-env)' '$(run-program-env)' '$(rpath-link)' \
+	  $(objpfx)tst-ldd-target-info-static \
+	  $(..)sysdeps/aarch64/tst-ldd-target-info-static.awk \
+	  '$(have-test-bti)' '$(have-test-pac)' '$(have-test-gcs)' > $@; $(evaluate-test)
+endif
+
+endif # elf directory
 
 ifeq ($(subdir),elf)
 sysdep-rtld-routines += \

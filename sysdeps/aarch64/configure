@@ -340,6 +340,114 @@ else
 have-test-bti = no"
 fi
 
+# Check if compilers support PAC in branch protection:
+
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if compiler supports -mbranch-protection=pac-ret" >&5
+printf %s "checking if compiler supports -mbranch-protection=pac-ret... " >&6; }
+if test ${libc_cv_cc_pac+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) if { ac_try='${CC-cc} -Werror -mbranch-protection=pac-ret -xc /dev/null -S -o /dev/null'
+  { { eval echo "\"\$as_me\":${as_lineno-$LINENO}: \"$ac_try\""; } >&5
+  (eval $ac_try) 2>&5
+  ac_status=$?
+  printf '%s\n' "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; }
+then :
+  libc_cv_cc_pac=yes
+else case e in #(
+  e) libc_cv_cc_pac=no ;;
+esac
+fi ;;
+esac
+fi
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $libc_cv_cc_pac" >&5
+printf '%s\n' "$libc_cv_cc_pac" >&6; }
+if test "$TEST_CC" = "$CC"; then
+  libc_cv_test_cc_pac=$libc_cv_cc_pac
+else
+
+saved_CC="$CC"
+CC="$TEST_CC"
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if compiler supports -mbranch-protection=pac-ret in testing" >&5
+printf %s "checking if compiler supports -mbranch-protection=pac-ret in testing... " >&6; }
+if test ${libc_cv_test_cc_pac+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) if { ac_try='${CC-cc} -Werror -mbranch-protection=pac-ret -xc /dev/null -S -o /dev/null'
+  { { eval echo "\"\$as_me\":${as_lineno-$LINENO}: \"$ac_try\""; } >&5
+  (eval $ac_try) 2>&5
+  ac_status=$?
+  printf '%s\n' "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; }
+then :
+  libc_cv_test_cc_pac=yes
+else case e in #(
+  e) libc_cv_test_cc_pac=no
+ ;;
+esac
+fi ;;
+esac
+fi
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $libc_cv_test_cc_pac" >&5
+printf '%s\n' "$libc_cv_test_cc_pac" >&6; }
+
+CC="$saved_CC"
+
+fi
+
+
+# Check if toolchain is enabled to support PAC
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if toolchain is enabled to support PAC" >&5
+printf %s "checking if toolchain is enabled to support PAC... " >&6; }
+libc_elf_property=no
+cat > conftest.c <<EOF
+int foo (void) { return 42; }
+EOF
+if { ac_try='${CC-cc} $CFLAGS $CPPFLAGS $LDFLAGS
+		  -fPIC -shared -o conftest.so conftest.c
+		  1>&5'
+  { { eval echo "\"\$as_me\":${as_lineno-$LINENO}: \"$ac_try\""; } >&5
+  (eval $ac_try) 2>&5
+  ac_status=$?
+  printf '%s\n' "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; }
+then
+  if { ac_try='LC_ALL=C $READELF -n --wide conftest.so | grep "AArch64 feature: .*PAC" 1>&5'
+  { { eval echo "\"\$as_me\":${as_lineno-$LINENO}: \"$ac_try\""; } >&5
+  (eval $ac_try) 2>&5
+  ac_status=$?
+  printf '%s\n' "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; }
+  then
+    libc_elf_property=yes
+  else
+    libc_elf_property=no
+  fi
+fi
+rm -f conftest*
+if test $libc_elf_property = yes; then
+  libc_cv_pac_supported=yes
+else
+  libc_cv_pac_supported=no
+
+fi
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $libc_elf_property" >&5
+printf '%s\n' "$libc_elf_property" >&6; }
+
+if test $libc_cv_cc_pac = yes && \
+  test $libc_cv_test_cc_pac = yes && \
+  test $libc_cv_pac_supported = yes
+then
+  config_vars="$config_vars
+have-test-pac = yes"
+else
+  config_vars="$config_vars
+have-test-pac = no"
+fi
+
 # Check if compilers support GCS in branch protection:
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if compiler supports -mbranch-protection=gcs" >&5

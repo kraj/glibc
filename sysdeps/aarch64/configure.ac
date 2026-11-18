@@ -70,6 +70,35 @@ else
   LIBC_CONFIG_VAR([have-test-bti], [no])
 fi
 
+# Check if compilers support PAC in branch protection:
+LIBC_TRY_CC_AND_TEST_CC_OPTION(
+  [if compiler supports -mbranch-protection=pac-ret],
+  [-Werror -mbranch-protection=pac-ret],
+  libc_cv_cc_pac,
+  [libc_cv_cc_pac=yes],
+  [libc_cv_cc_pac=no],
+  libc_cv_test_cc_pac,
+  [libc_cv_test_cc_pac=yes],
+  [libc_cv_test_cc_pac=no]
+)
+
+# Check if toolchain is enabled to support PAC
+LIBC_CHECK_ELF_PROPERTY(
+  [if toolchain is enabled to support PAC],
+  [AArch64 feature: .*PAC],
+  [libc_cv_pac_supported=yes],
+  [libc_cv_pac_supported=no]
+)
+
+if test $libc_cv_cc_pac = yes && \
+  test $libc_cv_test_cc_pac = yes && \
+  test $libc_cv_pac_supported = yes
+then
+  LIBC_CONFIG_VAR([have-test-pac], [yes])
+else
+  LIBC_CONFIG_VAR([have-test-pac], [no])
+fi
+
 # Check if compilers support GCS in branch protection:
 LIBC_TRY_CC_AND_TEST_CC_OPTION(
   [if compiler supports -mbranch-protection=gcs],
