@@ -87,6 +87,11 @@ glibc {
       type: SIZE_T
       minval: 0
     }
+    realloc_zero {
+      type: INT_32
+      minval: 0
+      maxval: 1
+    }
   }
 
   rtld {

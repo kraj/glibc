@@ -1524,6 +1524,7 @@ struct malloc_par
   /* Maximum number of chunks in each bucket.  */
   size_t tcache_count;
 #endif
+  int realloc_zero;
 };
 
 /* There are several instances of this struct ("arenas") in this
@@ -1548,13 +1549,13 @@ static struct malloc_par mp_ =
   .mmap_threshold = DEFAULT_MMAP_THRESHOLD,
   .trim_threshold = DEFAULT_TRIM_THRESHOLD,
   .arena_test = sizeof (long) == 4 ? 2 : 8,
-  .thp_mode = thp_mode_unknown
+  .thp_mode = thp_mode_unknown,
 #if USE_TCACHE
-  ,
   .tcache_count = TCACHE_FILL_COUNT,
   .tcache_small_bins = TCACHE_SMALL_BINS,
   .tcache_max_bytes = MAX_TCACHE_SMALL_SIZE + 1,
 #endif
+  .realloc_zero = REALLOC_ZERO_BYTES_FREES,
 };
 
 /*
@@ -3092,15 +3093,14 @@ __libc_realloc (void *oldmem, size_t bytes)
   if (oldmem == NULL)
     return __libc_malloc (bytes);
 
-#if REALLOC_ZERO_BYTES_FREES
-  if (bytes == 0)
+  if (bytes > PTRDIFF_MAX || bytes == 0)
     {
-      __libc_free (oldmem); return NULL;
-    }
-#endif
+      if (bytes == 0)
+	{
+	  __libc_free (oldmem);
+	  return mp_.realloc_zero ? NULL : __libc_malloc (0);
+	}
 
-  if (bytes > PTRDIFF_MAX)
-    {
       __set_errno (ENOMEM);
       return NULL;
     }
@@ -4774,6 +4774,13 @@ do_set_hugetlb (size_t value)
   else if (value >= 2)
     __get_hugepage_config (value == 2 ? 0 : value, &mp_.hp_pagesize,
 			      &mp_.hp_flags);
+  return 0;
+}
+
+static __always_inline int
+do_set_realloc_zero (int32_t value)
+{
+  mp_.realloc_zero = value;
   return 0;
 }
 
