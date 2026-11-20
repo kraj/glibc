@@ -117,12 +117,13 @@ __FCVT_R (FLOAT_TYPE value, int ndigit, int *decpt, int *sign,
   if (left)
     {
       *decpt += left;
-      if ((ssize_t) --len > n)
-	{
-	  while (left-- > 0 && n < (ssize_t) len)
-	    buf[n++] = '0';
-	  buf[n] = '\0';
-	}
+      /* Not enough room for the trailing zeroes and the terminating null
+	 byte.  */
+      if ((size_t) n + (size_t) left >= len)
+	return -1;
+      while (left-- > 0)
+	buf[n++] = '0';
+      buf[n] = '\0';
     }
 
   return 0;

@@ -217,6 +217,21 @@ special (void)
       printf (NAME (FCVT_R) " with a too small buffer was successful.\n");
       support_record_failure ();
     }
+
+  res = FCVT_R (100.0, -2, &decpt, &sign, buf, 3);
+  if (res == 0)
+    {
+      printf (NAME (FCVT_R) " with insufficient room for trailing zeroes "
+	      "was successful.\n");
+      support_record_failure ();
+    }
+
+  res = FCVT_R (100.0, -2, &decpt, &sign, buf, 4);
+  if (res != 0 || strcmp (buf, "100") != 0 || decpt != 3)
+    {
+      printf (NAME (FCVT_R) " failed with an exactly sized buffer.\n");
+      support_record_failure ();
+    }
 }
 
 
