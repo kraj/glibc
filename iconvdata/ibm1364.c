@@ -66,9 +66,12 @@
 
 
 /* Since this is a stateful encoding we have to provide code which resets
-   the output state to the initial state.  This has to be done during the
-   flushing.  For the to-internal direction (FROM_DIRECTION is true),
-   there may be a pending character that needs flushing.  */
+   the output state to the initial state.  This has to be done during
+   the flushing.  In either direction there may be a pending character
+   that needs flushing: the second wide character of a combining
+   sequence in the to-internal direction, and a combining base
+   character that ended the input buffer in the from-internal
+   direction.  */
 #define EMIT_SHIFT_TO_INIT \
   if ((data->__statep->__count & ~7) != sb)				      \
     {									      \
@@ -91,19 +94,7 @@
 	    data->__statep->__count &= 7;				      \
 	}								      \
       else								      \
-	{								      \
-	  /* We are not in the initial state.  To switch back we have	      \
-	     to emit `SI'.  */						      \
-	  if (__glibc_unlikely (outbuf >= outend))			      \
-	    /* We don't have enough room in the output buffer.  */	      \
-	    status = __GCONV_FULL_OUTPUT;				      \
-	  else								      \
-	    {								      \
-	      /* Write out the shift sequence.  */			      \
-	      *outbuf++ = SI;						      \
-	      data->__statep->__count &= 7;				      \
-	    }								      \
-	}								      \
+	TO_EMIT_SHIFT_TO_INIT						      \
     }
 
 
@@ -118,12 +109,75 @@
 
 /* Current codeset type.  The bit is stored in the __count variable of
    the conversion state.  If the db bit is set, bit 7 and above store
-   a pending UCS-4 code point if non-zero.  */
+   a pending UCS-4 code point if non-zero.  In the FROM direction
+   this happens when the second wide character of a combining
+   sequence does not fit into the output buffer.  In the TO direction
+   (HAS_COMBINED only), bit 7 and above store a combining base
+   character that ended the input buffer and may combine with the
+   first character of the next buffer, in either mode.  */
 enum
 {
   sb = 0,			/* Single byte mode.  */
   db = 64			/* Double byte mode.  */
 };
+
+/* Look up the standalone double-byte encoding of a combining base
+   character.  Combining base characters always have such a mapping
+   in the generated tables.  */
+#ifdef HAS_COMBINED
+# define LOOKUP_UCS4_TO_DB(ch, cp)					      \
+  do									      \
+    {									      \
+      const struct gap *rp_ = UCS4_TO_DB_IDX;				      \
+      while (ch > rp_->end)						      \
+	++rp_;								      \
+      assert (ch >= rp_->start && UCS4_TO_DB[ch + rp_->idx][0] != '\0');      \
+      cp = UCS4_TO_DB[ch + rp_->idx];					      \
+    }									      \
+  while (0)
+
+/* Write out a pending combining base character (if any) and the
+   shift back to single-byte mode, atomically.  */
+# define TO_EMIT_SHIFT_TO_INIT						      \
+  {									      \
+    uint32_t pendc = (uint32_t) data->__statep->__count >> 7;		      \
+    int need = pendc != 0						      \
+	  ? ((data->__statep->__count & db) == 0 ? 4 : 3) : 1;		      \
+    if (__glibc_unlikely (outend - outbuf < need))			      \
+      /* We don't have enough room in the output buffer.  */		      \
+      status = __GCONV_FULL_OUTPUT;					      \
+    else								      \
+      {									      \
+	if (pendc != 0)							      \
+	  {								      \
+	    if ((data->__statep->__count & db) == 0)			      \
+	      *outbuf++ = SO;						      \
+	    const char *cp;						      \
+	    LOOKUP_UCS4_TO_DB (pendc, cp);				      \
+	    *outbuf++ = cp[0];						      \
+	    *outbuf++ = cp[1];						      \
+	  }								      \
+	/* Write out the shift sequence.  */				      \
+	*outbuf++ = SI;							      \
+	data->__statep->__count &= 7;					      \
+      }									      \
+  }
+#else
+# define TO_EMIT_SHIFT_TO_INIT						      \
+  {									      \
+    /* We are not in the initial state.  To switch back we have		      \
+       to emit `SI'.  */						      \
+    if (__glibc_unlikely (outbuf >= outend))				      \
+      /* We don't have enough room in the output buffer.  */		      \
+      status = __GCONV_FULL_OUTPUT;					      \
+    else								      \
+      {									      \
+	/* Write out the shift sequence.  */				      \
+	*outbuf++ = SI;							      \
+	data->__statep->__count &= 7;					      \
+      }									      \
+  }
+#endif
 
 
 /* Subroutine to write out converted UCS4 from IBM-13XX.  */
@@ -285,10 +339,20 @@ enum
     const struct combine *cmbp = UCS4_COMB_TO_DB;			      \
     while (cmbp->res1 < ch)						      \
       ++cmbp;								      \
-    /* XXX if last char is beginning of combining store in state */	      \
-    if (cmbp->res1 == ch && inend - inptr >= 8)				      \
+    /* See if the input is part of a combined character.  If the	      \
+       next code point is not in this buffer, store the combining	      \
+       base character in the state, to be combined with (or		      \
+       written out before) the first character of the next		      \
+       buffer.  */							      \
+    if (cmbp->res1 == ch)						      \
       {									      \
-	/* See if input is part of a combined character.  */		      \
+	if (inend - inptr < 8)						      \
+	  {								      \
+	    assert (ch <= 0xffff);					      \
+	    pending = ch;						      \
+	    inptr += 4;							      \
+	    continue;							      \
+	  }								      \
 	uint32_t ch_next = get32 (inptr + 4);				      \
 	while (cmbp->res2 != ch_next)					      \
 	  {								      \
@@ -323,6 +387,71 @@ enum
 # define SUB_COMBINED_UCS_TO_IBM13XX
 #endif /* HAS_COMBINED */
 
+/* The pending combining base character relies on UPDATE_PARAMS for
+   state saving, as in iso-2022-jp-3.c.  The _single loop (used for
+   consume_incomplete operation) is not supported because these
+   charsets are not used as locale charsets.  */
+#ifdef HAS_COMBINED
+# define TO_PENDING_HANDLING						      \
+  {									      \
+    if (pending != 0)							      \
+      {									      \
+	/* See if the pending base character combines with the current	      \
+	   one.  */							      \
+	const struct combine *cmbp = UCS4_COMB_TO_DB;			      \
+	while (cmbp->res1 < pending)					      \
+	  ++cmbp;							      \
+	while (cmbp->res2 != ch)					      \
+	  {								      \
+	    ++cmbp;							      \
+	    if (cmbp->res1 != pending)					      \
+	      goto not_pending_combined;				      \
+	  }								      \
+	/* It is a combined character.  First make sure we are in	      \
+	   double byte mode.  */					      \
+	if (curcs == sb)						      \
+	  {								      \
+	    /* We know there is room for at least one byte.  */		      \
+	    *outptr++ = SO;						      \
+	    curcs = db;							      \
+	  }								      \
+	if (__glibc_unlikely (outend - outptr < 2))			      \
+	  {								      \
+	    result = __GCONV_FULL_OUTPUT;				      \
+	    break;							      \
+	  }								      \
+	*outptr++ = cmbp->ch[0];					      \
+	*outptr++ = cmbp->ch[1];					      \
+	pending = 0;							      \
+	inptr += 4;							      \
+	continue;							      \
+									      \
+      not_pending_combined:;						      \
+	/* Write out the pending base character on its own.  The	      \
+	   current character is processed in the next iteration.  */	      \
+	if (curcs == sb)						      \
+	  {								      \
+	    /* We know there is room for at least one byte.  */		      \
+	    *outptr++ = SO;						      \
+	    curcs = db;							      \
+	  }								      \
+	if (__glibc_unlikely (outend - outptr < 2))			      \
+	  {								      \
+	    result = __GCONV_FULL_OUTPUT;				      \
+	    break;							      \
+	  }								      \
+	const char *cp;							      \
+	LOOKUP_UCS4_TO_DB (pending, cp);				      \
+	*outptr++ = cp[0];						      \
+	*outptr++ = cp[1];						      \
+	pending = 0;							      \
+	continue;							      \
+      }									      \
+  }
+#else
+# define TO_PENDING_HANDLING
+#endif
+
 
 /* Next, define the other direction.  */
 #define MIN_NEEDED_INPUT	MIN_NEEDED_TO
@@ -334,6 +463,7 @@ enum
   {									      \
     uint32_t ch = get32 (inptr);					      \
 									      \
+    TO_PENDING_HANDLING;						      \
     if (__glibc_unlikely (ch >= UCS_LIMIT))				      \
       {									      \
 	UNICODE_TAG_HANDLER (ch, 4);					      \
@@ -418,9 +548,21 @@ enum
   }
 #define LOOP_NEED_FLAGS
 #define EXTRA_LOOP_DECLS	, int *curcsp
-#define INIT_PARAMS		int curcs = *curcsp & ~7
-#define REINIT_PARAMS		curcs = *curcsp & ~7
-#define UPDATE_PARAMS		*curcsp = curcs
+#ifdef HAS_COMBINED
+# define INIT_PARAMS		int curcs = *curcsp & db;		      \
+				uint32_t pending = (uint32_t) *curcsp >> 7
+# define REINIT_PARAMS		do					      \
+				  {					      \
+				    curcs = *curcsp & db;		      \
+				    pending = (uint32_t) *curcsp >> 7;	      \
+				  }					      \
+				while (0)
+# define UPDATE_PARAMS		*curcsp = curcs | (pending << 7)
+#else
+# define INIT_PARAMS		int curcs = *curcsp & ~7
+# define REINIT_PARAMS		curcs = *curcsp & ~7
+# define UPDATE_PARAMS		*curcsp = curcs
+#endif
 #include <iconv/loop.c>
 
 /* Now define the toplevel functions.  */
