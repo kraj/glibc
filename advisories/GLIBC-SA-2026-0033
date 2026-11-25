@@ -1,0 +1,18 @@
+Privilege escalation in AT_SECURE programs using OUTPUT_CHARSET
+environment variable
+
+The OUTPUT_CHARSET environment variable is not sanitized and is passed
+to AT_SECURE programs in the GNU C Library versions from 2.2 to 2.44,
+which may allow an attacker to pass a crafted value for the environment
+variable, resulting in a privilege escalation.
+
+The attacker must have access to influence the environment on the target
+system to exploit this, and must also have access to execute standard
+setuid programs on that system.
+
+CVE-Id: CVE-2026-136270
+Public-Date: 2026-12-08
+Vulnerable-Commit: c90a2db6e0c4661091a9c5b1454a9beffc611e9e (glibc-2.1.9000-385)
+Fix-Commit: 360590d3b2339f1418e82806c334a3dffc7313e7 (2.45)
+CVSS: CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H - 7.8
+Reported-By: ozgun kultekin, wakefield (wakefield.co)
