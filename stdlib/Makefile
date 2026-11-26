@@ -221,6 +221,12 @@ routines := \
   xpg_basename \
   # routines
 
+ifeq ($(libgcc-name),-lclang_rt.builtins)
+# Replace the compiler-rt abort handler, which calls abort through the PLT.
+routines += compilerrt-abort
+shared-only-routines += compilerrt-abort
+endif
+
 # Exclude fortified routines from being built with _FORTIFY_SOURCE
 routines_no_fortify += \
   mbstowcs \
