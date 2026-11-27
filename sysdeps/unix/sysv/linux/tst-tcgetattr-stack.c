@@ -26,7 +26,7 @@
 /* Fill the stack below the caller with PATTERN, so that whatever
    tcgetattr leaves uninitialized in its own frame differs between
    two calls.  */
-static void __attribute__ ((noinline, noclone))
+static void __attribute_optimization_barrier__
 dirty_stack (int pattern)
 {
   char buf[4096];
