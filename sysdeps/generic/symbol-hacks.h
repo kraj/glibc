@@ -22,6 +22,11 @@ asm ("strncpy = __GI_strncpy");
 asm ("strcat = __GI_strcat");
 asm ("strlen = __GI_strlen");
 
+/* clang calls abort when an exception propagates out of a cleanup
+   (__attribute__ ((cleanup))) during unwinding.  The compiler emits the
+   call itself, so it does not use the hidden declaration of abort.  */
+asm ("abort = __GI_abort");
+
 /* Some targets do not use __stack_chk_fail_local.  In libc.so,
    redirect __stack_chk_fail to a hidden reference
    __stack_chk_fail_local, to avoid the PLT reference.
