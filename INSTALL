@@ -322,6 +322,19 @@ You can specify 'stop-on-test-failure=y' when running 'make check' to
 make the test run stop and exit with an error status immediately when a
 failure occurs.
 
+   Set the 'GLIBC_TEST_TUNABLES' environment variable when running 'make
+check' or 'make test' to run the tests with additional tunables.  Unlike
+'GLIBC_TUNABLES', it does not affect the other programs that 'make' runs
+on the build system.  The tunables from 'GLIBC_TUNABLES' are applied
+first, then the ones from 'GLIBC_TEST_TUNABLES', and then the ones a
+test sets with '*-TUNABLES' in the makefiles; if a tunable is set more
+than once, the last value takes precedence.  Tests that use
+'*-TUNABLES-only' ignore both variables.  Tests with custom recipes
+ignore 'GLIBC_TEST_TUNABLES', but still inherit 'GLIBC_TUNABLES', so
+fewer tests run with a tunable set through 'GLIBC_TEST_TUNABLES'.  For
+the tests that use it, 'GLIBC_TEST_TUNABLES' also takes precedence over
+the '--glibctunables' option of 'cross-test-ssh.sh'.
+
    To format the 'GNU C Library Reference Manual' for printing, type
 'make dvi'.  You need a working TeX installation to do this.  The
 distribution builds the on-line formatted version of the manual, as Info

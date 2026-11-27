@@ -354,6 +354,20 @@ occurred.  You can specify @samp{stop-on-test-failure=y} when running
 @code{make check} to make the test run stop and exit with an error
 status immediately when a failure occurs.
 
+Set the @env{GLIBC_TEST_TUNABLES} environment variable when running
+@code{make check} or @code{make test} to run the tests with additional
+tunables.  Unlike @env{GLIBC_TUNABLES}, it does not affect the other
+programs that @code{make} runs on the build system.  The tunables from
+@env{GLIBC_TUNABLES} are applied first, then the ones from
+@env{GLIBC_TEST_TUNABLES}, and then the ones a test sets with
+@code{*-TUNABLES} in the makefiles; if a tunable is set more than once,
+the last value takes precedence.  Tests that use @code{*-TUNABLES-only}
+ignore both variables.  Tests with custom recipes ignore
+@env{GLIBC_TEST_TUNABLES}, but still inherit @env{GLIBC_TUNABLES}, so
+fewer tests run with a tunable set through @env{GLIBC_TEST_TUNABLES}.
+For the tests that use it, @env{GLIBC_TEST_TUNABLES} also takes precedence
+over the @option{--glibctunables} option of @file{cross-test-ssh.sh}.
+
 To format the @cite{GNU C Library Reference Manual} for printing, type
 @w{@code{make dvi}}.  You need a working @TeX{} installation to do
 this.  The distribution builds the on-line formatted version of the

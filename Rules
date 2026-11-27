@@ -379,16 +379,18 @@ $(1)-malloc-check-ENV = MALLOC_CHECK_=3 \
 endef
 $(foreach t,$(tests-malloc-check),$(eval $(call malloc-check-ENVS,$(t))))
 
-# Generate environment variable GLIBC_TUNABLES to be appended to
-# the test environment, appending tunables specifically added for
-# each test to the ambient GLIBC_TUNABLES environment variable.
-# The *-TUNABLES-only can be used by a test to override any ambient
-# tunables.
+# Generate environment variable GLIBC_TUNABLES to be appended to the test's
+# environment during execution of the test.  The value of the GLIBC_TUNABLES
+# variable for each test execution is built from:
+#  - Ambient GLIBC_TUNABLES env variable (for compatibility)
+#  - Ambient GLIBC_TEST_TUNABLES env variable (overrides the above)
+#  - Test-specific tunables (overrides the above)
+# The *-TUNABLES-only can be used by a test to replace all ambient tunables.
 define test-tun-joined
-$(subst $(empty) ,:,$(strip $($*-TUNABLES)))
+$(subst $(empty) ,:,$(strip $(GLIBC_TUNABLES) $(GLIBC_TEST_TUNABLES) $($*-TUNABLES)))
 endef
 define test-tunables-all
-$(if $($*-TUNABLES),$(if $(GLIBC_TUNABLES),GLIBC_TUNABLES=$(GLIBC_TUNABLES):$(test-tun-joined),GLIBC_TUNABLES=$(test-tun-joined)),)
+$(if $(strip $(GLIBC_TEST_TUNABLES) $($*-TUNABLES)),GLIBC_TUNABLES=$(test-tun-joined))
 endef
 define test-tunables-only
 GLIBC_TUNABLES=$(subst $(empty) ,:,$(strip $($*-TUNABLES-only)))
