@@ -96,12 +96,7 @@ __libc_message_impl (const char *vma_name, const char *fmt, ...)
 	  cp = next;
 	}
 
-      iov[iovcnt].iov_base = (char *) str;
-      iov[iovcnt].iov_len = len;
-      total += len;
-      iovcnt++;
-
-      if (__glibc_unlikely (iovcnt > IOVEC_MAX))
+      if (__glibc_unlikely (iovcnt == IOVEC_MAX))
 	{
 	  len = IOVEC_MAX_ERR_MSG_LEN;
 	  iov[0].iov_base = (char *) IOVEC_MAX_ERR_MSG;
@@ -110,6 +105,11 @@ __libc_message_impl (const char *vma_name, const char *fmt, ...)
 	  iovcnt = 1;
 	  break;
 	}
+
+      iov[iovcnt].iov_base = (char *) str;
+      iov[iovcnt].iov_len = len;
+      total += len;
+      iovcnt++;
     }
   va_end (ap);
 
