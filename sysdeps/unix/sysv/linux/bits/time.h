@@ -64,6 +64,9 @@ extern long int __sysconf (int);
 # define CLOCK_BOOTTIME_ALARM		9
 /* Like CLOCK_REALTIME but in International Atomic Time.  */
 # define CLOCK_TAI			11
+/* First and last auxiliary clocks, which are configured at run time.  */
+# define CLOCK_AUX			16
+# define CLOCK_AUX_LAST			23
 
 /* Flag to indicate time is absolute.  */
 # define TIMER_ABSTIME			1

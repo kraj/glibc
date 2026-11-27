@@ -558,6 +558,18 @@ For details of these clocks, see the manual page
 @manpageurl{clock_gettime,2}.
 @end deftypevr
 
+@deftypevr Macro clockid_t CLOCK_AUX
+@deftypevrx Macro clockid_t CLOCK_AUX_LAST
+@standards{Linux, time.h}
+The clock identifiers from @code{CLOCK_AUX} to @code{CLOCK_AUX_LAST}
+(inclusive) refer to auxiliary clocks.  They are independent of the
+system clock and can be steered with @code{clock_adjtime}.  An
+auxiliary clock has to be enabled by the system administrator before
+it can be used; otherwise, the clock functions fail with
+@code{ENODEV}.  They fail with @code{EINVAL} if the kernel does not
+support auxiliary clocks (added in Linux 6.17).
+@end deftypevr
+
 Systems may support additional clocks beyond those listed here.
 
 @deftypefun int clock_gettime (clockid_t @var{clock}, struct timespec *@var{ts})
