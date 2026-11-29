@@ -257,18 +257,44 @@ libc_hidden_proto (__pthread_create)
   _Static_assert (sizeof (type) == size,				\
 		  "sizeof (" #type ") != " #size)
 
- /* Special cleanup macros which register cleanup both using
-    __pthread_cleanup_{push,pop} and using cleanup attribute.  This is needed
-    for qsort, so that it supports both throwing exceptions from the caller
-    sort function callback (only cleanup  attribute works there) and
-    cancellation of the thread running the callback if the callback or some
-    routines it calls don't have unwind information.
-    TODO: add support for cleanup routines.  */
-#ifndef pthread_cleanup_combined_push
-# define pthread_cleanup_combined_push  __pthread_cleanup_push
-#endif
-#ifndef pthread_cleanup_combined_pop
-# define pthread_cleanup_combined_pop   __pthread_cleanup_pop
-#endif
+#if defined __EXCEPTIONS && !defined __cplusplus
+/* Special cleanup macros which register cleanup both using
+   __pthread_cleanup_{push,pop} and using cleanup attribute.  This is needed
+   for pthread_once and qsort, so that they support both throwing exceptions
+   from the callback (only the cleanup attribute works there) and
+   cancellation of the thread running the callback (pthread_exit runs the
+   handlers registered with __pthread_cleanup_push, without unwinding).  */
+
+static __always_inline void
+__pthread_cleanup_combined_routine (struct __pthread_cancelation_handler
+				    *__handler)
+{
+  /* The frame is being unwound and pthread_cleanup_combined_pop did not
+     run.  Unregister the handler, and any handler registered after it,
+     before the frame is gone, and call it.  */
+  if (__handler->__handler != NULL)
+    {
+      *__pthread_get_cleanup_stack () = __handler->__next;
+      __handler->__handler (__handler->__arg);
+    }
+}
+
+# define pthread_cleanup_combined_push(routine, arg) \
+  do {									      \
+    struct __pthread_cancelation_handler **__handlers			      \
+      = __pthread_get_cleanup_stack ();					      \
+    struct __pthread_cancelation_handler __handler			      \
+      __attribute__ ((__cleanup__ (__pthread_cleanup_combined_routine)))      \
+      = { (routine), (arg), *__handlers };				      \
+    *__handlers = &__handler;
+
+# define pthread_cleanup_combined_pop(execute) \
+    *__handlers = __handler.__next;					      \
+    void (*__routine) (void *) = __handler.__handler;			      \
+    __handler.__handler = NULL;						      \
+    if (execute)							      \
+      __routine (__handler.__arg);					      \
+  } while (0)
+#endif /* __EXCEPTIONS && !defined __cplusplus */
 
 #endif	/* pthreadP.h */

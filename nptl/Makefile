@@ -259,7 +259,6 @@ CFLAGS-sem_clockwait.c = -fexceptions -fasynchronous-unwind-tables
 
 CFLAGS-futex-internal.c += -fexceptions -fasynchronous-unwind-tables
 
-LDLIBS-tst-once5 = -lstdc++
 CFLAGS-tst-thread_local1.o = -std=gnu++11
 LDLIBS-tst-thread_local1 = -lstdc++
 CFLAGS-tst-thread-exit-clobber.o = -std=gnu++11
@@ -313,7 +312,6 @@ tests = \
   tst-mutexpi11 \
   tst-mutexpi12 \
   tst-mutexpp11 \
-  tst-once5 \
   tst-pthread-affinity-inheritance \
   tst-pthread-attr-affinity \
   tst-pthread-attr-affinity-fail \
@@ -597,7 +595,6 @@ tests-unsupported += \
   tst-cancel24 \
   tst-cancel24-static \
   tst-minstack-throw \
-  tst-once5 \
   tst-thread-exit-clobber \
   # tests-unsupported
 endif

@@ -20,6 +20,7 @@
 #include <atomic.h>
 
 #include <pt-internal.h>
+#include <pthreadP.h>
 #include <shlib-compat.h>
 
 static void
@@ -40,9 +41,9 @@ __pthread_once (pthread_once_t *once_control, void (*init_routine) (void))
 
       if (once_control->__run == 0)
 	{
-	  pthread_cleanup_push (clear_once_control, once_control);
+	  pthread_cleanup_combined_push (clear_once_control, once_control);
 	  init_routine ();
-	  pthread_cleanup_pop (0);
+	  pthread_cleanup_combined_pop (0);
 
 	  atomic_store_release (&once_control->__run, 1);
 	}

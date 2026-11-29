@@ -204,6 +204,7 @@ tests += \
   tst-once2 \
   tst-once3 \
   tst-once4 \
+  tst-once5 \
   tst-pt-align \
   tst-pt-align3 \
   tst-pt-popen1 \
@@ -523,6 +524,16 @@ tests += \
   tst-cond8-static \
   # tests
 endif
+
+LDLIBS-tst-once5 = -lstdc++
+ifeq (,$(CXX))
+# This test requires a C++ compiler and runtime.
+tests-unsupported += tst-once5
+endif
+
+# sysd-rules only has rules for C and assembly sources, so find the C++
+# test sources in this directory through vpath.
+vpath %.cc $(..)sysdeps/pthread
 
 CFLAGS-tst-oncex3.c += -fexceptions
 CFLAGS-tst-oncex4.c += -fexceptions
