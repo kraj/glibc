@@ -209,6 +209,139 @@ test_trailing_so_ignore (void)
   support_next_to_fault_free (&ntf);
 }
 
+/* FROM-direction regression tests for the SS2 (ESC N) error position:
+   on an invalid CNS 11643 plane 2 payload the non-ignore error path
+   must leave the input pointer on the ESC byte (not two bytes past
+   it), and //IGNORE must skip the whole four-byte SS2 sequence from
+   the ESC.  */
+
+/* Common runner: convert in/n with tocode, verify ret/errno, where the
+   input pointer stops, and the produced output bytes.  */
+static void
+run_ss2 (const char *tocode, const char *in, size_t n,
+	 size_t exp_consumed, const char *exp_out, size_t exp_outlen,
+	 int exp_eilseq)
+{
+  iconv_t cd = iconv_open (tocode, "ISO-2022-CN-EXT");
+  TEST_VERIFY_EXIT (cd != (iconv_t) -1);
+  char out[16];
+  char *ip = (char *) in, *op = out;
+  size_t il = n, ol = sizeof out;
+  errno = 0;
+  if (exp_eilseq)
+    {
+      TEST_COMPARE (iconv (cd, &ip, &il, &op, &ol), (size_t) -1);
+      TEST_COMPARE (errno, EILSEQ);
+    }
+  else
+    TEST_COMPARE (iconv (cd, &ip, &il, &op, &ol), (size_t) 0);
+  TEST_COMPARE ((size_t) (ip - in), exp_consumed);
+  TEST_COMPARE (il, n - exp_consumed);
+  TEST_COMPARE ((size_t) (op - out), exp_outlen);
+  TEST_COMPARE_BLOB (out, op - out, exp_out, exp_outlen);
+  TEST_COMPARE (iconv_close (cd), 0);
+}
+
+/* Plane-2 designation ESC $ * H followed by an SS2 sequence.  */
+static const char ss2_desig[] = { 0x1b, '$', '*', 'H' };
+
+static void
+test_ss2_invalid_payload_minimal (void)
+{
+  /* An invalid SS2 payload without a prior designation, after ASCII
+     output: the error position is still the ESC.  */
+  char in[] = { 'A', 0x1b, 0x4e, 0x7f, 0x7f, 'B' };
+  run_ss2 ("UTF-8", in, sizeof in, 1, "A", 1, 1);
+}
+
+static void
+test_ss2_valid (void)
+{
+  /* ESC N 21 21 is the first CNS 11643 plane 2 character, U+4E42.  */
+  char in[] = { 0x1b, '$', '*', 'H', 0x1b, 0x4e, 0x21, 0x21 };
+  run_ss2 ("UTF-8", in, sizeof in, 8, "\xe4\xb9\x82", 3, 0);
+}
+
+static void
+test_ss2_fragment (void)
+{
+  /* A truncated SS2 sequence (fewer than four bytes from the ESC) is
+     incomplete input, not an illegal sequence: the pointer stops
+     on the ESC with EINVAL.  The incompleteness check does not look
+     at the payload, so try an invalid and a valid first byte.  */
+  static const char payload[] = { 0x7f, 0x21 };
+  for (int i = 0; i < 2; i++)
+    {
+      char in[] = { 'A', 0x1b, 0x4e, payload[i] };
+      iconv_t cd = iconv_open ("UTF-8", "ISO-2022-CN-EXT");
+      TEST_VERIFY_EXIT (cd != (iconv_t) -1);
+      char out[8];
+      char *ip = in, *op = out;
+      size_t il = sizeof in, ol = sizeof out;
+      errno = 0;
+      TEST_COMPARE (iconv (cd, &ip, &il, &op, &ol), (size_t) -1);
+      TEST_COMPARE (errno, EINVAL);
+      TEST_VERIFY (ip == in + 1);
+      TEST_COMPARE (il, (size_t) 3);
+      TEST_COMPARE_BLOB (out, op - out, "A", 1);
+      TEST_COMPARE (iconv_close (cd), 0);
+    }
+}
+
+static void
+test_ss2_payload_matrix (void)
+{
+  /* Parametrized invalid payloads covering the three rejection
+     paths of cns11643l2_to_ucs4: first-byte range check (7f 7f),
+     second-byte range check (21 7f), and index upper bound
+     (72 45), each in the plain and //IGNORE variants.  With
+     //IGNORE the whole four-byte SS2 sequence is skipped from the
+     ESC and conversion continues; the ret == -1 / EILSEQ outcome
+     with //IGNORE is the established exit-code contract
+     (STANDARD_FROM_LOOP_ERR_HANDLER keeps __GCONV_ILLEGAL_INPUT).  */
+  static const char payloads[3][2] =
+    { { 0x7f, 0x7f }, { 0x21, 0x7f }, { 0x72, 0x45 } };
+  for (int i = 0; i < 3; i++)
+    {
+      char in[9];
+      memcpy (in, ss2_desig, sizeof ss2_desig);
+      in[4] = 0x1b; in[5] = 0x4e;
+      in[6] = payloads[i][0]; in[7] = payloads[i][1]; in[8] = 'B';
+      /* plain: error position is the ESC */
+      run_ss2 ("UTF-8", in, sizeof in, 4, "", 0, 1);
+      /* ignore: whole SS2 sequence skipped, 'B' still converts */
+      run_ss2 ("UTF-8//IGNORE", in, sizeof in, 9, "B", 1, 1);
+    }
+}
+
+static void
+test_ss2_state_recovery (void)
+{
+  /* E2BIG retry: with a one-byte output buffer the ASCII 'A'
+     converts and the SS2 character hits E2BIG; after enlarging the
+     output buffer the remaining input must convert without any
+     lost or duplicated bytes.  This passes on unpatched code too;
+     it is a sanity check, not a regression guard.  */
+  iconv_t cd = iconv_open ("UTF-8", "ISO-2022-CN-EXT");
+  TEST_VERIFY_EXIT (cd != (iconv_t) -1);
+  char in[] = { 'A', 0x1b, '$', '*', 'H', 0x1b, 0x4e, 0x21, 0x21, 'B' };
+  char out[16];
+  char *ip = in, *op = out;
+  size_t il = sizeof in, ol = 1;
+  errno = 0;
+  TEST_COMPARE (iconv (cd, &ip, &il, &op, &ol), (size_t) -1);
+  TEST_COMPARE (errno, E2BIG);
+  TEST_COMPARE ((size_t) (op - out), (size_t) 1);
+  TEST_COMPARE_BLOB (out, op - out, "A", 1);
+  op = out;
+  ol = sizeof out;
+  errno = 0;
+  TEST_COMPARE (iconv (cd, &ip, &il, &op, &ol), (size_t) 0);
+  TEST_COMPARE (il, (size_t) 0);
+  TEST_COMPARE_BLOB (out, op - out, "\xe4\xb9\x82" "B", 4);
+  TEST_COMPARE (iconv_close (cd), 0);
+}
+
 static int
 do_test (void)
 {
@@ -301,6 +434,11 @@ do_test (void)
   test_caller_skip_no_underflow ();
   test_lone_so_tail_caller_skip ();
   test_designated_so ();
+  test_ss2_invalid_payload_minimal ();
+  test_ss2_valid ();
+  test_ss2_fragment ();
+  test_ss2_payload_matrix ();
+  test_ss2_state_recovery ();
 
   return 0;
 }

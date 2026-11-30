@@ -290,10 +290,12 @@ enum
 	   XXX We could test here whether the use of this character	      \
 	   set was announced.						      \
 	   XXX Currently GB7589 and GB13131 are not supported.  */	      \
-	inptr += 2;							      \
-	ch = cns11643l2_to_ucs4 (&inptr, 2, 0);				      \
+	const unsigned char *tmp = inptr + 2;				      \
+	ch = cns11643l2_to_ucs4 (&tmp, 2, 0);				      \
 	if (ch == __UNKNOWN_10646_CHAR)					      \
-	  STANDARD_FROM_LOOP_ERR_HANDLER (2);				      \
+	  STANDARD_FROM_LOOP_ERR_HANDLER (4);				      \
+	assert (tmp == inptr + 4);					      \
+	inptr += 4;							      \
       }									      \
     /* Note that we can assume here that at least 4 bytes are available if    \
        the first byte is ESC since otherwise the first if would have been     \
