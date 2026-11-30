@@ -90,6 +90,7 @@ tests = \
   tst-e2big \
   tst-iconv-big5-hkscs-to-2ucs4 \
   tst-iconv-ibm1390 \
+  tst-iconv-iso-2022-cn \
   tst-iconv-iso-2022-cn-ext \
   tst-iconv4 \
   tst-iconv6 \
@@ -351,6 +352,8 @@ $(objpfx)bug-iconv14.out: $(addprefix $(objpfx), $(gconv-modules)) \
 			  $(addprefix $(objpfx),$(modules.so))
 $(objpfx)bug-iconv15.out: $(addprefix $(objpfx), $(gconv-modules)) \
 			  $(addprefix $(objpfx),$(modules.so))
+$(objpfx)tst-iconv-iso-2022-cn.out: $(addprefix $(objpfx), $(gconv-modules)) \
+				    $(addprefix $(objpfx),$(modules.so))
 $(objpfx)tst-iconv-iso-2022-cn-ext.out: $(addprefix $(objpfx), $(gconv-modules)) \
 					$(addprefix $(objpfx),$(modules.so))
 $(objpfx)tst-bug33980.out: $(addprefix $(objpfx), $(gconv-modules)) \

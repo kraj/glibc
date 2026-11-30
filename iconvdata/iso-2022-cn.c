@@ -182,13 +182,12 @@ enum
 	/* This is a character from CNS 11643 plane 2.			      \
 	   XXX We could test here whether the use of this character	      \
 	   set was announced.  */					      \
-	inptr += 2;							      \
-	ch = cns11643l2_to_ucs4 (&inptr, 2, 0);				      \
+	const unsigned char *tmp = inptr + 2;				      \
+	ch = cns11643l2_to_ucs4 (&tmp, 2, 0);				      \
 	if (__builtin_expect (ch, 0) == __UNKNOWN_10646_CHAR)		      \
-	  {								      \
-	    inptr -= 2;							      \
-	    STANDARD_FROM_LOOP_ERR_HANDLER (2);				      \
-	  }								      \
+	  STANDARD_FROM_LOOP_ERR_HANDLER (4);				      \
+	assert (tmp == inptr + 4);					      \
+	inptr += 4;							      \
       }									      \
     else if (set == ASCII_set)						      \
       {									      \
