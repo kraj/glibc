@@ -27,17 +27,22 @@ _hurd_fd_write (struct hurd_fd *fd,
 {
   error_t err;
   vm_size_t wrote;
+  size_t max = ((size_t) 1 << (sizeof(mach_msg_type_number_t) * 8 - 1)) - 1;
+  size_t wbytes = *nbytes;
+
+  if (wbytes > max)
+    wbytes = max;
 
   error_t writefd (io_t port)
     {
-      return __io_write (port, buf, *nbytes, offset, &wrote);
+      return __io_write (port, buf, wbytes, offset, &wrote);
     }
 
   err = HURD_FD_PORT_USE_CANCEL (fd, _hurd_ctty_output (port, ctty, writefd));
   if (err)
     return err;
 
-  if (__glibc_unlikely (wrote > *nbytes))	/* Sanity check for bogus server.  */
+  if (__glibc_unlikely (wrote > wbytes))	/* Sanity check for bogus server.  */
     return EGRATUITOUS;
 
   *nbytes = wrote;
