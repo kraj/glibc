@@ -121,6 +121,35 @@ do_test (size_t align, size_t pos, size_t len, int seek_char, int max_char)
     do_one_test (impl, (CHAR *) (buf + align), seek_char, result);
 }
 
+#ifndef WIDE
+static void
+do_char_conversion_tests (void)
+{
+  const int chars[] = { 0, 256, -256, 512, 'a', 'a' + 256, 'a' - 256,
+			'b' + 256, 'z' + 256 };
+
+  /* Include empty strings and strings ending at the page boundary.  */
+  for (size_t len = 0; len < 256; ++len)
+    {
+      char *s = (char *) buf1 + page_size - len - 1;
+      for (size_t i = 0; i < len; ++i)
+	s[i] = i % 2 == 0 ? 'a' : 'b';
+      s[len] = '\0';
+
+      for (size_t i = 0; i < sizeof (chars) / sizeof (chars[0]); ++i)
+	{
+	  char *expected = NULL;
+	  for (size_t j = 0; j <= len; ++j)
+	    if (s[j] == (char) chars[i])
+	      expected = s + j;
+
+	  FOR_EACH_IMPL (impl, 0)
+	    do_one_test (impl, s, chars[i], expected);
+	}
+    }
+}
+#endif
+
 static void
 do_random_tests (void)
 {
@@ -246,6 +275,9 @@ test_main (void)
       do_test (0, i, i + 1, 0, BIG_CHAR);
     }
 
+#ifndef WIDE
+  do_char_conversion_tests ();
+#endif
   do_random_tests ();
   return ret;
 }

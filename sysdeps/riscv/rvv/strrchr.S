@@ -49,6 +49,7 @@
 ENTRY (STRRCHR)
 .option push
 .option arch, +v
+	andi ch, ch, 0xff
 	beqz ch, L(search_zero)
 	mv latest_ptr, zero
 L(loop):
