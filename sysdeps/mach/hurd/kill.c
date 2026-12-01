@@ -49,24 +49,45 @@ __kill (pid_t pid, int sig)
       /* SIGKILL is not delivered as a normal signal.
 	 Sending SIGKILL to a process means to terminate its task.  */
       if (sig == SIGKILL)
-	/* Fetch the process's task port and terminate the task.  We
-	   loop in case the process execs and changes its task port.
-	   If the old task port dies after we fetch it but before we
-	   send the RPC, we get MACH_SEND_INVALID_DEST; if it dies
-	   after we send the RPC request but before it is serviced, we
-	   get MIG_SERVER_DIED.  */
-	do
-	  {
-	    task_t refport;
-	    err = __proc_pid2task (proc, pid, &refport);
-	    /* Ignore zombies.  */
-	    if (!err && refport != MACH_PORT_NULL)
-	      {
-		err = __task_terminate (refport);
-		__mach_port_deallocate (__mach_task_self (), refport);
-	      }
-	  } while (err == MACH_SEND_INVALID_DEST
-		   || err == MIG_SERVER_DIED);
+	{
+	  /* Fetch the process's task port and terminate the task.  We
+	     loop in case the process execs and changes its task port.
+	     If the old task port dies after we fetch it but before we
+	     send the RPC, we get MACH_SEND_INVALID_DEST; if it dies
+	     after we send the RPC request but before it is serviced, we
+	     get MIG_SERVER_DIED.  If the task is already being
+	     terminated, we get KERN_FAILURE or KERN_INVALID_ARGUMENT.
+	     Then we keep our send right to it, so that proc gives us
+	     the same name again if the process is still on that task,
+	     in which case it is going away and we are done.  */
+	  task_t dying = MACH_PORT_NULL;
+	  do
+	    {
+	      task_t refport;
+	      err = __proc_pid2task (proc, pid, &refport);
+	      /* Ignore zombies.  */
+	      if (!err && refport != MACH_PORT_NULL)
+		{
+		  if (refport == dying)
+		    err = 0;
+		  else
+		    err = __task_terminate (refport);
+		  if (err == KERN_FAILURE || err == KERN_INVALID_ARGUMENT)
+		    {
+		      if (dying != MACH_PORT_NULL)
+			__mach_port_deallocate (__mach_task_self (), dying);
+		      dying = refport;
+		    }
+		  else
+		    __mach_port_deallocate (__mach_task_self (), refport);
+		}
+	    } while (err == MACH_SEND_INVALID_DEST
+		     || err == MIG_SERVER_DIED
+		     || err == KERN_FAILURE
+		     || err == KERN_INVALID_ARGUMENT);
+	  if (dying != MACH_PORT_NULL)
+	    __mach_port_deallocate (__mach_task_self (), dying);
+	}
       else
 	{
 	  error_t taskerr;
