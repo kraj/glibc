@@ -85,3 +85,26 @@ if test "$libc_cv_loongarch_vec_com" = yes ; then
   AC_DEFINE(HAVE_LOONGARCH_VEC_COM)
 fi
 LIBC_CONFIG_VAR([loongarch-vec-com], [$libc_cv_loongarch_vec_com])
+
+dnl Check whether the test compiler can build a module for the other
+dnl floating-point ABI.  The compiler may reject it when an ABI requiring
+dnl floating-point registers is combined with an ISA without the FPU
+dnl extension, so skip the test when such a module cannot be built.
+case "$libc_cv_loongarch_float_abi" in
+d) loongarch_test_other_abi=${libc_cv_loongarch_int_abi}s ;;
+s) loongarch_test_other_abi=${libc_cv_loongarch_int_abi}d ;;
+*) AC_MSG_ERROR([Unable to determine the other floating-point ABI]) ;;
+esac
+
+LIBC_TRY_TEST_CC_COMMAND(
+  [for -mabi=$loongarch_test_other_abi],
+  [double test_get_double (void) { return 2.0; }],
+  [-mabi=$loongarch_test_other_abi -fPIC -shared -nostdlib],
+  [libc_cv_loongarch_test_other_abi],
+  [libc_cv_loongarch_test_other_abi=yes],
+  [libc_cv_loongarch_test_other_abi=no])
+LIBC_CONFIG_VAR([have-test-loongarch-other-abi],
+		[$libc_cv_loongarch_test_other_abi])
+if test "$libc_cv_loongarch_test_other_abi" = yes; then
+  LIBC_CONFIG_VAR([loongarch-other-abi], [$loongarch_test_other_abi])
+fi

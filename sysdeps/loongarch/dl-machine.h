@@ -81,6 +81,20 @@ elf_machine_matches_host (const ElfW (Ehdr) *ehdr)
   if (ehdr->e_machine != EM_LOONGARCH)
     return 0;
 
+  /* The caller has already distinguished ILP32 from LP64 via the ELF
+     class; only the floating-point ABI needs checking here.  */
+#ifdef __loongarch_double_float
+  if ((ehdr->e_flags & EF_LARCH_ABI_MODIFIER_MASK)
+      != EF_LARCH_ABI_DOUBLE_FLOAT)
+    return 0;
+#elif defined __loongarch_soft_float
+  if ((ehdr->e_flags & EF_LARCH_ABI_MODIFIER_MASK)
+      != EF_LARCH_ABI_SOFT_FLOAT)
+    return 0;
+#else
+# error "unsupported LoongArch floating-point ABI"
+#endif
+
   return 1;
 }
 
