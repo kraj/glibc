@@ -104,6 +104,8 @@ The following bugs are resolved with this release:
   [35052] math: erfc raises spurious underflow
   [35053] math: math: lgammaf@GLIBC_2.23 writes to signgam since 2.43
   [35054] nptl: sem_open enables cancelation
+  [35092] localedata: wcrtomb() in CP1255 and CP1258 locales writes 2
+    bytes, exceeding MB_CUR_MAX==1
 
 Version 2.43
 
