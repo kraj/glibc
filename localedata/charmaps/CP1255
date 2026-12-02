@@ -1,6 +1,8 @@
 <code_set_name> CP1255
 <comment_char> %
 <escape_char> /
+<mb_cur_min> 1
+<mb_cur_max> 3
 % version: 1.0
 %  source: UNICODE 1.0
 
