@@ -1,6 +1,8 @@
 <code_set_name> CP1258
 <comment_char> %
 <escape_char> /
+<mb_cur_min> 1
+<mb_cur_max> 2
 % automatically generated from the charDB
 
 CHARMAP
