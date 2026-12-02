@@ -121,6 +121,8 @@ The following bugs were resolved with this release:
   [35016] CVE-2026-121757: Avoid advancing read pointer twice on UHC/CP949
     decode error
   [35054] nptl: sem_open enables cancelation
+  [35092] localedata: wcrtomb() in CP1255 and CP1258 locales writes 2
+    bytes, exceeding MB_CUR_MAX==1
 
 Version 2.42
 
