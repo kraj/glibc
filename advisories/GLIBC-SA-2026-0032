@@ -18,5 +18,17 @@ and ABIs supported by the GNU C Library.
 CVE-Id: CVE-2026-126765
 Public-Date: 2026-11-11
 Vulnerable-Commit: 28f540f45bbacd939bfd07f213bcad2bf730b1bf (1.09)
+Fix-Commit: b21dfcc4121b9a1b46e6f3cdafa6994824ed6fb0 (2.45)
+Fix-Commit: 809fd7179d4391debd553459e58c414ef59a32c8 (2.44-87)
+Fix-Commit: 95a049c9ef23f6ea3bf8404519504561146c5c89 (2.43-92)
+Fix-Commit: cf16a6933ca5cb55928fe39cd3d50530a7a7237f (2.42-116)
+Fix-Commit: 8ce0d03441c00092fb8388be62a9f0138d7ec86a (2.41-180)
+Fix-Commit: 1b4290b8765e3926d3d2c09053bf6eea04e59782 (2.40-240)
+Fix-Commit: 34688bd97ea6c6fb101ae553cebe03378cbe9fe0 (2.39-307)
+Fix-Commit: 595fe1fdc9909a1eb77cc507b0be1684855804e6 (2.38-229)
+Fix-Commit: 4795408f3ef33d995e5876ad7611f16881460b04 (2.37-198)
+Fix-Commit: 4e99c64c655292c62f05e7464a9449f578a81956 (2.36-270)
+Fix-Commit: 167c790a28af8f0b91b198420729e51114eb4539 (2.35-406)
+Fix-Commit: cceaaef2a2d0ddb24fae455e8e2217fd849b18b2 (2.34-532)
 Reported-By: Jack Doan <me@jackdoan.com>
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L - 3.7
