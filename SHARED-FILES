@@ -828,7 +828,7 @@ arm-optimized-routines:
   sysdeps/aarch64/memrchr.S
   # string/aarch64/memset-mops.S, revision 41e5ae5
   sysdeps/aarch64/multiarch/memset_mops.S
-  # string/aarch64/memset-sve.S, revision 0f71101
+  # string/aarch64/memset-sve.S, revision a357a59
   sysdeps/aarch64/multiarch/memset_sve_zva64.S
   # string/aarch64/memset.S, revision 098df8c
   sysdeps/aarch64/memset.S

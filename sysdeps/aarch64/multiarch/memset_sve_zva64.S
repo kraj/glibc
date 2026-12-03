@@ -32,14 +32,14 @@
 #define valw	w1
 #define count	x2
 #define dst	x3
+#define dst2	x1
 #define dstend	x4
 #define zva_val	x5
-#define vlen	x5
 #define off	x3
 #define dstend2 x5
 
 ENTRY (__memset_sve_zva64)
-	dup	v0.16B, valw
+	dup	z0.b, valw
 	cmp	count, 16
 	b.lo	L(set_16)
 
@@ -76,33 +76,44 @@ L(set_128):
 
 	.p2align 4
 L(set_long):
-	cmp	count, 256
-	b.lo	L(no_zva)
 	tst	valw, 255
 	b.ne	L(no_zva)
 
 	str	q0, [dstin]
 	str	q0, [dst, 16]
-	bic	dst, dstin, 31
-	stp	q0, q0, [dst, 32]
 	bic	dst, dstin, 63
+	tbnz	dstin, 5, 1f
+	stp	q0, q0, [dst, 32]
+1:
 	sub	count, dstend, dst	/* Count is now 64 too large.  */
-	sub	count, count, 128	/* Adjust count and bias for loop.  */
-
-	sub	x8, dstend, 1		/* Write last bytes before ZVA loop.  */
-	bic	x8, x8, 15
-	stp	q0, q0, [x8, -48]
-	str	q0, [x8, -16]
-	str	q0, [dstend, -16]
+	sub	dstend, dstend, 1
+	bic	dstend2, dstend, 15
+	subs	count, count, 129 + 64	/* Adjust count and bias for loop.  */
+	b.lo	L(zva_remainder)
 
 	.p2align 4
 L(zva64_loop):
+	add	dst2, dst, 64
+	add	dst, dst, 128
+	dc	zva, dst2
+	dc	zva, dst
+	subs	count, count, 128
+	b.hs	L(zva64_loop)
+
+	tbz	count, 6, L(done)
+L(zva_remainder):
 	add	dst, dst, 64
 	dc	zva, dst
-	subs	count, count, 64
-	b.hi	L(zva64_loop)
-	ret
+L(done):
+	str	q0, [dstend2, -16]
+	whilels	p0.b, dstend2, dstend
+	st1b	{z0.b}, p0, [dstend2]
+	tbz	count, 5, 2f
+	stp	q0, q0, [dst, 64]
+2:	ret
 
+	.p2align 4
+	nop
 L(no_zva):
 	str	q0, [dstin]
 	sub	count, dstend, dst	/* Count is 16 too large.  */
