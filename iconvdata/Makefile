@@ -87,6 +87,7 @@ tests = \
   bug-iconv14 \
   bug-iconv15 \
   tst-bug33980 \
+  tst-bug35016 \
   tst-e2big \
   tst-iconv-big5-hkscs-to-2ucs4 \
   tst-iconv-ibm1390 \
@@ -358,6 +359,8 @@ $(objpfx)tst-iconv-iso-2022-cn.out: $(addprefix $(objpfx), $(gconv-modules)) \
 $(objpfx)tst-iconv-iso-2022-cn-ext.out: $(addprefix $(objpfx), $(gconv-modules)) \
 					$(addprefix $(objpfx),$(modules.so))
 $(objpfx)tst-bug33980.out: $(addprefix $(objpfx), $(gconv-modules)) \
+			   $(addprefix $(objpfx),$(modules.so))
+$(objpfx)tst-bug35016.out: $(addprefix $(objpfx), $(gconv-modules)) \
 			   $(addprefix $(objpfx),$(modules.so))
 $(objpfx)tst-jisx0213-progress.out: \
   $(addprefix $(objpfx), $(gconv-modules)) $(addprefix $(objpfx),$(modules.so))
