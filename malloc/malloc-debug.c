@@ -306,7 +306,7 @@ __debug_pvalloc (size_t bytes)
       errno = ENOMEM;
       return NULL;
     }
-  rounded_bytes = rounded_bytes & -(pagesize - 1);
+  rounded_bytes = rounded_bytes & ~(pagesize - 1);
 
   return _debug_mid_memalign (pagesize, rounded_bytes, RETURN_ADDRESS (0));
 }
