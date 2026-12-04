@@ -98,9 +98,9 @@
    is not a good solution.  First, we want to wait on different conditions
    such as waiting for a phase change vs. waiting for the primary writer to
    release the writer-only lock.  Second, the number of readers could change
-   frequently, which would make it likely that a writer's futex_wait fails
-   frequently too because the expected value does not match the value of
-   __readers anymore.
+   frequently, which would make it likely that a writer's
+   __futex_abstimed_wait64 fails frequently too because the expected value does
+   not match the value of __readers anymore.
    Therefore, we split out the futex words into the __wrphase_futex and
    __writers_futex fields.  The former tracks the value of the WP bit and is
    changed after changing WP by the thread that changes WP.  However, because
@@ -110,8 +110,8 @@
    a phase change) carefully to those threads waiting.  Specifically, we must
    prevent a situation in which we are not quite sure whether we still have
    to unblock another thread through a change to memory (executing a
-   futex_wake on a former futex word that is now used for something else is
-   fine).
+   __futex_wake_internal on a former futex word that is now used for something
+   else is fine).
    The scheme we use for __wrphase_futex is that waiting threads that may
    use the futex word to block now all have to use the futex word to block; it
    is not allowed to take the short-cut and spin-wait on __readers because
@@ -150,22 +150,22 @@
    helpful because we would have to conservatively assume that there is in
    fact no other writer, and wake up readers too.
 
-   To avoid having to call futex_wake when no thread uses __wrphase_futex or
-   __writers_futex, threads will set the PTHREAD_RWLOCK_FUTEX_USED bit in the
-   respective futex words before waiting on it (using a CAS so it will only be
-   set if in a state in which waiting would be possible).  In the case of
-   __writers_futex, we wake only one thread but several threads may share
-   PTHREAD_RWLOCK_FUTEX_USED, so we must assume that there are still others.
-   This is similar to what we do in pthread_mutex_lock.  We do not need to
-   do this for __wrphase_futex because there, we always wake all waiting
-   threads.
+   To avoid having to call __futex_wake_internal when no thread uses
+   __wrphase_futex or __writers_futex, threads will set the
+   PTHREAD_RWLOCK_FUTEX_USED bit in the respective futex words before waiting
+   on it (using a CAS so it will only be set if in a state in which waiting
+   would be possible).  In the case of __writers_futex, we wake only one thread
+   but several threads may share PTHREAD_RWLOCK_FUTEX_USED, so we must assume
+   that there are still others.  This is similar to what we do in
+   pthread_mutex_lock.  We do not need to do this for __wrphase_futex because
+   there, we always wake all waiting threads.
 
    Blocking in the state #4a simply uses __readers as futex word.  This
    simplifies the algorithm but suffers from some of the drawbacks discussed
    before, though not to the same extent because R can only decrease in this
-   state, so the number of potentially failing futex_wait attempts will be
-   bounded.  All threads moving from state #4a to another state must wake
-   up threads blocked on the __readers futex.
+   state, so the number of potentially failing __futex_abstimed_wait64 attempts
+   will be bounded.  All threads moving from state #4a to another state must
+   wake up threads blocked on the __readers futex.
 
    The ordering invariants that we have to take care of in the implementation
    are primarily those necessary for a reader--writer lock; this is rather
@@ -199,10 +199,11 @@
    so that they collectively make correct state changes between (1)-(3).
    The futex-internal synchronization (i.e., the conceptual critical sections
    around futex operations in the kernel) then ensures that even an
-   unconstrained load (i.e., relaxed MO) inside of futex_wait will not lead to
-   lost wake-ups because either the waiting thread will see the change from
-   (3) to (1) when a futex_wake came first, or this futex_wake will wake this
-   waiting thread because the waiting thread came first.
+   unconstrained load (i.e., relaxed MO) inside of __futex_abstimed_wait64 will
+   not lead to lost wake-ups because either the waiting thread will see the
+   change from (3) to (1) when a __futex_wake_internal came first, or this
+   __futex_wake_internal will wake this waiting thread because the waiting
+   thread came first.
 
 
    POSIX allows but does not require rwlock acquisitions to be a cancellation
@@ -263,11 +264,12 @@ __pthread_rwlock_rdunlock (pthread_rwlock_t *rwlock)
       atomic_thread_fence_acquire ();
       if ((atomic_exchange_relaxed (&rwlock->__data.__wrphase_futex, 1)
 	   & PTHREAD_RWLOCK_FUTEX_USED) != 0)
-	futex_wake (&rwlock->__data.__wrphase_futex, INT_MAX, private);
+	__futex_wake_internal (&rwlock->__data.__wrphase_futex, INT_MAX,
+			       private);
     }
   /* Also wake up waiting readers if we did reset the RWAITING flag.  */
   if ((r & PTHREAD_RWLOCK_RWAITING) != (rnew & PTHREAD_RWLOCK_RWAITING))
-    futex_wake (&rwlock->__data.__readers, INT_MAX, private);
+    __futex_wake_internal (&rwlock->__data.__readers, INT_MAX, private);
 }
 
 
@@ -283,8 +285,9 @@ __pthread_rwlock_rdlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
      requires that "the validity of the abstime parameter need not be checked
      if the lock can be immediately acquired" (i.e., we need not but may check
      it).  */
-  if (abstime && __glibc_unlikely (!futex_abstimed_supported_clockid (clockid)
-      || ! valid_nanoseconds (abstime->tv_nsec)))
+  if (abstime
+      && __glibc_unlikely (!__futex_abstimed_supported_clockid (clockid)
+			   || ! valid_nanoseconds (abstime->tv_nsec)))
     return EINVAL;
 
   /* Make sure we are not holding the rwlock as a writer.  This is a deadlock
@@ -408,7 +411,8 @@ __pthread_rwlock_rdlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
 	       & PTHREAD_RWLOCK_FUTEX_USED) != 0)
 	    {
 	      int private = __pthread_rwlock_get_private (rwlock);
-	      futex_wake (&rwlock->__data.__wrphase_futex, INT_MAX, private);
+	      __futex_wake_internal (&rwlock->__data.__wrphase_futex, INT_MAX,
+				     private);
 	    }
 	  return 0;
 	}
@@ -462,8 +466,9 @@ __pthread_rwlock_rdlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
 		 lock, which is allowed because we give no precise timing
 		 guarantees, and because the timeout is only required to
 		 be in effect if we would have had to wait for other
-		 threads (e.g., if futex_wait would time-out immediately
-		 because the given absolute time is in the past).  */
+		 threads (e.g., if __futex_abstimed_wait64 would time-out
+		 immediately because the given absolute time is in the
+		 past).  */
 	      r = atomic_load_relaxed (&rwlock->__data.__readers);
 	      while ((r & PTHREAD_RWLOCK_WRPHASE) != 0)
 		{
@@ -482,8 +487,8 @@ __pthread_rwlock_rdlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
 		 of the CAS operation.  */
 	      atomic_thread_fence_acquire ();
 	      /* We still need to wait for explicit hand-over, but we must
-		 not use futex_wait anymore because we would just time out
-		 in this case and thus make the spin-waiting we need
+		 not use __futex_abstimed_wait64 anymore because we would just
+		 time out in this case and thus make the spin-waiting we need
 		 unnecessarily expensive.  */
 	      while ((atomic_load_relaxed (&rwlock->__data.__wrphase_futex)
 		      | PTHREAD_RWLOCK_FUTEX_USED)
@@ -568,13 +573,14 @@ __pthread_rwlock_wrunlock (pthread_rwlock_t *rwlock)
 	 established through __readers.  */
       if ((atomic_exchange_relaxed (&rwlock->__data.__wrphase_futex, 0)
 	   & PTHREAD_RWLOCK_FUTEX_USED) != 0)
-	futex_wake (&rwlock->__data.__wrphase_futex, INT_MAX, private);
+	__futex_wake_internal (&rwlock->__data.__wrphase_futex, INT_MAX,
+			       private);
     }
 
  done:
   /* We released WRLOCKED in some way, so wake a writer.  */
   if (wake_writers)
-    futex_wake (&rwlock->__data.__writers_futex, 1, private);
+    __futex_wake_internal (&rwlock->__data.__writers_futex, 1, private);
 }
 
 
@@ -588,8 +594,9 @@ __pthread_rwlock_wrlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
      requires that "the validity of the abstime parameter need not be checked
      if the lock can be immediately acquired" (i.e., we need not but may check
      it).  */
-  if (abstime && __glibc_unlikely (!futex_abstimed_supported_clockid (clockid)
-      || ! valid_nanoseconds (abstime->tv_nsec)))
+  if (abstime
+      && __glibc_unlikely (!__futex_abstimed_supported_clockid (clockid)
+			   || ! valid_nanoseconds (abstime->tv_nsec)))
     return EINVAL;
 
   /* Make sure we are not holding the rwlock as a writer.  This is a deadlock
@@ -853,8 +860,9 @@ __pthread_rwlock_wrlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
 			    {
 			      /* Wake other writers.  */
 			      if ((wf & PTHREAD_RWLOCK_FUTEX_USED) != 0)
-				futex_wake (&rwlock->__data.__writers_futex,
-					    1, private);
+				__futex_wake_internal
+				  (&rwlock->__data.__writers_futex, 1,
+				   private);
 			      return err;
 			    }
 			  /* TODO Back-off.  */
@@ -895,12 +903,12 @@ __pthread_rwlock_wrlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
 			{
 			  /* Wake other writers.  */
 			  if ((wf & PTHREAD_RWLOCK_FUTEX_USED) != 0)
-			    futex_wake (&rwlock->__data.__writers_futex,
-					1, private);
+			    __futex_wake_internal
+			      (&rwlock->__data.__writers_futex, 1, private);
 			  /* Wake waiting readers.  */
 			  if ((r & PTHREAD_RWLOCK_RWAITING) != 0)
-			    futex_wake (&rwlock->__data.__readers,
-					INT_MAX, private);
+			    __futex_wake_internal (&rwlock->__data.__readers,
+						   INT_MAX, private);
 			  return ETIMEDOUT;
 			}
 		    }
@@ -916,7 +924,7 @@ __pthread_rwlock_wrlock_full64 (pthread_rwlock_t *rwlock, clockid_t clockid,
 		 of the CAS operation.  */
 	      atomic_thread_fence_acquire ();
 	      /* We still need to wait for explicit hand-over, but we must
-		 not use futex_wait anymore.  */
+		 not use __futex_abstimed_wait64 anymore.  */
 	      while ((atomic_load_relaxed (&rwlock->__data.__wrphase_futex)
 		      | PTHREAD_RWLOCK_FUTEX_USED)
 		     == PTHREAD_RWLOCK_FUTEX_USED)

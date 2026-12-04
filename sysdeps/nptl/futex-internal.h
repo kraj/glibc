@@ -51,8 +51,8 @@
    Due to POSIX requirements on when synchronization data structures such
    as mutexes or semaphores can be destroyed and due to the futex design
    having separate fast/slow paths for wake-ups, we need to consider that
-   futex_wake calls might effectively target a data structure that has been
-   destroyed and reused for another object, or unmapped; thus, some
+   __futex_wake_internal calls might effectively target a data structure that
+   has been destroyed and reused for another object, or unmapped; thus, some
    errors or spurious wake-ups can happen in correct executions that would
    not be possible in a program using just a single futex whose lifetime
    does not end before the program terminates.  For background, see:
@@ -72,7 +72,7 @@
 /* Calls __libc_fatal with an error message.  Convenience function for
    concrete implementations of the futex interface.  */
 static __always_inline __attribute__ ((__noreturn__)) void
-futex_fatal_error (void)
+__futex_fatal_error (void)
 {
   __libc_fatal ("The futex facility returned an unexpected error code.\n");
 }
@@ -95,29 +95,30 @@ futex_fatal_error (void)
      if (val != expected) { unlock (l); return EAGAIN; }
      atomic_store_relaxed (wait_flag, true);
      unlock (l);
-     // Now block; can time out in futex_time_wait (see below)
+     // Now block; can time out in __futex_abstimed_wait64 (see below)
      while (atomic_load_relaxed(wait_flag) && !<spurious wake-up>);
 
    Note that no guarantee of a happens-before relation between a woken
-   futex_wait and a futex_wake is documented; however, this does not matter
-   in practice because we have to consider spurious wake-ups (see below),
-   and thus would not be able to reliably reason about which futex_wake woke
-   us.
+   __futex_wait_internal and a __futex_wake_internal is documented; however,
+   this does not matter in practice because we have to consider spurious
+   wake-ups (see below), and thus would not be able to reliably reason about
+   which __futex_wake_internal woke us.
 
    Returns 0 if woken by a futex operation or spuriously.  (Note that due to
    the POSIX requirements mentioned above, we need to conservatively assume
-   that unrelated futex_wake operations could wake this futex; it is easiest
-   to just be prepared for spurious wake-ups.)
+   that unrelated __futex_wake_internal operations could wake this futex; it is
+   easiest to just be prepared for spurious wake-ups.)
    Returns EAGAIN if the futex word did not match the expected value.
    Returns EINTR if waiting was interrupted by a signal.
 
    Note that some previous code in glibc assumed the underlying futex
    operation (e.g., syscall) to start with or include the equivalent of a
    seq_cst fence; this allows one to avoid an explicit seq_cst fence before
-   a futex_wait call when synchronizing similar to Dekker synchronization.
-   However, we make no such guarantee here.  */
+   a __futex_wait_internal call when synchronizing similar to Dekker
+   synchronization.  However, we make no such guarantee here.  */
 static __always_inline int
-futex_wait (unsigned int *futex_word, unsigned int expected, int private)
+__futex_wait_internal (unsigned int *futex_word, unsigned int expected,
+		       int private)
 {
   int err = lll_futex_wait (futex_word, expected, private);
   switch (err)
@@ -135,28 +136,28 @@ futex_wait (unsigned int *futex_word, unsigned int expected, int private)
     case -ENOSYS: /* Must have been caused by a glibc bug.  */
     /* No other errors are documented at this time.  */
     default:
-      futex_fatal_error ();
+      __futex_fatal_error ();
     }
 }
 
-/* Like futex_wait but does not provide any indication why we stopped waiting.
-   Thus, when this function returns, you have to always check FUTEX_WORD to
-   determine whether you need to continue waiting, and you cannot detect
-   whether the waiting was interrupted by a signal.  Example use:
+/* Like __futex_wait_internal but does not provide any indication why we
+   stopped waiting.  Thus, when this function returns, you have to always check
+   FUTEX_WORD to determine whether you need to continue waiting, and you cannot
+   detect whether the waiting was interrupted by a signal.  Example use:
      while (atomic_load_relaxed (&futex_word) == 23)
-       futex_wait_simple (&futex_word, 23, FUTEX_PRIVATE);
+       __futex_wait_simple (&futex_word, 23, FUTEX_PRIVATE);
    This is common enough to make providing this wrapper worthwhile.  */
 static __always_inline void
-futex_wait_simple (unsigned int *futex_word, unsigned int expected,
-		   int private)
+__futex_wait_simple (unsigned int *futex_word, unsigned int expected,
+		     int private)
 {
-  ignore_value (futex_wait (futex_word, expected, private));
+  ignore_value (__futex_wait_internal (futex_word, expected, private));
 }
 
 /* Check whether the specified clockid is supported by
-   futex_abstimed_wait and futex_abstimed_wait_cancelable.  */
+   __futex_abstimed_wait64 and __futex_abstimed_wait_cancelable64.  */
 static __always_inline int
-futex_abstimed_supported_clockid (clockid_t clockid)
+__futex_abstimed_supported_clockid (clockid_t clockid)
 {
   return lll_futex_supported_clockid (clockid);
 }
@@ -170,17 +171,19 @@ futex_abstimed_supported_clockid (clockid_t clockid)
      for (res = 0; PROCESSES_TO_WAKE > 0; PROCESSES_TO_WAKE--, res++) {
        if (<no process blocked on futex>) break;
        wf = <get wait_flag of a process blocked on futex> (FUTEX_WORD);
-       // No happens-before guarantee with woken futex_wait (see above)
+       // No happens-before guarantee with woken __futex_wait_internal
+       // (see above)
        atomic_store_relaxed (wf, 0);
      }
      return res;
 
-   Note that we need to support futex_wake calls to past futexes whose memory
-   has potentially been reused due to POSIX' requirements on synchronization
-   object destruction (see above); therefore, we must not report or abort
-   on most errors.  */
+   Note that we need to support __futex_wake_internal calls to past futexes
+   whose memory has potentially been reused due to POSIX' requirements on
+   synchronization object destruction (see above); therefore, we must not
+   report or abort on most errors.  */
 static __always_inline void
-futex_wake (unsigned int* futex_word, int processes_to_wake, int private)
+__futex_wake_internal (unsigned int* futex_word, int processes_to_wake,
+		       int private)
 {
   int res = lll_futex_wake (futex_word, processes_to_wake, private);
   /* No error.  Ignore the number of woken processes.  */
@@ -198,7 +201,7 @@ futex_wake (unsigned int* futex_word, int processes_to_wake, int private)
     case -ENOSYS: /* Must have been caused by a glibc bug.  */
     /* No other errors are documented at this time.  */
     default:
-      futex_fatal_error ();
+      __futex_fatal_error ();
     }
 }
 
@@ -236,7 +239,7 @@ int __futex_lock_pi64 (int *futex_word, clockid_t clockid,
    additionally, returns EPERM when the caller is not allowed to attach
    itself to the futex.  */
 static __always_inline int
-futex_unlock_pi (unsigned int *futex_word, int private)
+__futex_unlock_pi (unsigned int *futex_word, int private)
 {
   int err = lll_futex_unlock_pi (futex_word, private);
   switch (err)
@@ -259,19 +262,19 @@ futex_unlock_pi (unsigned int *futex_word, int private)
     case -EFAULT: /* Must have been caused by a glibc or application bug.  */
     /* No other errors are documented at this time.  */
     default:
-      futex_fatal_error ();
+      __futex_fatal_error ();
     }
 }
 
-/* Like futex_wait, but will eventually time out (i.e., stop being blocked)
-   after the duration of time provided (i.e., ABSTIME) has passed using the
-   clock specified by CLOCKID (currently only CLOCK_REALTIME and
+/* Like __futex_wait_internal, but will eventually time out (i.e., stop being
+   blocked) after the duration of time provided (i.e., ABSTIME) has passed
+   using the clock specified by CLOCKID (currently only CLOCK_REALTIME and
    CLOCK_MONOTONIC, the ones support by lll_futex_supported_clockid). ABSTIME
    can also equal NULL, in which case this function behaves equivalent to
-   futex_wait.
+   __futex_wait_internal.
 
-   Returns the same values as futex_wait under those same conditions;
-   additionally, returns ETIMEDOUT if the timeout expired.
+   Returns the same values as __futex_wait_internal under those same
+   conditions; additionally, returns ETIMEDOUT if the timeout expired.
 
    The call acts as a cancellation entrypoint.  */
 int

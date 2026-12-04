@@ -253,7 +253,8 @@ __pthread_mutex_clocklock_common (pthread_mutex_t *mutex,
 	     here.  */
 	  if ((atomic_exchange_release (&mutex->__data.__lock, 0)
 	       & FUTEX_WAITERS) != 0)
-	    futex_wake ((unsigned int *) &mutex->__data.__lock, 1, private);
+	    __futex_wake_internal ((unsigned int *) &mutex->__data.__lock, 1,
+				   private);
 	  /* FIXME This violates the mutex destruction requirements.  See
 	     __pthread_mutex_unlock_full.  */
 	  return __pthread_mutex_robust_error (ENOTRECOVERABLE);
@@ -397,8 +398,8 @@ __pthread_mutex_clocklock_common (pthread_mutex_t *mutex,
 	    /* This mutex is now not recoverable.  */
 	    mutex->__data.__count = 0;
 
-	    futex_unlock_pi ((unsigned int *) &mutex->__data.__lock,
-			     PTHREAD_ROBUST_MUTEX_PSHARED (mutex));
+	    __futex_unlock_pi ((unsigned int *) &mutex->__data.__lock,
+			       PTHREAD_ROBUST_MUTEX_PSHARED (mutex));
 
 	    /* To the kernel, this will be visible after the kernel has
 	       acquired the mutex in the syscall.  */
@@ -534,7 +535,7 @@ ___pthread_mutex_clocklock64 (pthread_mutex_t *mutex,
 			      clockid_t clockid,
 			      const struct __timespec64 *abstime)
 {
-  if (__glibc_unlikely (!futex_abstimed_supported_clockid (clockid)))
+  if (__glibc_unlikely (!__futex_abstimed_supported_clockid (clockid)))
     return EINVAL;
 
   LIBC_PROBE (mutex_clocklock_entry, 3, mutex, clockid, abstime);

@@ -52,14 +52,14 @@
    the barrier by incrementing OUT, and pthread_barrier_destroy needs to wait
    until OUT equals IN.
 
-   To avoid an ABA issue for futex_wait on CURRENT_ROUND and for archs with
-   32b-only atomics, we additionally reset the barrier when IN reaches
-   a threshold to avoid overflow.  We assume that the total number of threads
-   is less than UINT_MAX/2, and set the threshold accordingly so that we can
-   use a simple atomic_fetch_add on IN instead of a CAS when entering.  The
-   threshold is always set to the end of a round, so all threads that have
-   entered are either pre-reset threads or post-reset threads (i.e., have a
-   position larger than the threshold).
+   To avoid an ABA issue for __futex_wait_simple on CURRENT_ROUND and for archs
+   with 32b-only atomics, we additionally reset the barrier when IN reaches a
+   threshold to avoid overflow.  We assume that the total number of threads is
+   less than UINT_MAX/2, and set the threshold accordingly so that we can use a
+   simple atomic_fetch_add on IN instead of a CAS when entering.  The threshold
+   is always set to the end of a round, so all threads that have entered are
+   either pre-reset threads or post-reset threads (i.e., have a position larger
+   than the threshold).
    Pre-reset threads just run the algorithm explained above.  Post-reset
    threads wait until IN is reset to a pre-threshold value.
    When the last pre-reset thread leaves the barrier (i.e., OUT equals the
@@ -88,9 +88,9 @@
      to confirm that it left the barrier.
 
    TODO We should add spinning with back-off.  Once we do that, we could also
-   try to avoid the futex_wake syscall when a round is detected as finished.
-   If we do not spin, it is quite likely that at least some other threads will
-   have called futex_wait already.  */
+   try to avoid the __futex_wake_internal call when a round is detected as
+   finished.  If we do not spin, it is quite likely that at least some other
+   threads will have called __futex_wait_simple already.  */
 int
 ___pthread_barrier_wait (pthread_barrier_t *barrier)
 {
@@ -123,7 +123,7 @@ ___pthread_barrier_wait (pthread_barrier_t *barrier)
 	 concurrently with a reset.  */
       while (i > max_in_before_reset)
 	{
-	  futex_wait_simple (&bar->in, i, bar->shared);
+	  __futex_wait_simple (&bar->in, i, bar->shared);
 	  /* Relaxed MO is fine here because we just need an indication for
 	     when we should retry to enter (which will use acquire MO, see
 	     above).  */
@@ -164,7 +164,7 @@ ___pthread_barrier_wait (pthread_barrier_t *barrier)
 	     use of barriers.
 	     Note that we can still access SHARED because we haven't yet
 	     confirmed to have left the barrier.  */
-	  futex_wake (&bar->current_round, INT_MAX, bar->shared);
+	  __futex_wake_internal (&bar->current_round, INT_MAX, bar->shared);
 	  /* We did as much as we could based on our position.  If we advanced
 	     the current round to a round sufficient for us, do not wait for
 	     that to happen and skip the acquire fence (we already
@@ -181,7 +181,7 @@ ___pthread_barrier_wait (pthread_barrier_t *barrier)
   while (i > cr)
     {
       /* Wait for the current round to finish.  */
-      futex_wait_simple (&bar->current_round, cr, bar->shared);
+      __futex_wait_simple (&bar->current_round, cr, bar->shared);
       /* See the fence below.  */
       cr = atomic_load_relaxed (&bar->current_round);
     }
@@ -213,7 +213,7 @@ ___pthread_barrier_wait (pthread_barrier_t *barrier)
 	 destroyed.  */
       int shared = bar->shared;
       atomic_store_release (&bar->in, 0);
-      futex_wake (&bar->in, INT_MAX, shared);
+      __futex_wake_internal (&bar->in, INT_MAX, shared);
 
     }
 

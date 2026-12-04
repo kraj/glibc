@@ -39,9 +39,9 @@
    value of the semaphore.  However, we also want to know whether there might
    be a sem_wait that is blocked on the value because it was zero (using a
    futex with the value being the futex variable); if there is no blocked
-   sem_wait, sem_post does not need to execute a futex_wake call.  Therefore,
-   we also need to count the number of potentially blocked sem_wait calls
-   (which we call nwaiters).
+   sem_wait, sem_post does not need to execute a __futex_wake_internal call.
+   Therefore, we also need to count the number of potentially blocked sem_wait
+   calls (which we call nwaiters).
 
    What makes this tricky is that POSIX requires that a semaphore can be
    destroyed as soon as the last remaining sem_wait has returned, and no
@@ -98,8 +98,8 @@ __sem_wait_cleanup (void *arg)
 /* Wait until at least one token is available, possibly with a timeout.
    This is in a separate function in order to make sure gcc
    puts the call site into an exception region, and thus the
-   cleanups get properly run.  TODO still necessary?  Other futex_wait
-   users don't seem to need it.  */
+   cleanups get properly run.  TODO still necessary?  Other
+   __futex_abstimed_wait_cancelable64 users don't seem to need it.  */
 static int
 __attribute__ ((noinline))
 do_futex_wait (struct new_sem *sem, clockid_t clockid,
@@ -186,10 +186,10 @@ __new_sem_wait_slow64 (struct new_sem *sem, clockid_t clockid,
 	     these cases.
 	     If we timed out, forward this to the caller.
 	     EINTR is returned if we are interrupted by a signal; we
-	     forward this to the caller.  (See futex_wait and related
-	     documentation.  Before Linux 2.6.22, EINTR was also returned on
-	     spurious wake-ups; we only support more recent Linux versions,
-	     so do not need to consider this here.)  */
+	     forward this to the caller.  (See __futex_wait_internal and
+	     related documentation.  Before Linux 2.6.22, EINTR was also
+	     returned on spurious wake-ups; we only support more recent Linux
+	     versions, so do not need to consider this here.)  */
 	  if (err == ETIMEDOUT || err == EINTR || err == EOVERFLOW)
 	    {
 	      __set_errno (err);
@@ -209,7 +209,7 @@ __new_sem_wait_slow64 (struct new_sem *sem, clockid_t clockid,
 	     the RMW operation we read from or all those before it in
 	     modification order; also see sem_post).  On the failure path,
 	     relaxed MO is sufficient because we only eventually need the
-	     up-to-date value; the futex_wait or the CAS perform the real
+	     up-to-date value; do_futex_wait or the CAS perform the real
 	     work.  */
 	  if (atomic_compare_exchange_weak_acquire (&sem->data,
 	      &d, d - 1 - ((uint64_t) 1 << SEM_NWAITERS_SHIFT)))
@@ -352,7 +352,7 @@ __sem_wait_32_finish (struct new_sem *sem)
          due to us having set the nwaiters bit again.  */
       v >>= SEM_VALUE_SHIFT;
       if (v > 0)
-	futex_wake (&sem->value, v, sem->private);
+	__futex_wake_internal (&sem->value, v, sem->private);
     }
 }
 #endif
