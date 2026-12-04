@@ -3133,11 +3133,14 @@ static const char uhc_hangul_from_ucs[11172][2] =
 	  }								      \
 	else								      \
 	  {								      \
+	    /* ksc5601_to_ucs4 conditionally advances inptr.  */	      \
+	    const unsigned char *oldinptr = inptr;			      \
 	    ch = ksc5601_to_ucs4 (&inptr, 2, 0x80);			      \
-	    if (__builtin_expect (ch == __UNKNOWN_10646_CHAR, 0)	      \
-		|| __builtin_expect (ch == 0x327e, 0))			      \
+	    if (__glibc_unlikely (ch == __UNKNOWN_10646_CHAR)		      \
+		|| __glibc_unlikely (ch == 0x327e))			      \
 	      {								      \
 		/* Illegal.  */						      \
+		inptr = oldinptr;					      \
 		STANDARD_FROM_LOOP_ERR_HANDLER (2);			      \
 	      }								      \
 	  }								      \
