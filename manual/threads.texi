@@ -1151,6 +1151,7 @@ the standard.
 * Single-Threaded::                       Detecting single-threaded execution.
 * Restartable Sequences::                 Linux-specific restartable sequences
                                           integration.
+* Memory Barriers on Sets of Threads::    Linux-specific membarrier function.
 @end menu
 
 @node Default Thread Attributes
@@ -1546,6 +1547,119 @@ expected to be present in the code before each restartable sequences
 abort handler.  Failure to provide the expected signature may terminate
 the process with a segmentation fault.
 @end deftypevr
+
+@node Memory Barriers on Sets of Threads
+@subsubsection Memory Barriers on Sets of Threads
+@cindex membarrier
+
+The @code{membarrier} function is a wrapper around the Linux
+@code{membarrier} system call, which issues memory barriers on a set of
+threads.  It allows a synchronization algorithm to replace the memory
+barrier on a frequently executed path with a compiler barrier, and to
+issue the matching memory barrier only on an infrequently executed path.
+This functionality is only available on Linux.
+
+@deftypefun int membarrier (int @var{cmd}, unsigned int @var{flags}, int @var{cpu_id})
+@standards{Linux, sys/membarrier.h}
+@safety{@prelim{}@mtsafe{}@assafe{}@acsafe{}}
+Issue the memory barrier selected by @var{cmd}, which is one of the
+following commands.  Each command other than @code{MEMBARRIER_CMD_QUERY}
+is a single bit.
+
+@vtable @code
+@item MEMBARRIER_CMD_QUERY
+Return the bit mask of the commands supported by the kernel.
+
+@item MEMBARRIER_CMD_GLOBAL
+Ensure that all the running threads in the system, including the
+threads of other processes, pass through a state in which all their
+memory accesses to user-space addresses are ordered with respect to the
+call, before it returns.  Threads which are not running are already in
+such a state.  This command can block, and it is not supported if the
+kernel uses @code{nohz_full} CPUs.
+
+@item MEMBARRIER_CMD_GLOBAL_EXPEDITED
+Like @code{MEMBARRIER_CMD_GLOBAL}, but only for the threads of the
+processes which have registered with
+@code{MEMBARRIER_CMD_REGISTER_GLOBAL_EXPEDITED}.  The calling process
+does not need to be registered itself.
+
+@item MEMBARRIER_CMD_REGISTER_GLOBAL_EXPEDITED
+Register the intent of the calling process to receive the memory
+barriers issued with @code{MEMBARRIER_CMD_GLOBAL_EXPEDITED}.
+
+@item MEMBARRIER_CMD_PRIVATE_EXPEDITED
+Like @code{MEMBARRIER_CMD_GLOBAL}, but only for the threads of the
+calling process.  The process must register first with
+@code{MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED}.
+
+@item MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED
+Register the intent of the calling process to use
+@code{MEMBARRIER_CMD_PRIVATE_EXPEDITED}.
+
+@item MEMBARRIER_CMD_PRIVATE_EXPEDITED_SYNC_CORE
+Like @code{MEMBARRIER_CMD_PRIVATE_EXPEDITED}, and in addition ensure
+that all the running threads of the calling process execute a core
+serializing instruction, as required for cross-modifying code.  Threads
+which are not running execute one before they resume.  The process must
+register first with
+@code{MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_SYNC_CORE}.  Not all
+architectures support this command.
+
+@item MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_SYNC_CORE
+Register the intent of the calling process to use
+@code{MEMBARRIER_CMD_PRIVATE_EXPEDITED_SYNC_CORE}.
+
+@item MEMBARRIER_CMD_PRIVATE_EXPEDITED_RSEQ
+Restart the restartable sequences critical sections being executed by
+the other running threads of the calling process (@pxref{Restartable
+Sequences}).  The process must register first with
+@code{MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_RSEQ}.  Not all
+architectures support this command.
+
+@item MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_RSEQ
+Register the intent of the calling process to use
+@code{MEMBARRIER_CMD_PRIVATE_EXPEDITED_RSEQ}.
+
+@item MEMBARRIER_CMD_GET_REGISTRATIONS
+Return the bit mask of the registration commands issued by the calling
+process.
+@end vtable
+
+The expedited commands complete faster than
+@code{MEMBARRIER_CMD_GLOBAL} and never block, but they interrupt the
+CPUs which run the affected threads.
+
+The @var{flags} argument must be zero, except for
+@code{MEMBARRIER_CMD_PRIVATE_EXPEDITED_RSEQ}, for which it can also be
+@code{MEMBARRIER_CMD_FLAG_CPU}.  In this case the command only applies
+to the thread running on the CPU @var{cpu_id}.  Otherwise @var{cpu_id}
+is ignored.
+
+The return value is the bit mask described above for
+@code{MEMBARRIER_CMD_QUERY} and @code{MEMBARRIER_CMD_GET_REGISTRATIONS},
+and zero for the other commands.  On failure, @minus{}1 is returned and
+@code{errno} is set to one of the following error codes:
+
+@table @code
+@item EINVAL
+The @var{cmd} command is unknown or not supported by the kernel or the
+architecture, or @var{flags} is invalid.
+
+@item EPERM
+A private expedited command was issued without the corresponding
+registration.
+
+@item ENOMEM
+There is not enough memory to complete the command.
+
+@item ENOSYS
+The kernel does not implement the @code{membarrier} system call.
+@end table
+
+For additional information, consult the manual page
+@manpageurl{membarrier,2}.
+@end deftypefun
 
 @c FIXME these are undocumented:
 @c pthread_atfork

@@ -353,6 +353,7 @@ libc {
     ioprio_set;
     listns;
     listxattrat;
+    membarrier;
     memfd_secret;
     open_tree_attr;
     quotactl_fd;

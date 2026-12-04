@@ -12,6 +12,10 @@ Major new features:
 * Additional optimized and correctly rounded mathematical functions have
   been imported from the CORE-MATH project, in particular cbrt.
 
+* On Linux, the membarrier function has been added, along with the
+  <sys/membarrier.h> header.  It issues memory barriers on a set of
+  threads.
+
 * On Linux, the fchroot function has been added to <unistd.h>.  It
   changes the root directory to the directory referred to by a file
   descriptor.

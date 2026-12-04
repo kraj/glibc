@@ -182,6 +182,7 @@ sysdep_headers += \
   sys/ioprio.h \
   sys/kd.h \
   sys/klog.h \
+  sys/membarrier.h \
   sys/mount.h \
   sys/nsfs.h \
   sys/pci.h \
@@ -219,6 +220,7 @@ tests += \
   tst-ioprio \
   tst-linux-mremap1 \
   tst-listns \
+  tst-membarrier \
   tst-memfd_create \
   tst-memfd_secret \
   tst-misalign-clone \
