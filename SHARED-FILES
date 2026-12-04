@@ -401,7 +401,7 @@ arm-optimized-routines:
   # math/scalar/ha/pow_log_data.c, revision 189dfef
   sysdeps/ieee754/dbl-64/e_pow_log_data.c
   # Mathvec routines
-  # math/math_config.h, revision 712aa21
+  # math/math_config.h, revision 12c26a7
   sysdeps/aarch64/fpu/vecmath_config.h
   # math/aarch64/v_erf_data.c, revision 0a6ab6d
   sysdeps/aarch64/fpu/erf_data.c
@@ -425,7 +425,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/v_pow_exp_data.c
   # math/aarch64/v_pow_log_data.c, revision 0a6ab6d
   sysdeps/aarch64/fpu/v_pow_log_data.c
-  # math/aarch64/sve/la/v_powf_data.c, revision 0a6ab6d
+  # math/aarch64/sve/la/v_powf_data.c, revision 12c26a7
   sysdeps/aarch64/fpu/v_powf_data.c
   # math/aarch64/sve/la/acos.c, revision 1aad38d
   sysdeps/aarch64/fpu/sve/acos.c
@@ -549,11 +549,11 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/logf.c
   # math/aarch64/sve/la/pow.c, revision 56dea8e
   sysdeps/aarch64/fpu/sve/pow.c
-  # math/aarch64/sve/la/powf.c, revision 56dea8e
+  # math/aarch64/sve/la/powf.c, revision 12c26a7
   sysdeps/aarch64/fpu/sve/powf.c
   # math/aarch64/sve/la/powr.c, revision 30da949
   sysdeps/aarch64/fpu/sve/powr.c
-  # math/aarch64/sve/la/powrf.c, revision e2bca42
+  # math/aarch64/sve/la/powrf.c, revision 12c26a7
   sysdeps/aarch64/fpu/sve/powrf.c
   # math/aarch64/sve/la/rsqrt.c, revision 4fc7374
   sysdeps/aarch64/fpu/sve/rsqrt.c
@@ -597,7 +597,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/sv_log1pf_inline.h
   # math/aarch64/sve/la/sv_pow_inline.h, revision 30da949
   sysdeps/aarch64/fpu/sve/sv_pow_inline.h
-  # math/aarch64/sve/la/sv_powf_inline.h, revision 30da949
+  # math/aarch64/sve/la/sv_powf_inline.h, revision 12c26a7
   sysdeps/aarch64/fpu/sve/sv_powf_inline.h
   # math/aarch64/sve/sv_poly_f32.h, revision 5d5e6e6
   sysdeps/aarch64/fpu/sve/poly_sve_f32.h
@@ -791,7 +791,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/v_pow_inline.h
   # math/aarch64/advsimd/la/v_powf_inline.h, revision 5b06a16
   sysdeps/aarch64/fpu/advsimd/v_powf_inline.h
-  # math/aarch64/advsimd/la/v_powrf_inline.h, revision 30da949
+  # math/aarch64/advsimd/la/v_powrf_inline.h, revision 12c26a7
   sysdeps/aarch64/fpu/advsimd/v_powrf_inline.h
   # math/aarch64/advsimd/v_poly_f32.h, revision 0a6ab6d
   sysdeps/aarch64/fpu/advsimd/poly_advsimd_f32.h

@@ -121,16 +121,13 @@ extern const struct v_pow_log_data
   double logctail[1 << V_POW_LOG_TABLE_BITS];
 } __v_pow_log_data attribute_hidden;
 
-/* Some data for SVE powf's internal exp and log.  */
-#define V_POWF_EXP2_TABLE_BITS 5
-#define V_POWF_EXP2_N (1 << V_POWF_EXP2_TABLE_BITS)
+/* Data for AdvSIMD and SVE powf's internal log2.  */
 #define V_POWF_LOG2_TABLE_BITS 5
 #define V_POWF_LOG2_N (1 << V_POWF_LOG2_TABLE_BITS)
 extern const struct v_powf_data
 {
   double invc[V_POWF_LOG2_N];
   double logc[V_POWF_LOG2_N];
-  uint64_t scale[V_POWF_EXP2_N];
 } __v_powf_data attribute_hidden;
 
 #endif
