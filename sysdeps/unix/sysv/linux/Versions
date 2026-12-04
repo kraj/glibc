@@ -351,6 +351,7 @@ libc {
     getxattrat;
     ioprio_get;
     ioprio_set;
+    listmount;
     listns;
     listxattrat;
     membarrier;
@@ -359,6 +360,7 @@ libc {
     quotactl_fd;
     removexattrat;
     setxattrat;
+    statmount;
   }
   GLIBC_PRIVATE {
     # functions used in other libraries

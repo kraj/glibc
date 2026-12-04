@@ -24,6 +24,10 @@ Major new features:
   It opens a mount tree as open_tree, and also changes the properties of
   the new mount as mount_setattr.
 
+* On Linux, the statmount and listmount functions have been added to
+  <sys/mount.h>.  They retrieve information about a mount and list the
+  mounts of a mount namespace, using the unique 64-bit mount IDs.
+
 * On Linux, the setxattrat, getxattrat, listxattrat, and removexattrat
   functions have been added to <sys/xattr.h>.  They are variants of the
   extended attribute functions which take a directory file descriptor

@@ -2829,6 +2829,7 @@ GLIBC_2.45 file_setattr F
 GLIBC_2.45 getxattrat F
 GLIBC_2.45 ioprio_get F
 GLIBC_2.45 ioprio_set F
+GLIBC_2.45 listmount F
 GLIBC_2.45 listns F
 GLIBC_2.45 listxattrat F
 GLIBC_2.45 membarrier F
@@ -2839,6 +2840,7 @@ GLIBC_2.45 posix_spawn_file_actions_addfchdir F
 GLIBC_2.45 quotactl_fd F
 GLIBC_2.45 removexattrat F
 GLIBC_2.45 setxattrat F
+GLIBC_2.45 statmount F
 GLIBC_2.5 __readlinkat_chk F
 GLIBC_2.5 inet6_opt_append F
 GLIBC_2.5 inet6_opt_find F

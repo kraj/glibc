@@ -40,6 +40,7 @@ ioprio_get	EXTRA	ioprio_get	i:ii	ioprio_get
 ioprio_set	EXTRA	ioprio_set	i:iii	ioprio_set
 klogctl		EXTRA	syslog		i:isi	klogctl
 lchown		-	lchown		i:sii	__lchown	lchown
+listmount	EXTRA	listmount	i:ppUU	listmount
 listns		EXTRA	listns		i:ppUU	listns
 listxattrat	EXTRA	listxattrat	i:iSUBU	listxattrat
 membarrier	EXTRA	membarrier	i:iUi	membarrier
@@ -79,6 +80,7 @@ setfsuid	EXTRA	setfsuid	i:i	setfsuid
 setpgid		-	setpgid		i:ii	__setpgid	setpgid
 setxattrat	EXTRA	setxattrat	i:iSUspU	setxattrat
 sigaltstack	-	sigaltstack	i:PP	__sigaltstack	sigaltstack
+statmount	EXTRA	statmount	i:ppUU	statmount
 sysinfo		EXTRA	sysinfo		i:p	__sysinfo	sysinfo
 swapon		-	swapon		i:si	__swapon	swapon
 swapoff		-	swapoff		i:s	__swapoff	swapoff
