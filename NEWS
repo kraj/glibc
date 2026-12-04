@@ -146,6 +146,8 @@ The following bugs were resolved with this release:
     (CVE-2026-100290)
   [34993] glob: double free in prefix_array after a memory allocation
     failure (CVE-2026-126765)
+  [35016] CVE-2026-121757: Avoid advancing read pointer twice on UHC/CP949
+    decode error
 
 Version 2.41
 
