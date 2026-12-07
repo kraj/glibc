@@ -224,13 +224,13 @@ make_request (int fd, pid_t pid)
 	      if (result_len == 0 || result_len == result_cap)
 		{
 		  result_cap = 2 * result_cap;
-		  result = realloc (result, sizeof (*result)
-				    + result_cap
-				      * sizeof (struct in6addrinfo));
+		  struct cached_data *new_result
+		    = realloc (result, sizeof (*result)
+			       + result_cap * sizeof (struct in6addrinfo));
+		  if (new_result == NULL)
+		    goto out_fail;
+		  result = new_result;
 		}
-
-	      if (!result)
-		goto out_fail;
 
 	      struct in6addrinfo *info = &result->in6ai[result_len++];
 
