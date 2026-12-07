@@ -34,30 +34,6 @@ $(objpfx)tst-audit29mod.so: $(libsupport)
 LDFLAGS-tst-audit29 += -Wl,-z,lazy
 tst-audit29-ENV = LD_AUDIT=$(objpfx)tst-auditmod29.so
 
-ifeq (yes,$(have-test-loongarch-other-abi))
-tests += tst-dlopen-other-abi
-
-abi-modules-names = \
-  tst-dlopen-abi-mod-other \
-  tst-dlopen-abi-mod-same \
-  # abi-modules-names
-
-CFLAGS-tst-dlopen-abi-mod-other.c += -mabi=$(loongarch-other-abi)
-
-modules-names += $(abi-modules-names)
-modules-names-nobuild += $(abi-modules-names)
-
-# The generic module rule would link the default-ABI abi-note.o and libc,
-# which fails for modules built with the other ABI.  Link these modules
-# directly and the linker determines the ABI from their objects.
-$(objpfx)tst-dlopen-abi-mod-%.so: $(objpfx)tst-dlopen-abi-mod-%.os
-	$(LINK.o) -shared -nostdlib -Wl,-z,defs -o $@ $<
-
-$(objpfx)tst-dlopen-other-abi.out: \
-  $(objpfx)tst-dlopen-abi-mod-other.so \
-  $(objpfx)tst-dlopen-abi-mod-same.so
-endif
-
 CFLAGS-tst-tunables-seal.c += -DTST_SEAL_TUNABLE_NAME=hwcaps
 tst-tunables-seal-TUNABLES += glibc.cpu.hwcaps=-LASX
 endif

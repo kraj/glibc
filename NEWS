@@ -63,11 +63,6 @@ Deprecated and removed features, and other changes affecting compatibility:
   equal to '..' for all programs.  Previously this check only applied
   to SUID/SGID binaries.
 
-* On LoongArch, the dynamic loader now refuses to load shared objects whose
-  floating-point ABI does not match the one used to build glibc.  Loading
-  such objects previously succeeded but could cause incorrect floating-point
-  arguments or results, or process crashes.
-
 Changes to build and runtime requirements:
 
 * On 32-bit targets that still support a 32-bit time_t, such as i386 and
