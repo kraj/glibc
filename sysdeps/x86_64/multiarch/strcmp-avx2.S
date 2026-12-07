@@ -92,6 +92,14 @@
 #  define BYTE_LOOP_REG	ecx
 # endif
 
+/* strcasecmp variants load character masks into registers and may
+   need extra vzeroupper instructions.  */
+# ifdef USE_AS_STRCASECMP_L
+#  define VZEROUPPER_RETURN_CASE VZEROUPPER_RETURN
+# else
+#  define VZEROUPPER_RETURN_CASE ret
+# endif
+
 # ifdef USE_AS_STRCASECMP_L
 #  ifdef USE_AS_STRNCMP
 #   define LOCALE_REG	rcx
@@ -1144,7 +1152,7 @@ L(less_1x_vec_till_page):
 	.p2align 4,, 2
 L(ret_zero_page_cross_slow_case0):
 	xorl	%eax, %eax
-	ret
+	VZEROUPPER_RETURN_CASE
 # endif
 
 
@@ -1276,7 +1284,7 @@ L(ret_less_8_wcs):
 	.p2align 4,, 2
 L(ret_zero_page_cross_slow_case1):
 	xorl	%eax, %eax
-	ret
+	VZEROUPPER_RETURN_CASE
 #  endif
 
 	.p2align 4,, 10
@@ -1309,11 +1317,11 @@ L(less_4_loop):
 
 L(ret_zero_4_loop):
 	xorl	%eax, %eax
-	ret
+	VZEROUPPER_RETURN_CASE
 L(ret_less_4_loop):
 	xorl	%r8d, %eax
 	subl	%r8d, %eax
-	ret
+	VZEROUPPER_RETURN_CASE
 # endif
 	cfi_endproc
 	.size	STRCMP, .-STRCMP
