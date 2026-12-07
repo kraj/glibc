@@ -1022,4 +1022,28 @@ ifeq ($(subdir),nss)
 tests += \
   tst-getaddrinfo-cancel \
   # tests
+
+ifeq ($(run-built-tests)$(build-shared),yesyes)
+ifneq ($(PERL),no)
+tests-special += \
+  $(objpfx)mtrace-tst-getaddrinfo-cancel.out \
+  # tests-special
+
+tst-getaddrinfo-cancel-ENV = \
+  MALLOC_TRACE=$(objpfx)tst-getaddrinfo-cancel.mtrace \
+  LD_PRELOAD=$(common-objpfx)malloc/libc_malloc_debug.so
+
+$(objpfx)mtrace-tst-getaddrinfo-cancel.out: $(objpfx)tst-getaddrinfo-cancel.out
+	{ test -r $(objpfx)tst-getaddrinfo-cancel.mtrace \
+	|| ( echo "tst-getaddrinfo-cancel.mtrace does not exist"; exit 77; ) \
+	&& $(common-objpfx)malloc/mtrace \
+	$(objpfx)tst-getaddrinfo-cancel.mtrace; } > $@; \
+	$(evaluate-test)
+endif
+endif
+
+generated += \
+  mtrace-tst-getaddrinfo-cancel.out \
+  tst-getaddrinfo-cancel.mtrace \
+  # generated
 endif # $(subdir) == nss

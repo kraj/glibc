@@ -16,6 +16,7 @@
    License along with the GNU C Library; if not, see
    <https://www.gnu.org/licenses/>.  */
 
+#include <mcheck.h>
 #include <netdb.h>
 #include <pthread.h>
 #include <stdbool.h>
@@ -50,6 +51,8 @@ lookup (void *closure)
 static int
 do_test (void)
 {
+  mtrace ();
+
   bool cancel = true;
   struct support_descriptors *fds = support_descriptors_list ();
 

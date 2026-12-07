@@ -2287,13 +2287,33 @@ try_connect (int *fdp, int *afp, struct sockaddr_in6 *source_addrp,
   __builtin_unreachable ();
 }
 
+/* Resources owned by getaddrinfo until the result is returned.  */
+struct gai_resources
+{
+  struct addrinfo *results;
+  struct in6addrinfo *in6ai;
+  struct scratch_buffer buf;
+  int fd;
+};
+
+static void
+gai_resources_release (void *closure)
+{
+  struct gai_resources *owned = closure;
+
+  if (owned->fd != -1)
+    __close_nocancel_nostatus (owned->fd);
+  scratch_buffer_free (&owned->buf);
+  __free_in6ai (owned->in6ai);
+  freeaddrinfo (owned->results);
+}
+
 int
 getaddrinfo (const char *name, const char *service,
 	     const struct addrinfo *hints, struct addrinfo **pai)
 {
   int i = 0, last_i = 0;
   int nresults = 0;
-  struct addrinfo *p = NULL;
   struct gaih_service gaih_service, *pservice;
   struct addrinfo local_hints;
 
@@ -2322,7 +2342,13 @@ getaddrinfo (const char *name, const char *service,
       && hints->ai_family != AF_INET6)
     return EAI_FAMILY;
 
-  struct in6addrinfo *in6ai = NULL;
+  struct gai_resources owned = { .fd = -1 };
+  int result;
+
+  scratch_buffer_init (&owned.buf);
+#ifdef __EXCEPTIONS
+  __libc_cleanup_push (gai_resources_release, &owned);
+#endif
   size_t in6ailen = 0;
   bool seen_ipv4 = false;
   bool seen_ipv6 = false;
@@ -2334,7 +2360,7 @@ getaddrinfo (const char *name, const char *service,
 	 Also determine whether we have IPv4 or IPv6 interfaces or both.  We
 	 cannot cache the results since new interfaces could be added at
 	 any time.  */
-      __check_pf (&seen_ipv4, &seen_ipv6, &in6ai, &in6ailen);
+      __check_pf (&seen_ipv4, &seen_ipv6, &owned.in6ai, &in6ailen);
       check_pf_called = true;
 
       /* Now make a decision on what we return, if anything.  */
@@ -2353,8 +2379,8 @@ getaddrinfo (const char *name, const char *service,
 	       || (hints->ai_family == PF_INET6 && ! seen_ipv6))
 	{
 	  /* We cannot possibly return a valid answer.  */
-	  __free_in6ai (in6ai);
-	  return EAI_NONAME;
+	  result = EAI_NONAME;
+	  goto out;
 	}
     }
 
@@ -2367,8 +2393,8 @@ getaddrinfo (const char *name, const char *service,
 	{
 	  if (hints->ai_flags & AI_NUMERICSERV)
 	    {
-	      __free_in6ai (in6ai);
-	      return EAI_NONAME;
+	      result = EAI_NONAME;
+	      goto out;
 	    }
 
 	  gaih_service.num = -1;
@@ -2379,20 +2405,15 @@ getaddrinfo (const char *name, const char *service,
   else
     pservice = NULL;
 
-  struct addrinfo **end = &p;
+  struct addrinfo **end = &owned.results;
   unsigned int naddrs = 0;
-  struct scratch_buffer tmpbuf;
 
-  scratch_buffer_init (&tmpbuf);
-  last_i = gaih_inet (name, pservice, hints, end, &naddrs, &tmpbuf);
-  scratch_buffer_free (&tmpbuf);
+  last_i = gaih_inet (name, pservice, hints, end, &naddrs, &owned.buf);
 
   if (last_i != 0)
     {
-      freeaddrinfo (p);
-      __free_in6ai (in6ai);
-
-      return -last_i;
+      result = -last_i;
+      goto out;
     }
 
   while (*end)
@@ -2412,33 +2433,30 @@ getaddrinfo (const char *name, const char *service,
       size_t *order;
       struct addrinfo *q;
       struct addrinfo *last = NULL;
-      char *canonname = NULL;
-      struct scratch_buffer buf;
-      scratch_buffer_init (&buf);
+      struct addrinfo *canon = NULL;
 
-      if (!scratch_buffer_set_array_size (&buf, nresults,
+      if (!scratch_buffer_set_array_size (&owned.buf, nresults,
 					  sizeof (*results) + sizeof (size_t)))
 	{
-	  __free_in6ai (in6ai);
-	  return EAI_MEMORY;
+	  result = EAI_MEMORY;
+	  goto out;
 	}
-      results = buf.data;
+      results = owned.buf.data;
 
       order = (size_t *) (results + nresults);
 
       /* Now we definitely need the interface information.  */
       if (! check_pf_called)
-	__check_pf (&seen_ipv4, &seen_ipv6, &in6ai, &in6ailen);
+	__check_pf (&seen_ipv4, &seen_ipv6, &owned.in6ai, &in6ailen);
 
       /* If we have information about deprecated and temporary addresses
 	 sort the array now.  */
-      if (in6ai != NULL)
-	qsort (in6ai, in6ailen, sizeof (*in6ai), in6aicmp);
+      if (owned.in6ai != NULL)
+	qsort (owned.in6ai, in6ailen, sizeof (*owned.in6ai), in6aicmp);
 
-      int fd = -1;
       int af = AF_UNSPEC;
 
-      for (i = 0, q = p; q != NULL; ++i, last = q, q = q->ai_next)
+      for (i = 0, q = owned.results; q != NULL; ++i, last = q, q = q->ai_next)
 	{
 	  results[i].dest_addr = q;
 	  results[i].native = -1;
@@ -2468,27 +2486,29 @@ getaddrinfo (const char *name, const char *service,
 		 want connect() to connect to the other side.  If we
 		 cannot determine the source address remember this
 		 fact.  */
-	      if (fd == -1 || (af == AF_INET && q->ai_family == AF_INET6))
+	      if (owned.fd == -1
+		  || (af == AF_INET && q->ai_family == AF_INET6))
 		{
-		  if (fd != -1)
-		    __close_nocancel_nostatus (fd);
+		  if (owned.fd != -1)
+		    __close_nocancel_nostatus (owned.fd);
 		  af = q->ai_family;
-		  fd = __socket (af, SOCK_DGRAM | SOCK_CLOEXEC, IPPROTO_IP);
+		  owned.fd
+		    = __socket (af, SOCK_DGRAM | SOCK_CLOEXEC, IPPROTO_IP);
 		}
 	      else
 		{
 		  /* Reset the connection.  */
 		  struct sockaddr sa = { .sa_family = AF_UNSPEC };
-		  __connect (fd, &sa, sizeof (sa));
+		  __connect (owned.fd, &sa, sizeof (sa));
 		}
 
-	      if (try_connect (&fd, &af, &results[i].source_addr, q->ai_addr,
-			       q->ai_addrlen, q->ai_family))
+	      if (try_connect (&owned.fd, &af, &results[i].source_addr,
+			       q->ai_addr, q->ai_addrlen, q->ai_family))
 		{
 		  results[i].source_addr_len = sizeof (results[i].source_addr);
 		  results[i].got_source_addr = true;
 
-		  if (in6ai != NULL)
+		  if (owned.in6ai != NULL)
 		    {
 		      /* See whether the source address is on the list of
 			 deprecated or temporary addresses.  */
@@ -2518,8 +2538,8 @@ getaddrinfo (const char *name, const char *service,
 			}
 
 		      struct in6addrinfo *found
-			= bsearch (&tmp, in6ai, in6ailen, sizeof (*in6ai),
-				   in6aicmp);
+			= bsearch (&tmp, owned.in6ai, in6ailen,
+				   sizeof (*owned.in6ai), in6aicmp);
 		      if (found != NULL)
 			{
 			  results[i].source_addr_flags = found->flags;
@@ -2559,14 +2579,16 @@ getaddrinfo (const char *name, const char *service,
 	  /* Remember the canonical name.  */
 	  if (q->ai_canonname != NULL)
 	    {
-	      assert (canonname == NULL);
-	      canonname = q->ai_canonname;
-	      q->ai_canonname = NULL;
+	      assert (canon == NULL);
+	      canon = q;
 	    }
 	}
 
-      if (fd != -1)
-	__close_nocancel_nostatus (fd);
+      if (owned.fd != -1)
+	{
+	  __close_nocancel_nostatus (owned.fd);
+	  owned.fd = -1;
+	}
 
       /* We got all the source addresses we can get, now sort using
 	 the information.  */
@@ -2586,26 +2608,33 @@ getaddrinfo (const char *name, const char *service,
 	__qsort_r (order, nresults, sizeof (order[0]), rfc3484_sort, &src);
 
       /* Queue the results up as they come out of sorting.  */
-      q = p = results[order[0]].dest_addr;
+      q = owned.results = results[order[0]].dest_addr;
       for (i = 1; i < nresults; ++i)
 	q = q->ai_next = results[order[i]].dest_addr;
       q->ai_next = NULL;
 
-      /* Fill in the canonical name into the new first entry.  */
-      p->ai_canonname = canonname;
-
-      scratch_buffer_free (&buf);
+      /* Move the canonical name to the new first entry.  */
+      if (canon != NULL && canon != owned.results)
+	{
+	  owned.results->ai_canonname = canon->ai_canonname;
+	  canon->ai_canonname = NULL;
+	}
     }
 
-  __free_in6ai (in6ai);
-
-  if (p)
+  result = EAI_NONAME;
+  if (owned.results != NULL)
     {
-      *pai = p;
-      return 0;
+      *pai = owned.results;
+      owned.results = NULL;
+      result = 0;
     }
 
-  return last_i ? -last_i : EAI_NONAME;
+out:
+  gai_resources_release (&owned);
+#ifdef __EXCEPTIONS
+  __libc_cleanup_pop (0);
+#endif
+  return result;
 }
 libc_hidden_def (getaddrinfo)
 
