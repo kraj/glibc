@@ -45,7 +45,7 @@ END LC_CTYPE
 LC_COLLATE
 % The latin amazigh alphabet is:
 %
-% a ɛ b b* c č d ḍ e f g g* ğ h ḥ i j k k* l m n q q* gam gam* r ṛ s ṣ t ṭ u w x x* y z ẓ
+% a ɛ b b* c č d ḍ e f g g* ǧ h ḥ i j k k* l m n q q* gam gam* r ṛ s ṣ t ṭ u w x x* y z ẓ
 %
 % (What are the letters followed by a *???)
 %
@@ -58,7 +58,7 @@ LC_COLLATE
 % &A<ɛ<<<Ɛ
 % &C<č<<<Č
 % &D<ḍ<<<Ḍ
-% &G<ğ<<<Ğ
+% &G<ǧ<<<Ǧ
 % &H<ḥ<<<Ḥ
 % &Q<ɣ<<<Ɣ
 % &R<ṛ<<<Ṛ
@@ -71,7 +71,7 @@ copy "iso14651_t1"
 collating-symbol <open-e>
 collating-symbol <c-caron>
 collating-symbol <d-dot-below>
-collating-symbol <g-breve>
+collating-symbol <g-caron>
 collating-symbol <h-dot-below>
 collating-symbol <latin-gamma>
 collating-symbol <r-dot-below>
@@ -86,7 +86,7 @@ reorder-after <AFTER-C>
 reorder-after <AFTER-D>
 <d-dot-below>
 reorder-after <AFTER-G>
-<g-breve>
+<g-caron>
 reorder-after <AFTER-H>
 <h-dot-below>
 reorder-after <AFTER-Q>
@@ -106,8 +106,8 @@ reorder-after <AFTER-Z>
 <U010C> <c-caron>;<BASE>;<CAP>;IGNORE % Č
 <U1E0D> <d-dot-below>;"<BASE><BASE>";"<MIN><MIN>";IGNORE % ḍ
 <U1E0C> <d-dot-below>;"<BASE><BASE>";"<CAP><MIN>";IGNORE % Ḍ
-<U011F> <g-breve>;"<BASE><BASE>";"<MIN><MIN>";IGNORE % ğ
-<U011E> <g-breve>;"<BASE><BASE>";"<CAP><MIN>";IGNORE % Ğ
+<U01E7> <g-caron>;"<BASE><BASE>";"<MIN><MIN>";IGNORE % ǧ
+<U01E6> <g-caron>;"<BASE><BASE>";"<CAP><MIN>";IGNORE % Ǧ
 <U1E25> <h-dot-below>;"<BASE><BASE>";"<MIN><MIN>";IGNORE % ḥ
 <U1E24> <h-dot-below>;"<BASE><BASE>";"<CAP><MIN>";IGNORE % Ḥ
 <U0263> <latin-gamma>;<BASE>;<MIN>;IGNORE % ɣ

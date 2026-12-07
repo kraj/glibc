@@ -51,7 +51,6 @@ test-input := \
   am_ET.UTF-8 \
   az_AZ.UTF-8 \
   be_BY.UTF-8 \
-  ber_DZ.UTF-8 \
   ber_MA.UTF-8 \
   bg_BG.UTF-8 \
   br_FR.UTF-8 \
@@ -87,6 +86,7 @@ test-input := \
   ig_NG.UTF-8 \
   ik_CA.UTF-8 \
   is_IS.UTF-8 \
+  kab_DZ.UTF-8 \
   kk_KZ.UTF-8 \
   ku_TR.UTF-8 \
   ky_KG.UTF-8 \
@@ -315,7 +315,6 @@ LOCALES := \
   am_ET.UTF-8 \
   az_AZ.UTF-8 \
   be_BY.UTF-8 \
-  ber_DZ.UTF-8 \
   ber_MA.UTF-8 \
   bg_BG.UTF-8 \
   br_FR.UTF-8 \
@@ -361,6 +360,7 @@ LOCALES := \
   ja_JP.EUC-JP \
   ja_JP.SJIS \
   ja_JP.UTF-8 \
+  kab_DZ.UTF-8 \
   kk_KZ.UTF-8 \
   ku_TR.UTF-8 \
   ky_KG.UTF-8 \
