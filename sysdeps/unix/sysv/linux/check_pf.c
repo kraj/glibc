@@ -88,6 +88,15 @@ cache_valid_p (void)
 }
 
 
+#ifdef __EXCEPTIONS
+static void
+free_request (void *arg)
+{
+  struct cached_data **result = arg;
+  free (*result);
+}
+#endif
+
 static struct cached_data *
 make_request (int fd, pid_t pid)
 {
@@ -128,6 +137,10 @@ make_request (int fd, pid_t pid)
   char buf[buf_size];
 
   struct iovec iov = { buf, buf_size };
+
+#ifdef __EXCEPTIONS
+  __libc_cleanup_push (free_request, &result);
+#endif
 
   if (TEMP_FAILURE_RETRY (__sendto (fd, (void *) &req, sizeof (req), 0,
 				    (struct sockaddr *) &nladdr,
@@ -276,19 +289,28 @@ make_request (int fd, pid_t pid)
       result = &noai6ai_cached;
     }
 
-  return result;
+  goto out_cleanup;
 
  out_fail:
 
   free (result);
-  return NULL;
+  result = NULL;
+
+ out_cleanup:
+#ifdef __EXCEPTIONS
+  __libc_cleanup_pop (0);
+#endif
+  return result;
 }
 
 #ifdef __EXCEPTIONS
 static void
-cancel_handler (void *arg __attribute__((unused)))
+cancel_handler (void *arg)
 {
-  /* Release the lock.  */
+  int *fd = arg;
+  if (*fd >= 0)
+    __close_nocancel_nostatus (*fd);
+
   __libc_lock_unlock (lock);
 }
 #endif
@@ -303,10 +325,11 @@ __check_pf (bool *seen_ipv4, bool *seen_ipv6,
 
   struct cached_data *olddata = NULL;
   struct cached_data *data = NULL;
+  int fd = -1;
 
 #ifdef __EXCEPTIONS
-  /* Make sure that lock is released when the thread is cancelled.  */
-  __libc_cleanup_push (cancel_handler, NULL);
+  /* Close the socket and release the lock on cancellation.  */
+  __libc_cleanup_push (cancel_handler, &fd);
 #endif
   __libc_lock_lock (lock);
 
@@ -317,7 +340,7 @@ __check_pf (bool *seen_ipv4, bool *seen_ipv6,
     }
   else
     {
-      int fd = __socket (PF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_ROUTE);
+      fd = __socket (PF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_ROUTE);
 
       if (__glibc_likely (fd >= 0))
 	{
@@ -333,6 +356,7 @@ __check_pf (bool *seen_ipv4, bool *seen_ipv6,
 	    data = make_request (fd, nladdr.nl_pid);
 
 	  __close_nocancel_nostatus (fd);
+	  fd = -1;
 	}
 
       if (data != NULL)

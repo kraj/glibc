@@ -1017,3 +1017,9 @@ tests += \
 
 $(objpfx)tst-xsi-strerror_r-strings: $(objpfx)tst-xsi-strerror_r-mod.so
 endif # $(subdir) == string
+
+ifeq ($(subdir),nss)
+tests += \
+  tst-getaddrinfo-cancel \
+  # tests
+endif # $(subdir) == nss
