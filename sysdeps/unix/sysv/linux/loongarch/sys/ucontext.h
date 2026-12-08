@@ -38,7 +38,11 @@
 #define LARCH_REG_S2 25
 #define LARCH_REG_NARGS 8
 
-typedef unsigned long int greg_t;
+/* The kernel always stores the general registers in 64-bit slots in the
+   signal frame, even for the ILP32 ABIs, so greg_t has to be 64-bit wide
+   there as well.  It must also match the type of mcontext_t.__gregs
+   below.  */
+typedef unsigned long long int greg_t;
 /* Container for all general registers.  */
 typedef greg_t gregset_t[32];
 #endif

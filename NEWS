@@ -68,6 +68,13 @@ Deprecated and removed features, and other changes affecting compatibility:
   such objects previously succeeded but could cause incorrect floating-point
   arguments or results, or process crashes.
 
+* On LoongArch32, the greg_t type in <sys/ucontext.h> is now 64 bits
+  wide, matching the type of mcontext_t.__gregs and the kernel signal
+  frame, which stores every general register in a 64-bit slot.  As a
+  result, gregset_t is 256 bytes long instead of 128, and code that
+  reads registers through gregset_t now gets the correct values.  The
+  layouts of mcontext_t and ucontext_t are unchanged.
+
 Changes to build and runtime requirements:
 
 * On 32-bit targets that still support a 32-bit time_t, such as i386 and
