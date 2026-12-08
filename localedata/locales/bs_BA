@@ -75,15 +75,15 @@ LC_MONETARY
 int_curr_symbol           "BAM "
 currency_symbol           "KM"
 mon_decimal_point         ","
-mon_thousands_sep         " "
+mon_thousands_sep         "."
 mon_grouping              3
 positive_sign             ""
 negative_sign             "-"
 int_frac_digits           2
 frac_digits               2
-p_cs_precedes             1
+p_cs_precedes             0
 p_sep_by_space            1
-n_cs_precedes             1
+n_cs_precedes             0
 n_sep_by_space            1
 p_sign_posn               1
 n_sign_posn               1
@@ -91,41 +91,41 @@ END LC_MONETARY
 
 LC_NUMERIC
 decimal_point             ","
-thousands_sep             ""
-grouping                  -1
+thousands_sep             "."
+grouping                  3
 END LC_NUMERIC
 
 LC_TIME
 
-abday   "Ned";"Pon";"Uto";"Sri";"Čet";"Pet";"Sub"
-day     "Nedjelja";/
-        "Ponedjeljak";/
-        "Utorak";/
-        "Srijeda";/
-        "Četvrtak";/
-        "Petak";/
-        "Subota"
-abmon   "Jan";"Feb";/
-        "Mar";"Apr";/
-        "Maj";"Jun";/
-        "Jul";"Aug";/
-        "Sep";"Okt";/
-        "Nov";"Dec"
-mon     "Januar";/
-        "Februar";/
-        "Mart";/
-        "April";/
-        "Maj";/
-        "Juni";/
-        "Juli";/
-        "August";/
-        "Septembar";/
-        "Oktobar";/
-        "Novembar";/
-        "Decembar"
-d_t_fmt  "%a %d %b %Y %T"
-date_fmt "%a %d %b %Y %T %Z"
-d_fmt   "%d.%m.%Y"
+abday   "ned";"pon";"uto";"sri";"čet";"pet";"sub"
+day     "nedjelja";/
+        "ponedjeljak";/
+        "utorak";/
+        "srijeda";/
+        "četvrtak";/
+        "petak";/
+        "subota"
+abmon   "jan";"feb";/
+        "mar";"apr";/
+        "maj";"jun";/
+        "jul";"aug";/
+        "sep";"okt";/
+        "nov";"dec"
+mon     "januar";/
+        "februar";/
+        "mart";/
+        "april";/
+        "maj";/
+        "juni";/
+        "juli";/
+        "august";/
+        "septembar";/
+        "oktobar";/
+        "novembar";/
+        "decembar"
+d_t_fmt  "%A, %d. %B %Y. %T %Z"
+date_fmt "%a, %e. %b %Y.  %H:%M:%S %Z"
+d_fmt   "%d.%m.%Y."
 t_fmt   "%T"
 am_pm   "";""
 t_fmt_ampm ""
@@ -143,8 +143,11 @@ copy "i18n"
 END LC_MEASUREMENT
 
 LC_NAME
-% FIXME
-copy "en_DK"
+name_fmt    "%d%t%g%t%m%t%f"
+name_mr     "g."
+name_mrs    "gđa"
+name_miss   "gđica"
+name_ms     "gđa"
 END LC_NAME
 
 LC_ADDRESS
@@ -162,8 +165,8 @@ lang_lib    "bos"
 END LC_ADDRESS
 
 LC_TELEPHONE
-% FIXME (tel_int_fmt copied from en_DK)
 tel_int_fmt    "+%c %a %l"
-int_prefix "387"
-int_select "00"
+tel_dom_fmt    "%A %l"
+int_prefix     "387"
+int_select     "00"
 END LC_TELEPHONE
