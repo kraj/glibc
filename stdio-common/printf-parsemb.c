@@ -252,6 +252,7 @@ __parse_one_specmb (const UCHAR_T *format, size_t posn,
   spec->info.user = 0;
 
   if (__builtin_expect (__printf_modifier_table == NULL, 1)
+      || *format > UCHAR_MAX
       || __printf_modifier_table[*format] == NULL
       || HANDLE_REGISTERED_MODIFIER (&format, &spec->info) != 0)
     switch (*format++)

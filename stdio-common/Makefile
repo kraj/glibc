@@ -315,6 +315,7 @@ tests := \
   tst-printf-binary \
   tst-printf-intn \
   tst-printf-macro \
+  tst-printf-modifier \
   tst-printf-oct \
   tst-printf-round \
   tst-printfsz \
