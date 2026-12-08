@@ -1,0 +1,4 @@
+#include <setjmp.h>
+#include <stddef.h>
+
+JMPBUF_FP_OFFSET offsetof(struct __jmp_buf_internal_tag, __fpregs)

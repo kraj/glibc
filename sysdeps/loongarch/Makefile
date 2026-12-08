@@ -83,6 +83,21 @@ CFLAGS-tst-gnu2-tls2mod2.c += -mno-lsx
 endif
 endif
 
+ifeq ($(subdir),setjmp)
+ifeq ($(with-fp),yes)
+tests += tst-setjmp-fs-regs
+extra-test-objs += tst-setjmp-fs-helper.o
+
+$(objpfx)tst-setjmp-fs-regs: $(objpfx)tst-setjmp-fs-helper.o
+
+# The generated offset describes __fpregs, which exists only in the
+# hard-float jmp_buf.  with-fp is the result of configure testing
+# !defined __loongarch_soft_float, the assembly sources use the same condition
+# to guard this include.
+gen-as-const-headers += jmpbuf-fp-offset.sym
+endif
+endif
+
 # LoongArch's assembler also needs to know about PIC as it changes the
 # definition of some assembler macros.
 ASFLAGS-.os += \

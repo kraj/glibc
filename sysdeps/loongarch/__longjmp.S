@@ -19,6 +19,9 @@
 #include <sysdep.h>
 #include <pointer_guard.h>
 #include <sys/asm.h>
+#ifndef __loongarch_soft_float
+# include <jmpbuf-fp-offset.h>
+#endif
 
 ENTRY (__longjmp)
 #ifdef PTR_MANGLE
@@ -43,14 +46,14 @@ ENTRY (__longjmp)
 	REG_L s8, a0, 12*SZREG
 
 #ifndef __loongarch_soft_float
-	FREG_L fs0, a0, 13*SZREG + 0*SZFREG
-	FREG_L fs1, a0, 13*SZREG + 1*SZFREG
-	FREG_L fs2, a0, 13*SZREG + 2*SZFREG
-	FREG_L fs3, a0, 13*SZREG + 3*SZFREG
-	FREG_L fs4, a0, 13*SZREG + 4*SZFREG
-	FREG_L fs5, a0, 13*SZREG + 5*SZFREG
-	FREG_L fs6, a0, 13*SZREG + 6*SZFREG
-	FREG_L fs7, a0, 13*SZREG + 7*SZFREG
+	FREG_L fs0, a0, JMPBUF_FP_OFFSET + 0*SZFREG
+	FREG_L fs1, a0, JMPBUF_FP_OFFSET + 1*SZFREG
+	FREG_L fs2, a0, JMPBUF_FP_OFFSET + 2*SZFREG
+	FREG_L fs3, a0, JMPBUF_FP_OFFSET + 3*SZFREG
+	FREG_L fs4, a0, JMPBUF_FP_OFFSET + 4*SZFREG
+	FREG_L fs5, a0, JMPBUF_FP_OFFSET + 5*SZFREG
+	FREG_L fs6, a0, JMPBUF_FP_OFFSET + 6*SZFREG
+	FREG_L fs7, a0, JMPBUF_FP_OFFSET + 7*SZFREG
 #endif
 
 	sltui	a0, a1, 1
