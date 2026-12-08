@@ -38,11 +38,22 @@ typedef unsigned long long int hp_timing_t;
     (Var) = _count; \
   })
 #else
+/* LoongArch32 can only read the counter a word at a time.  Read the high
+   word, then the low word, then the high word again: if the two high
+   words differ, the low word wrapped while it was being read and the
+   three words do not belong to the same counter value, so start over.  */
 #define HP_TIMING_NOW(Var) \
-  ({ unsigned int _countl,_counth ; \
-     asm volatile ("rdtimel.w\t%0,$r0\n\trdtimeh.w\t%1,$r0" \
-		    : "=r" (_countl), "=r"(_counth)); \
-     (Var) = ((_counth & -1ULL << 32 ) | _countl); \
+  ({ unsigned int _countl, _counth, _counth2; \
+     do \
+       { \
+	 asm volatile ("rdtimeh.w\t%0,$r0\n\t" \
+		       "rdtimel.w\t%1,$r0\n\t" \
+		       "rdtimeh.w\t%2,$r0" \
+		       : "=r" (_counth), "=r" (_countl), \
+			 "=r" (_counth2)); \
+       } \
+     while (_counth != _counth2); \
+     (Var) = ((unsigned long long int) _counth << 32) | _countl; \
   })
 #endif
 
