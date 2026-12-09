@@ -53,6 +53,10 @@ Major new features:
   returns the page cache statistics of a range of a file: the number of
   cached, dirty, under writeback, and evicted pages.
 
+* On AArch64 Linux systems that support Memory Tagging Extension (MTE)
+  it is possible to enable memory tagging of malloc allocations by opting
+  in via Glibc tunable glibc.cpu.mtemode.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir
