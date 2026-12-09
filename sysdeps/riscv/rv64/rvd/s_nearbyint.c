@@ -17,6 +17,7 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include <math.h>
+#include <math-use-builtins.h>
 #include <fenv_private.h>
 #include <libm-alias-double.h>
 #include <stdint.h>
@@ -24,6 +25,12 @@
 double
 __nearbyint (double x)
 {
+#if USE_NEARBYINT_BUILTIN
+  /* Zfa fround.d rounds to an integer in the current rounding mode
+     without raising the inexact exception, matching nearbyint, and
+     handles NaN and out-of-range inputs in one instruction.  */
+  return __builtin_nearbyint (x);
+#else
   int flags = riscv_getflags ();
   bool nan = isnan (x);
   double mag = fabs (x);
@@ -47,6 +54,7 @@ __nearbyint (double x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_double (__nearbyint, nearbyint)

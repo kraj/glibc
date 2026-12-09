@@ -18,6 +18,7 @@
 
 #define NO_MATH_REDIRECT
 #include <math.h>
+#include <math-use-builtins.h>
 #include <fenv_private.h>
 #include <libm-alias-double.h>
 #include <stdint.h>
@@ -25,6 +26,12 @@
 double
 __round (double x)
 {
+#if USE_ROUND_BUILTIN
+  /* Zfa fround.d rounds to an integer with a static rounding mode
+     (rmm, round half away from zero, for round) without raising the
+     inexact exception.  */
+  return __builtin_round (x);
+#else
   int flags = riscv_getflags ();
   bool nan = isnan (x);
   double mag = fabs (x);
@@ -48,6 +55,7 @@ __round (double x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_double (__round, round)

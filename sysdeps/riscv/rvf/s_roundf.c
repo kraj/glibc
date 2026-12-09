@@ -18,6 +18,7 @@
 
 #define NO_MATH_REDIRECT
 #include <math.h>
+#include <math-use-builtins.h>
 #include <fenv_private.h>
 #include <libm-alias-float.h>
 #include <stdint.h>
@@ -25,6 +26,12 @@
 float
 __roundf (float x)
 {
+#if USE_ROUNDF_BUILTIN
+  /* Zfa fround.s rounds to an integer with a static rounding mode
+     (rmm, round half away from zero, for round) without raising the
+     inexact exception.  */
+  return __builtin_roundf (x);
+#else
   int flags = riscv_getflags ();
   bool nan = isnan (x);
   float mag = fabsf (x);
@@ -48,6 +55,7 @@ __roundf (float x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_float (__round, round)

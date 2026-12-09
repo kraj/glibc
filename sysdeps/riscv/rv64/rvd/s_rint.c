@@ -18,6 +18,7 @@
 
 #define NO_MATH_REDIRECT
 #include <math.h>
+#include <math-use-builtins.h>
 #include <stdbool.h>
 #include <libm-alias-double.h>
 #include <stdint.h>
@@ -25,6 +26,12 @@
 double
 __rint (double x)
 {
+#if USE_RINT_BUILTIN
+  /* Zfa froundnx.d rounds to an integer in the current rounding mode,
+     raises the inexact exception for non-integer values, and handles
+     NaN and out-of-range inputs, implementing rint in one instruction.  */
+  return __builtin_rint (x);
+#else
   bool nan;
   double mag;
 
@@ -48,6 +55,7 @@ __rint (double x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_double (__rint, rint)

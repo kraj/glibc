@@ -18,6 +18,7 @@
 
 #define NO_MATH_REDIRECT
 #include <math.h>
+#include <math-use-builtins.h>
 #include <fenv_private.h>
 #include <libm-alias-float.h>
 #include <stdint.h>
@@ -25,6 +26,11 @@
 float
 __ceilf (float x)
 {
+#if USE_CEILF_BUILTIN
+  /* Zfa fround.s rounds to an integer with a static rounding mode
+     (rup for ceil) without raising the inexact exception.  */
+  return __builtin_ceilf (x);
+#else
   int flags = riscv_getflags ();
   bool nan = isnan (x);
   float mag = fabsf (x);
@@ -48,6 +54,7 @@ __ceilf (float x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_float (__ceil, ceil)

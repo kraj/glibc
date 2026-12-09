@@ -18,6 +18,7 @@
 
 #define NO_MATH_REDIRECT
 #include <math.h>
+#include <math-use-builtins.h>
 #include <fenv_private.h>
 #include <libm-alias-double.h>
 #include <stdint.h>
@@ -25,6 +26,11 @@
 double
 __ceil (double x)
 {
+#if USE_CEIL_BUILTIN
+  /* Zfa fround.d rounds to an integer with a static rounding mode
+     (rup for ceil) without raising the inexact exception.  */
+  return __builtin_ceil (x);
+#else
   int flags = riscv_getflags ();
   bool nan = isnan (x);
   double mag = fabs (x);
@@ -48,6 +54,7 @@ __ceil (double x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_double (__ceil, ceil)

@@ -1,0 +1,10 @@
+#if defined __riscv_zfa && __GNUC_PREREQ (14, 0)
+# define USE_CEIL_BUILTIN 1
+# define USE_CEILF_BUILTIN 1
+#else
+# define USE_CEIL_BUILTIN 0
+# define USE_CEILF_BUILTIN 0
+#endif
+
+#define USE_CEILL_BUILTIN 0
+#define USE_CEILF128_BUILTIN 0

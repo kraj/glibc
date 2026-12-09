@@ -1,0 +1,10 @@
+#if defined __riscv_zfa && __GNUC_PREREQ (14, 0)
+# define USE_ROUNDEVEN_BUILTIN 1
+# define USE_ROUNDEVENF_BUILTIN 1
+#else
+# define USE_ROUNDEVEN_BUILTIN 0
+# define USE_ROUNDEVENF_BUILTIN 0
+#endif
+
+#define USE_ROUNDEVENL_BUILTIN 0
+#define USE_ROUNDEVENF128_BUILTIN 0

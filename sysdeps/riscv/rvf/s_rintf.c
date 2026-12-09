@@ -18,6 +18,7 @@
 
 #define NO_MATH_REDIRECT
 #include <math.h>
+#include <math-use-builtins.h>
 #include <stdbool.h>
 #include <libm-alias-float.h>
 #include <stdint.h>
@@ -25,6 +26,12 @@
 float
 __rintf (float x)
 {
+#if USE_RINTF_BUILTIN
+  /* Zfa froundnx.s rounds to an integer in the current rounding mode,
+     raises the inexact exception for non-integer values, and handles
+     NaN and out-of-range inputs, implementing rintf in one instruction.  */
+  return __builtin_rintf (x);
+#else
   bool nan;
   float mag;
 
@@ -48,6 +55,7 @@ __rintf (float x)
     }
 
   return x;
+#endif
 }
 
 libm_alias_float (__rint, rint)
