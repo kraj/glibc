@@ -22,45 +22,24 @@
    contain deliberately invalid program-header or note-header fields;
    they never allocate the sizes they claim.
 
-   The objects are built with the native Elf32 and Elf64 structures (so
-   they use the byte order of the target), and e_ident, e_machine and
-   e_flags are copied from the test executable itself through
-   __ehdr_start, so each target recognizes its own ABI.  Most cases are
-   built in both ELF classes; on hosts whose dispatcher rejects the
+   The objects are built with the helpers of tst-ldconfig-elf.h, which
+   are shared with tst-ldconfig-bad-elf.c.  Most cases are built in
+   both ELF classes; on hosts whose dispatcher does not handle the
    other class or machine, ldconfig just prints a diagnostic and skips
    the file, which still exits 0.  */
 
 #include <elf.h>
-#include <fcntl.h>
 #include <link.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include <support/capture_subprocess.h>
 #include <support/check.h>
 #include <support/support.h>
 #include <support/xunistd.h>
 
-extern const ElfW(Ehdr) __ehdr_start
-  __attribute__ ((visibility ("hidden")));
-
-/* A fixed-size buffer holding an ELF image.  */
-struct buf
-{
-  unsigned char b[8192];
-  size_t n;
-};
-
-static void
-bput (struct buf *t, const void *d, size_t n)
-{
-  TEST_VERIFY_EXIT (n <= sizeof (t->b) - t->n);
-  memcpy (t->b + t->n, d, n);
-  t->n += n;
-}
+#include "tst-ldconfig-elf.h"
 
 /* A GNU property header; the layout is the same in both ELF classes.  */
 struct gnu_property
@@ -93,136 +72,10 @@ put_pad (struct buf *t, size_t raw, size_t align)
   bput (t, zeros, pad);
 }
 
-static void
-put_ehdr (struct buf *t, int elfclass, int phnum)
-{
-  if (elfclass == ELFCLASS64)
-    {
-      Elf64_Ehdr e;
-      memset (&e, 0, sizeof e);
-      memcpy (&e.e_ident, __ehdr_start.e_ident, EI_NIDENT);
-      e.e_ident[EI_CLASS] = ELFCLASS64;
-      e.e_type = ET_DYN;
-      e.e_machine = __ehdr_start.e_machine;
-      e.e_version = EV_CURRENT;
-      e.e_entry = 0;
-      e.e_phoff = sizeof e;
-      e.e_ehsize = sizeof e;
-      e.e_phentsize = sizeof (Elf64_Phdr);
-      e.e_phnum = phnum;
-      e.e_flags = __ehdr_start.e_flags;
-      bput (t, &e, sizeof e);
-    }
-  else
-    {
-      Elf32_Ehdr e;
-      memset (&e, 0, sizeof e);
-      memcpy (&e.e_ident, __ehdr_start.e_ident, EI_NIDENT);
-      e.e_ident[EI_CLASS] = ELFCLASS32;
-      e.e_type = ET_DYN;
-      e.e_machine = __ehdr_start.e_machine;
-      e.e_version = EV_CURRENT;
-      e.e_entry = 0;
-      e.e_phoff = sizeof e;
-      e.e_ehsize = sizeof e;
-      e.e_phentsize = sizeof (Elf32_Phdr);
-      e.e_phnum = phnum;
-      e.e_flags = __ehdr_start.e_flags;
-      bput (t, &e, sizeof e);
-    }
-}
-
-static void
-put_phdr (struct buf *t, int elfclass, uint32_t type, uint64_t off,
-	  uint64_t filesz, uint64_t align)
-{
-  if (elfclass == ELFCLASS64)
-    {
-      Elf64_Phdr p;
-      memset (&p, 0, sizeof p);
-      p.p_type = type;
-      p.p_flags = PF_R;
-      p.p_offset = off;
-      p.p_vaddr = off;
-      p.p_paddr = off;
-      p.p_filesz = filesz;
-      p.p_memsz = filesz;
-      p.p_align = align;
-      bput (t, &p, sizeof p);
-    }
-  else
-    {
-      Elf32_Phdr p;
-      memset (&p, 0, sizeof p);
-      p.p_type = type;
-      p.p_offset = off;
-      p.p_vaddr = off;
-      p.p_paddr = off;
-      p.p_filesz = filesz;
-      p.p_memsz = filesz;
-      p.p_align = align;
-      bput (t, &p, sizeof p);
-    }
-}
-
-static void
-put_dyn (struct buf *t, int elfclass, int64_t tag, uint64_t val)
-{
-  if (elfclass == ELFCLASS64)
-    {
-      Elf64_Dyn d;
-      memset (&d, 0, sizeof d);
-      d.d_tag = tag;
-      d.d_un.d_val = val;
-      bput (t, &d, sizeof d);
-    }
-  else
-    {
-      Elf32_Dyn d;
-      memset (&d, 0, sizeof d);
-      d.d_tag = tag;
-      d.d_un.d_val = val;
-      bput (t, &d, sizeof d);
-    }
-}
-
-static size_t
-ehdr_size (int elfclass)
-{
-  return elfclass == ELFCLASS64 ? sizeof (Elf64_Ehdr) : sizeof (Elf32_Ehdr);
-}
-
-static size_t
-phdr_size (int elfclass)
-{
-  return elfclass == ELFCLASS64 ? sizeof (Elf64_Phdr) : sizeof (Elf32_Phdr);
-}
-
-static size_t
-dyn_size (int elfclass)
-{
-  return elfclass == ELFCLASS64 ? sizeof (Elf64_Dyn) : sizeof (Elf32_Dyn);
-}
-
-static size_t
-addr_size (int elfclass)
-{
-  return elfclass == ELFCLASS64 ? 8 : 4;
-}
-
 static size_t
 note_align (int elfclass)
 {
   return elfclass == ELFCLASS64 ? 8 : 4;
-}
-
-static void
-execv_wrapper (void *args)
-{
-  char **argv = args;
-
-  execv (argv[0], argv);
-  FAIL_EXIT1 ("execv: %m");
 }
 
 /* Write a test case object into its own directory and run
@@ -233,17 +86,12 @@ run_case (const char *name, const struct buf *t)
   char *dir = xasprintf ("/tst-ldconfig-bad-note-%s", name);
   xmkdirp (dir, 0777);
   char *path = xasprintf ("%s/libbadnote-%s.so", dir, name);
-  int fd = xopen (path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
-  xwrite (fd, t->b, t->n);
-  xclose (fd);
+  write_object (path, t, t->n);
 
-  char *prog = xasprintf ("%s/ldconfig", support_install_rootsbindir);
-  char *args[] = { prog, (char *) "-i", (char *) "-n", dir, NULL };
-  struct support_capture_subprocess result
-    = support_capture_subprocess (execv_wrapper, args);
+  char *tail[] = { (char *) "-i", (char *) "-n", dir, NULL };
+  struct support_capture_subprocess result = run_ldconfig (tail);
   support_capture_subprocess_check (&result, name, 0, sc_allow_stderr);
   support_capture_subprocess_free (&result);
-  free (prog);
   free (path);
   free (dir);
 }
@@ -254,14 +102,16 @@ run_case (const char *name, const struct buf *t)
 static void
 case_r0_offset (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   uint64_t off = elfclass == ELFCLASS64 ? 0x100000000000 : 0x80000000;
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, off, 0x100,
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, off, off, 0x100,
 	    note_align (elfclass));
   char *name = xasprintf ("r0-offset%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* A complete GNU note header and name claim a descriptor of 0xfffffff8
@@ -271,11 +121,12 @@ case_r0_offset (int elfclass)
 static void
 case_r1_descsz (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   size_t seg_off = ehdr_size (elfclass) + phdr_size (elfclass);
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, 12 + 4 + 256,
-	    note_align (elfclass));
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off,
+	    12 + 4 + 256, note_align (elfclass));
   put_nhdr (&t, 4, 0xfffffff8, NT_GNU_PROPERTY_TYPE_0);
   bput (&t, "GNU", 4);
   static const unsigned char zeros[256];
@@ -283,6 +134,7 @@ case_r1_descsz (int elfclass)
   char *name = xasprintf ("r1-descsz%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* Crafted n_namesz and n_descsz advance the note offset by 4 GiB while
@@ -294,10 +146,11 @@ case_r1_descsz (int elfclass)
 static void
 case_r2_class (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   size_t seg_off = ehdr_size (elfclass) + phdr_size (elfclass);
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, 16,
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off, 16,
 	    note_align (elfclass));
   put_nhdr (&t, 0x80000000, 0x7ffffff4, NT_GNU_PROPERTY_TYPE_0);
   static const unsigned char zeros[4];
@@ -305,6 +158,7 @@ case_r2_class (int elfclass)
   char *name = xasprintf ("r2-class%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* The segment ends after the first byte of the owner name
@@ -313,10 +167,11 @@ case_r2_class (int elfclass)
 static void
 case_r3_tail (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   size_t seg_off = ehdr_size (elfclass) + phdr_size (elfclass);
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, 13,
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off, 13,
 	    note_align (elfclass));
   put_nhdr (&t, 4, 0xfffffff8, NT_GNU_PROPERTY_TYPE_0);
   bput (&t, "G", 1);		/* Last byte inside the segment.  */
@@ -326,6 +181,7 @@ case_r3_tail (int elfclass)
   char *name = xasprintf ("r3-tail%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* The segment starts within the file but p_filesz runs past its
@@ -333,29 +189,33 @@ case_r3_tail (int elfclass)
 static void
 case_r4_filesz (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   size_t seg_off = ehdr_size (elfclass) + phdr_size (elfclass);
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, 0x10000,
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off, 0x10000,
 	    note_align (elfclass));
   char *name = xasprintf ("r4-filesz%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* The segment is too short to hold a note header.  */
 static void
 case_r5_short (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   size_t seg_off = ehdr_size (elfclass) + phdr_size (elfclass);
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, 11,
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off, 11,
 	    note_align (elfclass));
   put_nhdr (&t, 4, 8, NT_GNU_PROPERTY_TYPE_0);
   char *name = xasprintf ("r5-short%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* The owner name is present, but the padding needed to align the
@@ -364,10 +224,11 @@ case_r5_short (int elfclass)
 static void
 case_r6_pad (int elfclass)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   size_t seg_off = ehdr_size (elfclass) + phdr_size (elfclass);
-  put_ehdr (&t, elfclass, 1);
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, 19,
+  put_ehdr (&t, t.n, elfclass, 1, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off, 19,
 	    note_align (elfclass));
   put_nhdr (&t, 5, 0, NT_GNU_PROPERTY_TYPE_0);
   bput (&t, "GNU\0X", 5);	/* n_namesz == 5.  */
@@ -375,6 +236,7 @@ case_r6_pad (int elfclass)
   char *name = xasprintf ("r6-pad%d", elfclass == ELFCLASS64 ? 64 : 32);
   run_case (name, &t);
   free (name);
+  free (t.b);
 }
 
 /* A minimal well-formed object with dynamic metadata (DT_STRTAB,
@@ -384,7 +246,8 @@ case_r6_pad (int elfclass)
 static void
 case_legit_prop (void)
 {
-  struct buf t = { 0 };
+  struct buf t;
+  buf_alloc (&t, 8192);
   int elfclass = sizeof (ElfW(Addr)) == 8 ? ELFCLASS64 : ELFCLASS32;
   size_t dyn_off = ehdr_size (elfclass) + 3 * phdr_size (elfclass);
   size_t strtab_off = dyn_off + 3 * dyn_size (elfclass);
@@ -395,17 +258,17 @@ case_legit_prop (void)
   size_t seg_size = 16 + 16 + descsz;
   size_t file_size = seg_off + seg_size;
 
-  put_ehdr (&t, elfclass, 3);
-  put_phdr (&t, elfclass, PT_LOAD, 0, file_size, 0x1000);
-  put_phdr (&t, elfclass, PT_DYNAMIC, dyn_off, 3 * dyn_size (elfclass),
-	    note_align (elfclass));
-  put_phdr (&t, elfclass, PT_GNU_PROPERTY, seg_off, seg_size,
-	    note_align (elfclass));
+  put_ehdr (&t, t.n, elfclass, 3, ehdr_size (elfclass), 0);
+  put_phdr (&t, t.n, elfclass, PT_LOAD, 0, 0, file_size, 0x1000);
+  put_phdr (&t, t.n, elfclass, PT_DYNAMIC, dyn_off, dyn_off,
+	    3 * dyn_size (elfclass), note_align (elfclass));
+  put_phdr (&t, t.n, elfclass, PT_GNU_PROPERTY, seg_off, seg_off,
+	    seg_size, note_align (elfclass));
 
   /* Dynamic entries: DT_STRTAB, DT_SONAME, DT_NULL.  */
-  put_dyn (&t, elfclass, DT_STRTAB, strtab_off);
-  put_dyn (&t, elfclass, DT_SONAME, 1);
-  put_dyn (&t, elfclass, DT_NULL, 0);
+  put_dyn (&t, t.n, elfclass, DT_STRTAB, strtab_off);
+  put_dyn (&t, t.n, elfclass, DT_SONAME, 1);
+  put_dyn (&t, t.n, elfclass, DT_NULL, 0);
 
   bput (&t, "\0libbadnote-legit.so", sizeof ("\0libbadnote-legit.so"));
   /* Pad up to the note segment.  */
@@ -429,6 +292,7 @@ case_legit_prop (void)
   put_pad (&t, 8 + 4, addr_size (elfclass));
 
   run_case ("legit-prop", &t);
+  free (t.b);
 }
 
 static int
