@@ -17,26 +17,12 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include <elf-read-prop.h>
+#include <stdbool.h>
 
 /* This code is a heavily simplified version of the readelf program
    that's part of the current binutils development version.  For architectures
    which need to handle both 32bit and 64bit ELF libraries,  this file is
    included twice for each arch size.  */
-
-/* check_ptr checks that a pointer is in the mmaped file and doesn't
-   point outside it.  */
-#undef check_ptr
-#define check_ptr(ptr)						\
-do								\
-  {								\
-    if ((void *)(ptr) < file_contents				\
-	|| (void *)(ptr) > (file_contents+file_length))		\
-      {								\
-	error (0, 0, _("file %s is truncated\n"), file_name);	\
-	return 1;						\
-      }								\
-  }								\
- while (0);
 
 /* Returns 0 if everything is ok, != 0 in case of error.  */
 int
@@ -44,14 +30,26 @@ process_elf_file (const char *file_name, const char *lib, int *flag,
 		  unsigned int *isa_level, char **soname, void *file_contents,
 		  size_t file_length)
 {
-  int i;
-  unsigned int dynamic_addr;
-  size_t dynamic_size;
+  size_t i;
+  /* The offsets and sizes of the object are kept in types wide enough
+     for the fields of the class until they have been checked against
+     the file size.  */
+  ElfW(Off) dynamic_addr;
+  ElfW(Xword) dynamic_size;
+  size_t dynamic_entries;
+  size_t dynamic_strings;	/* File offset of the string table.  */
 
   ElfW(Ehdr) *elf_header;
   ElfW(Phdr) *elf_pheader, *segment;
   ElfW(Dyn) *dynamic_segment, *dyn_entry;
-  char *dynamic_strings;
+
+  /* The caller only checks that the file holds the ELF header of its own
+     class, so the header of the other class may be cut off.  */
+  if (file_length < sizeof (ElfW(Ehdr)))
+    {
+      error (0, 0, _("file %s is truncated\n"), file_name);
+      return 1;
+    }
 
   elf_header = (ElfW(Ehdr) *) file_contents;
 
@@ -76,9 +74,26 @@ process_elf_file (const char *file_name, const char *lib, int *flag,
       return 1;
     }
 
+  /* The program header entries must have the size of the class, as the
+     dynamic linker requires too.  */
+  if (elf_header->e_phentsize != sizeof (ElfW(Phdr)))
+    {
+      error (0, 0, _("%s has an unexpected program header entry size.\n"),
+	     file_name);
+      return 1;
+    }
+
+  /* The whole program header table must be within the file.  */
+  if (elf_header->e_phoff > file_length
+      || elf_header->e_phnum
+	 > (file_length - elf_header->e_phoff) / sizeof (ElfW(Phdr)))
+    {
+      error (0, 0, _("file %s is truncated\n"), file_name);
+      return 1;
+    }
+
   /* Get information from elf program header.  */
   elf_pheader = (ElfW(Phdr) *) (elf_header->e_phoff + file_contents);
-  check_ptr (elf_pheader);
 
   /* The library is an elf library.  */
   *flag = FLAG_ELF_LIBC6;
@@ -91,8 +106,6 @@ process_elf_file (const char *file_name, const char *lib, int *flag,
   for (i = 0, segment = elf_pheader;
        i < elf_header->e_phnum; i++, segment++)
     {
-      check_ptr (segment);
-
       switch (segment->p_type)
 	{
 	case PT_DYNAMIC:
@@ -220,58 +233,98 @@ done:
   if (dynamic_size == 0)
     return 1;
 
+  /* The whole dynamic segment must be within the file.  */
+  if (dynamic_addr > file_length
+      || dynamic_size > file_length - dynamic_addr)
+    {
+      error (0, 0, _("file %s is truncated\n"), file_name);
+      return 1;
+    }
+
   dynamic_segment = (ElfW(Dyn) *) (file_contents + dynamic_addr);
-  check_ptr (dynamic_segment);
+  /* A partial entry at the end of the segment is ignored.  */
+  dynamic_entries = dynamic_size / sizeof (ElfW(Dyn));
 
   /* Find the string table.  */
-  dynamic_strings = NULL;
-  for (dyn_entry = dynamic_segment; dyn_entry->d_tag != DT_NULL;
-       ++dyn_entry)
+  bool strtab_found = false;
+  for (i = 0; i < dynamic_entries; i++)
     {
-      check_ptr (dyn_entry);
+      dyn_entry = &dynamic_segment[i];
+      if (dyn_entry->d_tag == DT_NULL)
+	break;
+
       if (dyn_entry->d_tag == DT_STRTAB)
 	{
-	  /* Find the file offset of the segment containing the dynamic
-	     string table.  */
-	  ElfW(Off) loadoff = -1;
-	  for (i = 0, segment = elf_pheader;
-	       i < elf_header->e_phnum; i++, segment++)
+	  /* The PT_LOAD segment that maps the address of the string table
+	     gives its file offset.  */
+	  ElfW(Addr) strtab_addr = dyn_entry->d_un.d_val;
+	  segment = elf_pheader;
+	  for (size_t j = 0; j < elf_header->e_phnum; j++, segment++)
 	    {
-	      if (segment->p_type == PT_LOAD
-		  && dyn_entry->d_un.d_val >= segment->p_vaddr
-		  && (dyn_entry->d_un.d_val - segment->p_vaddr
-		      < segment->p_filesz))
-		{
-		  loadoff = segment->p_vaddr - segment->p_offset;
-		  break;
-		}
-	    }
-	  if (loadoff == (ElfW(Off)) -1)
-	    {
-	      /* Very strange. */
-	      loadoff = 0;
-	    }
+	      if (segment->p_type != PT_LOAD
+		  || strtab_addr < segment->p_vaddr
+		  || strtab_addr - segment->p_vaddr >= segment->p_filesz)
+		continue;
 
-	  dynamic_strings = (char *) (file_contents + dyn_entry->d_un.d_val
-				      - loadoff);
-	  check_ptr (dynamic_strings);
+	      /* The string table must be within the file.  */
+	      ElfW(Xword) delta = strtab_addr - segment->p_vaddr;
+	      if (segment->p_offset > file_length
+		  || delta > file_length - segment->p_offset)
+		{
+		  error (0, 0, _("file %s is truncated\n"), file_name);
+		  return 1;
+		}
+	      dynamic_strings = segment->p_offset + delta;
+	      strtab_found = true;
+	      break;
+	    }
+	  if (!strtab_found)
+	    {
+	      /* Very strange:  no PT_LOAD maps the string table.  Use the
+		 address as the file offset.  */
+	      if (strtab_addr > file_length)
+		{
+		  error (0, 0, _("file %s is truncated\n"), file_name);
+		  return 1;
+		}
+	      dynamic_strings = strtab_addr;
+	      strtab_found = true;
+	    }
 	  break;
 	}
     }
 
-  if (dynamic_strings == NULL)
+  if (!strtab_found)
     return 1;
 
   /* Now read the DT_SONAME entries.  */
-  for (dyn_entry = dynamic_segment; dyn_entry->d_tag != DT_NULL;
-       ++dyn_entry)
+  for (i = 0; i < dynamic_entries; i++)
     {
+      dyn_entry = &dynamic_segment[i];
+      if (dyn_entry->d_tag == DT_NULL)
+	break;
+
       if (dyn_entry->d_tag == DT_SONAME)
 	{
-	  char *name = dynamic_strings + dyn_entry->d_un.d_val;
-	  check_ptr (name);
-          *soname = xstrdup (name);
-          return 0;
+	  /* The name must be within the file and terminated by a NUL
+	     before the end of the file.  */
+	  ElfW(Addr) name_off = dyn_entry->d_un.d_val;
+	  const char *name = NULL;
+
+	  if (name_off < file_length - dynamic_strings)
+	    {
+	      name = (const char *) file_contents + dynamic_strings + name_off;
+	      if (memchr (name, '\0',
+			  file_length - dynamic_strings - name_off) == NULL)
+		name = NULL;
+	    }
+	  if (name == NULL)
+	    {
+	      error (0, 0, _("file %s is truncated\n"), file_name);
+	      return 1;
+	    }
+	  *soname = xstrdup (name);
+	  return 0;
 	}
     }
 
