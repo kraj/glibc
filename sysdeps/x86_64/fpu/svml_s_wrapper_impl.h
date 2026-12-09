@@ -52,7 +52,7 @@
 	cfi_adjust_cfa_offset (8)
 	cfi_rel_offset (%rbx, 0)
 	subq	$32, %rsp
-	cfi_adjust_cfa_offset (40)
+	cfi_adjust_cfa_offset (32)
 	movaps	%xmm0, (%rsp)
 	movaps	%xmm1, 16(%rsp)
 	call	JUMPTARGET(\callee)

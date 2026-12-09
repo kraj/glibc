@@ -29,7 +29,10 @@ END (_ZGVcN8vl4l4_sincosf)
 .macro WRAPPER_IMPL_AVX_fFF_vvv callee
 #ifndef __ILP32__
         pushq     %rbp
+        cfi_adjust_cfa_offset (8)
+        cfi_rel_offset (%rbp, 0)
         movq      %rsp, %rbp
+        cfi_def_cfa_register (%rbp)
         andq      $-32, %rsp
         subq      $224, %rsp
         vmovups   %ymm0, 64(%rsp)
@@ -97,7 +100,10 @@ END (_ZGVcN8vl4l4_sincosf)
         movl      %edx, (%rcx)
         movl      %esi, (%rdi)
         movq      %rbp, %rsp
+        cfi_def_cfa_register (%rsp)
         popq      %rbp
+        cfi_adjust_cfa_offset (-8)
+        cfi_restore (%rbp)
         ret
 #else
         leal    8(%rsp), %r10d
