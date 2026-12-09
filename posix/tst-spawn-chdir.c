@@ -177,6 +177,16 @@ do_test (void)
           if (do_overwrite)
             subdir_path[0] = '\0';
 
+	  /* Check that posix_spawn_file_actions_addfchdir rejects a
+	     negative file descriptor.  */
+#ifdef USE_POSIX
+	  TEST_COMPARE (posix_spawn_file_actions_addfchdir (&actions, -1),
+			EBADF);
+#else
+	  TEST_COMPARE (posix_spawn_file_actions_addfchdir_np (&actions, -1),
+			EBADF);
+#endif
+
           char *const argv[] = { (char *) "pwd", NULL };
           char *const envp[] = { NULL } ;
           PID_T_TYPE pid;
