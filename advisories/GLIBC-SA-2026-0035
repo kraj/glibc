@@ -17,5 +17,5 @@ CVE-2026-84243.
 CVE-Id: CVE-2026-146837
 Public-Date: 2026-12-08
 Vulnerable-Commit: a641835acd28fabf507c5a99d7805c694c2ec7e3 (1.09-573)
-Reported-By: JangJeongwon (SESEC Lab, Chungnam National University)
+Reported-By: Jeongwon Jang (SWSEC Lab, Chungnam National University)
 CVSS: CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H - 7.0
