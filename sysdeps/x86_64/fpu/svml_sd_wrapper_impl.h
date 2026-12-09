@@ -86,7 +86,11 @@
 	subq	$32, %rsp
 	vmovaps	%ymm0, (%rsp)
 	pushq	%rbx
+	/* DW_CFA_expression: rbx is at (rbp & -32) - 40.  */
+	.cfi_escape 0x10, 0x3, 0x8, 0x76, 0x0, 0x9, 0xe0, 0x1a, 0x8, 0x28, 0x1c
 	pushq	%r14
+	/* DW_CFA_expression: r14 is at (rbp & -32) - 48.  */
+	.cfi_escape 0x10, 0xe, 0x8, 0x76, 0x0, 0x9, 0xe0, 0x1a, 0x8, 0x30, 0x1c
 	movq	%rdi, %rbx
 	movq	%rsi, %r14
 	vzeroupper
@@ -96,7 +100,9 @@
 	leaq	16(%r14), %rsi
 	call	HIDDEN_JUMPTARGET(\callee)
 	popq	%r14
+	cfi_restore (%r14)
 	popq	%rbx
+	cfi_restore (%rbx)
 	movq	%rbp, %rsp
 	cfi_def_cfa_register (%rsp)
 	popq	%rbp
@@ -171,7 +177,11 @@
 	subq	$64, %rsp
 	vmovaps	%zmm0, (%rsp)
 	pushq	%rbx
+	/* DW_CFA_expression: rbx is at (rbp & -64) - 72.  */
+	.cfi_escape 0x10, 0x3, 0x8, 0x76, 0x0, 0x9, 0xc0, 0x1a, 0x8, 0x48, 0x1c
 	pushq	%r14
+	/* DW_CFA_expression: r14 is at (rbp & -64) - 80.  */
+	.cfi_escape 0x10, 0xe, 0x8, 0x76, 0x0, 0x9, 0xc0, 0x1a, 0x8, 0x50, 0x1c
 	movq	%rdi, %rbx
 	movq	%rsi, %r14
 	/* ymm0 is already set.  */
@@ -181,7 +191,9 @@
 	leaq	32(%r14), %rsi
 	call	HIDDEN_JUMPTARGET(\callee)
 	popq	%r14
+	cfi_restore (%r14)
 	popq	%rbx
+	cfi_restore (%rbx)
 	movq	%rbp, %rsp
 	cfi_def_cfa_register (%rsp)
 	popq	%rbp
