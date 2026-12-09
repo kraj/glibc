@@ -231,7 +231,6 @@ def check_locale(
     # Examples:
     #   pt_PT -> PT
     #   chr_US -> US
-    #   ber_MA -> MA
     territory = territory_from_name(path.name)
     if territory == '':
         print(f'WARNING: {path.name}: not a valid locale name')

@@ -51,7 +51,6 @@ test-input := \
   am_ET.UTF-8 \
   az_AZ.UTF-8 \
   be_BY.UTF-8 \
-  ber_MA.UTF-8 \
   bg_BG.UTF-8 \
   br_FR.UTF-8 \
   bs_BA.UTF-8 \
@@ -315,7 +314,6 @@ LOCALES := \
   am_ET.UTF-8 \
   az_AZ.UTF-8 \
   be_BY.UTF-8 \
-  ber_MA.UTF-8 \
   bg_BG.UTF-8 \
   br_FR.UTF-8 \
   bs_BA.UTF-8 \
