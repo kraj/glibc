@@ -380,6 +380,7 @@ tests += \
   tst-printf-bz25691 \
   tst-printf-fp-free \
   tst-printf-fp-leak \
+  tst-printf-modifier-leak \
   tst-vfprintf-width-prec \
   # tests
 endif
@@ -445,6 +446,7 @@ tests-special += \
   $(objpfx)tst-printf-bz25691-mem.out \
   $(objpfx)tst-printf-fp-free-mem.out \
   $(objpfx)tst-printf-fp-leak-mem.out \
+  $(objpfx)tst-printf-modifier-leak-mem.out \
   $(objpfx)tst-ungetc-leak-mem.out \
   $(objpfx)tst-vfprintf-width-prec-mem.out \
   # tests-special
@@ -485,6 +487,8 @@ generated += \
   tst-printf-fp-free.mtrace \
   tst-printf-fp-leak-mem.out \
   tst-printf-fp-leak.mtrace \
+  tst-printf-modifier-leak-mem.out \
+  tst-printf-modifier-leak.mtrace \
   tst-scanf-bz27650.mtrace \
   tst-ungetc-leak-mem.out \
   tst-ungetc-leak.mtrace \
@@ -582,6 +586,9 @@ tst-printf-fp-free-ENV = \
   LD_PRELOAD=$(common-objpfx)/malloc/libc_malloc_debug.so
 tst-printf-fp-leak-ENV = \
   MALLOC_TRACE=$(objpfx)tst-printf-fp-leak.mtrace \
+  LD_PRELOAD=$(common-objpfx)/malloc/libc_malloc_debug.so
+tst-printf-modifier-leak-ENV = \
+  MALLOC_TRACE=$(objpfx)tst-printf-modifier-leak.mtrace \
   LD_PRELOAD=$(common-objpfx)/malloc/libc_malloc_debug.so
 tst-scanf-bz27650-ENV = \
   MALLOC_TRACE=$(objpfx)tst-scanf-bz27650.mtrace \

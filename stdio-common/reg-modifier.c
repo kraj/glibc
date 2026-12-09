@@ -186,11 +186,20 @@ __handle_registered_modifier_wc (const unsigned int **format,
 void
 __libc_printf_freemem (void)
 {
-  if (__printf_modifier_table != NULL)
+  struct printf_modifier_record **table = __printf_modifier_table;
+  if (table != NULL)
     {
-      for (int i = 0; i < UCHAR_MAX; ++i)
+      /* Detach the table before freeing anything: a tracing allocator
+	 may call printf from free, and printf looks up modifiers in
+	 __printf_modifier_table.  */
+      __printf_modifier_table = NULL;
+
+      /* The table has UCHAR_MAX + 1 entries; free all of them (entry 0
+	 is never used, since a modifier cannot start with a null
+	 character).  */
+      for (int i = 0; i <= UCHAR_MAX; ++i)
 	{
-	  struct printf_modifier_record *runp = __printf_modifier_table[i];
+	  struct printf_modifier_record *runp = table[i];
 	  while (runp != NULL)
 	    {
 	      struct printf_modifier_record *oldp = runp;
@@ -198,6 +207,6 @@ __libc_printf_freemem (void)
 	      free (oldp);
 	    }
 	}
-      free (__printf_modifier_table);
+      free (table);
     }
 }
