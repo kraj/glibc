@@ -47,7 +47,6 @@ process_elf_file (const char *file_name, const char *lib, int *flag,
   int i;
   unsigned int dynamic_addr;
   size_t dynamic_size;
-  char *program_interpreter;
 
   ElfW(Ehdr) *elf_header;
   ElfW(Phdr) *elf_pheader, *segment;
@@ -89,7 +88,6 @@ process_elf_file (const char *file_name, const char *lib, int *flag,
 
   dynamic_addr = 0;
   dynamic_size = 0;
-  program_interpreter = NULL;
   for (i = 0, segment = elf_pheader;
        i < elf_header->e_phnum; i++, segment++)
     {
@@ -103,11 +101,6 @@ process_elf_file (const char *file_name, const char *lib, int *flag,
 
 	  dynamic_addr = segment->p_offset;
 	  dynamic_size = segment->p_filesz;
-	  break;
-
-	case PT_INTERP:
-	  program_interpreter = (char *) (file_contents + segment->p_offset);
-	  check_ptr (program_interpreter);
 	  break;
 
 	case PT_GNU_PROPERTY:
