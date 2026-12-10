@@ -103,6 +103,7 @@ The following bugs are resolved with this release:
     decode error
   [35052] math: erfc raises spurious underflow
   [35053] math: math: lgammaf@GLIBC_2.23 writes to signgam since 2.43
+  [35054] nptl: sem_open enables cancelation
 
 Version 2.43
 
