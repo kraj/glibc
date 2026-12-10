@@ -259,6 +259,7 @@ tests += \
   tst-sem16 \
   tst-sem18 \
   tst-sem19 \
+  tst-sem20 \
   tst-setuid3 \
   tst-signal1 \
   tst-signal2 \

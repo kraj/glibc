@@ -119,6 +119,7 @@ The following bugs were resolved with this release:
     failure (CVE-2026-126765)
   [35016] CVE-2026-121757: Avoid advancing read pointer twice on UHC/CP949
     decode error
+  [35054] nptl: sem_open enables cancelation
 
 Version 2.42
 
