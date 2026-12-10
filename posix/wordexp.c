@@ -734,7 +734,7 @@ parse_arith (char **word, size_t *word_length, size_t *max_length,
 	  if (--paren_depth == 0)
 	    {
 	      char result[21];	/* 21 = ceil(log10(2^64)) + 1 */
-	      long int numresult = 0;
+	      long int numresult;
 	      long long int convertme;
 
 	      if (bracket || words[1 + *offset] != ')')
@@ -745,6 +745,8 @@ parse_arith (char **word, size_t *word_length, size_t *max_length,
 
 	      ++(*offset);
 
+	    do_eval:
+	      numresult = 0;
 	      /* Go - evaluate. */
 	      if (expr && eval_expr (expr, &numresult) != 0)
 		{
@@ -779,23 +781,7 @@ parse_arith (char **word, size_t *word_length, size_t *max_length,
 
 	case ']':
 	  if (bracket && paren_depth == 1)
-	    {
-	      char result[21];	/* 21 = ceil(log10(2^64)) + 1 */
-	      long int numresult = 0;
-
-	      /* Go - evaluate. */
-	      if (expr && eval_expr (expr, &numresult) != 0)
-		{
-		  free (expr);
-		  return WRDE_SYNTAX;
-		}
-
-	      result[20] = '\0';
-	      *word = w_addstr (*word, word_length, max_length,
-				_itoa_word (numresult, &result[20], 10, 0));
-	      free (expr);
-	      return *word ? 0 : WRDE_NOSPACE;
-	    }
+	    goto do_eval;
 
 	  free (expr);
 	  return WRDE_SYNTAX;
