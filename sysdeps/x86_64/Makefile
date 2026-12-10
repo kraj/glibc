@@ -394,6 +394,7 @@ CFLAGS-tst-cet-legacy-10-static.c += -mshstk
 CFLAGS-tst-cet-legacy-10a.c += -fcf-protection=none -mshstk
 CFLAGS-tst-cet-legacy-10a-static.c += -fcf-protection=none -mshstk
 
+tst-cet-legacy-1-TUNABLES += glibc.cpu.hwcaps=SHSTK
 tst-cet-legacy-4-TUNABLES += glibc.cpu.hwcaps=SHSTK
 tst-cet-legacy-6-TUNABLES += glibc.cpu.hwcaps=SHSTK
 tst-cet-legacy-10-TUNABLES += glibc.cpu.hwcaps=SHSTK

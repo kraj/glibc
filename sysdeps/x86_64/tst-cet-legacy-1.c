@@ -19,13 +19,23 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <support/check.h>
 
 extern int in_dso_1 (void);
 extern int in_dso_2 (void);
 
+static inline unsigned long long int
+get_ssp (void)
+{
+  unsigned long long int ssp = 0;
+  asm volatile ("rdsspq %0" : "+r" (ssp));
+  return ssp;
+}
+
 static int
 do_test (void)
 {
+  TEST_VERIFY (get_ssp () == 0);
   if (in_dso_1 () != 0x1234678)
     {
       puts ("in_dso_1 () != 0x1234678");
