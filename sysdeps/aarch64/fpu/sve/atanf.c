@@ -45,9 +45,10 @@ static const struct data
 /* Fast implementation of SVE atanf based on
    atan(x) ~ shift + z + z^3 * P(z^2) with reduction to [0,1] using
    z=-1/x and shift = pi/2.
-   Largest observed error is 2.12 ULP:
-   _ZGVsMxv_atanf (0x1.03d4cep+0) got 0x1.95ed3ap-1
-				 want 0x1.95ed36p-1.  */
+   The maximum observed error is 1.62 + 0.5 ULP:
+   _ZGVsMxv_atanf (0x1.03d4cep+0)
+    got 0x1.95ed3ap-1
+   want 0x1.95ed36p-1.  */
 svfloat32_t SV_NAME_F1 (atan) (svfloat32_t x, const svbool_t pg)
 {
   const struct data *d = ptr_barrier (&data);
@@ -55,8 +56,6 @@ svfloat32_t SV_NAME_F1 (atan) (svfloat32_t x, const svbool_t pg)
 
   /* No need to trigger special case. Small cases, infs and nans
      are supported by our approximation technique.  */
-  svuint32_t ix = svreinterpret_u32 (x);
-  svuint32_t sign = svand_x (ptrue, ix, SignMask);
 
   /* Argument reduction:
      y := arctan(x) for x < 1
@@ -64,11 +63,20 @@ svfloat32_t SV_NAME_F1 (atan) (svfloat32_t x, const svbool_t pg)
      y := arctan(-1/x) - pi/2 for x < -1
      Hence, use z=-1/a if |x|>=|-1|, otherwise z=a.  */
   svbool_t red = svacgt (pg, x, d->neg_one);
-  svfloat32_t z = svsel (red, svdiv_x (pg, sv_f32 (d->neg_one), x), x);
+  svfloat32_t z = x;
+  svfloat32_t shift = x;
 
-  /* Reinserts the sign bit of the argument to handle the case of x < -1.  */
-  svfloat32_t shift = svreinterpret_f32 (
-      sveor_x (red, svreinterpret_u32 (sv_f32 (d->shift_val)), sign));
+  if (svptest_any (pg, red))
+    {
+      svuint32_t ix = svreinterpret_u32 (x);
+      svuint32_t sign = svand_x (ptrue, ix, SignMask);
+      z = svsel (red, svdiv_x (pg, sv_f32 (d->neg_one), x), x);
+
+      /* Reinserts the sign bit of the argument to handle the case of x < -1.
+       */
+      shift = svreinterpret_f32 (
+	  sveor_x (red, svreinterpret_u32 (sv_f32 (d->shift_val)), sign));
+    }
 
   svfloat32_t z2 = svmul_x (ptrue, z, z);
   svfloat32_t z3 = svmul_x (ptrue, z2, z);

@@ -463,7 +463,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/atan2pi.c
   # math/aarch64/sve/la/atan2pif.c, revision 1aad38d
   sysdeps/aarch64/fpu/sve/atan2pif.c
-  # math/aarch64/sve/la/atanf.c, revision 1aad38d
+  # math/aarch64/sve/la/atanf.c, revision f2092e2
   sysdeps/aarch64/fpu/sve/atanf.c
   # math/aarch64/sve/la/atanh.c, revision 29c7342
   sysdeps/aarch64/fpu/sve/atanh.c
