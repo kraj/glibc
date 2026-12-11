@@ -142,7 +142,7 @@ t_fmt_ampm  ""
 % "2026 оной 12 һарын 7, Да 14:05:09 +08"
 date_fmt    "%Y оной %m һарын %-d, %a %T %Z"
 
-week 7;19971130;1
+week 7;19971130;4
 first_weekday 2
 first_workday 2
 END LC_TIME
