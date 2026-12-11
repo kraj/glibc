@@ -32,10 +32,11 @@ extern int process_mrelease (int pidfd, unsigned int flags) __THROW;
 # ifdef __has_include
 #  if __has_include ("linux/mman.h")
 #   include "linux/mman.h"
+#   define __glibc_has_linux_mman 1
 #  endif
 # endif
 
-# ifndef _LINUX_MMAN_H
+# if !defined __glibc_has_linux_mman && !defined _LINUX_MMAN_H
 /* Byte range of the file queried by cachestat.  A zero LEN means up to
    the end of the file.  */
 struct cachestat_range
