@@ -149,6 +149,32 @@ __pthread_getattr_np (pthread_t thread_id, pthread_attr_t *attr)
 		      if ((size_t) iattr->stacksize
 			  < to - (size_t) iattr->stackaddr)
 			iattr->stacksize = to - (size_t) iattr->stackaddr;
+
+		      /* Also make sure the limit is not too high and does
+			 not overlap the next mapping or wrap around.  */
+		      uintptr_t next_from = UINTPTR_MAX;
+		      while (! feof_unlocked (fp))
+			{
+			  if (__getline (&line, &linelen, fp) <= 0)
+			    break;
+
+			  uintptr_t nfrom;
+			  uintptr_t nto;
+			  if (sscanf (line, "%" SCNxPTR "-%" SCNxPTR,
+				      &nfrom, &nto) == 2)
+			    {
+			      next_from = nfrom;
+			      break;
+			    }
+			}
+		      next_from &= -(uintptr_t) GLRO(dl_pagesize);
+		      if (next_from > (uintptr_t) iattr->stackaddr
+			  && ((size_t) iattr->stacksize
+			      > next_from - (uintptr_t) iattr->stackaddr))
+			iattr->stacksize =
+			  next_from - (uintptr_t) iattr->stackaddr;
+		      else if (next_from <= (uintptr_t) iattr->stackaddr)
+			iattr->stacksize = to - (uintptr_t) iattr->stackaddr;
 #endif
 		      /* We succeed and no need to look further.  */
 		      ret = 0;
