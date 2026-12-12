@@ -433,6 +433,7 @@ tests += \
   tst-audit25a \
   tst-audit25b \
   tst-audit28 \
+  tst-audit30 \
   tst-auditmany \
   tst-auxobj \
   tst-auxobj-dlopen \
@@ -951,6 +952,7 @@ modules-names += \
   tst-audit25mod2 \
   tst-audit25mod3 \
   tst-audit25mod4 \
+  tst-audit30mod \
   tst-auditlogmod-1 \
   tst-auditlogmod-2 \
   tst-auditlogmod-3 \
@@ -982,6 +984,7 @@ modules-names += \
   tst-auditmod24d \
   tst-auditmod25 \
   tst-auditmod28 \
+  tst-auditmod30 \
   tst-auditmod9a \
   tst-auditmod9b \
   tst-auxvalmod \
@@ -2881,6 +2884,16 @@ tst-audit25b-ARGS = -- $(host-test-program-cmd)
 $(objpfx)tst-audit28.out: $(objpfx)tst-auditmod28.so
 $(objpfx)tst-auditmod28.so: $(libsupport)
 tst-audit28-ENV = LD_AUDIT=$(objpfx)tst-auditmod28.so
+
+# The test binary must use lazy PLT binding so that its first call to the
+# module goes through _dl_runtime_resolve; the audit module is built with
+# BIND_NOW so that backtrace() inside la_symbind64 cannot recurse into
+# lazy binding again.
+$(objpfx)tst-audit30.out: $(objpfx)tst-auditmod30.so $(objpfx)tst-audit30mod.so
+$(objpfx)tst-audit30: $(objpfx)tst-audit30mod.so
+tst-audit30-ENV = LD_AUDIT=$(objpfx)tst-auditmod30.so
+LDFLAGS-tst-audit30 = -Wl,-z,lazy
+LDFLAGS-tst-auditmod30.so = -Wl,-z,now
 
 # tst-sonamemove links against an older implementation of the library.
 LDFLAGS-tst-sonamemove-linkmod1.so = \
