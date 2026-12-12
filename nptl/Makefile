@@ -287,6 +287,10 @@ tests = \
   tst-dlsym1 \
   tst-exec4 \
   tst-exec5 \
+  tst-fork-detach-join \
+  tst-fork-join \
+  tst-fork-join-2 \
+  tst-fork-stack-reuse \
   tst-guard1 \
   tst-initializers1 \
   tst-initializers1-c11 \
@@ -316,6 +320,7 @@ tests = \
   tst-pthread-attr-affinity \
   tst-pthread-attr-affinity-fail \
   tst-pthread-attr-sigmask \
+  tst-pthread-create-fail-stack \
   tst-pthread-defaultattr-free \
   tst-pthread-gdb-attach \
   tst-pthread-gdb-attach-static \
@@ -634,6 +639,10 @@ CFLAGS-tst-initializers1-gnu11.c += $(CFLAGS-tst-initializers1-<)
 
 tst-cancel7-ARGS = --command "exec $(host-test-program-cmd)"
 tst-cancelx7-ARGS = $(tst-cancel7-ARGS)
+
+tst-fork-detach-join-TUNABLES = glibc.pthread.stack_cache_size=0
+tst-fork-stack-reuse-TUNABLES = glibc.pthread.stack_cache_size=0
+tst-pthread-create-fail-stack-TUNABLES = glibc.pthread.stack_cache_size=0
 
 tst-stack3-ENV = MALLOC_TRACE=$(objpfx)tst-stack3.mtrace \
 		 LD_PRELOAD=$(common-objpfx)/malloc/libc_malloc_debug.so

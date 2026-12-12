@@ -350,19 +350,15 @@ start_thread (void *arg)
       /* Get the lock the parent locked to force synchronization.  */
       lll_lock (pd->lock, LLL_PRIVATE);
 
-      /* We have ownership of PD now, for detached threads with setup failure
-	 we set it as joinable so the creating thread could synchronous join
-         and free any resource prior return to the pthread_create caller.  */
+      /* We have ownership of PD now.  */
       setup_failed = pd->setup_failed == 1;
-      if (setup_failed)
-	pd->joinstate = THREAD_STATE_JOINABLE;
 
       /* And give it up right away.  */
       lll_unlock (pd->lock, LLL_PRIVATE);
 
       if (setup_failed)
-	/* No need to clear the tid here, pthread_create() will join the
-	   thread prior returning to caller.  */
+	/* pthread_create waits for the kernel to set 'joinstate' to
+	   THREAD_STATE_EXITED when this thread exits, and then frees PD.  */
 	goto out;
     }
 
@@ -879,11 +875,16 @@ __pthread_create_2_1 (pthread_t *newthread, const pthread_attr_t *attr,
 	  /* Similar to pthread_join, but since thread creation has failed at
 	     startup there is no need to handle all the steps.  */
 	  unsigned int state;
-	  while ((state = atomic_load_relaxed (&pd->joinstate))
-                 != THREAD_STATE_EXITED)
+	  while ((state = atomic_load_acquire (&pd->joinstate))
+		 != THREAD_STATE_EXITED)
 	    __futex_abstimed_wait64 (&pd->joinstate, state, 0, NULL,
 				     LLL_SHARED);
         }
+      else
+	/* State (d) where the clone call failed, and the kernel will never
+	   clear 'joinstate'.  Mark the thread as exited, otherwise the stack
+	   cache treats the stack as in use and never reuses or frees it.  */
+	pd->joinstate = THREAD_STATE_EXITED;
 
       /* State (c) or (d) and we have ownership of PD (see CONCURRENCY
 	 NOTES above).  */
