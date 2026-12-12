@@ -447,6 +447,8 @@ all_tests (void *ignored)
 static int
 do_test (void)
 {
+  support_enter_network_namespace ();
+
   setup_files ();
 
   /* First run the tests without nscd running, to check that the test
