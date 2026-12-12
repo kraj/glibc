@@ -32,6 +32,8 @@
 	.globl _dl_runtime_resolve
 	.type _dl_runtime_resolve, #function
 	cfi_startproc
+	/* Account for the 16 bytes pushed by the PLT header.  */
+	cfi_adjust_cfa_offset (16)
 	.align 2
 _dl_runtime_resolve:
 	bti	c
@@ -125,6 +127,8 @@ _dl_runtime_resolve:
 	.globl _dl_runtime_profile
 	.type _dl_runtime_profile, #function
 	cfi_startproc
+	/* Account for the 16 bytes pushed by the PLT header.  */
+	cfi_adjust_cfa_offset (16)
 	.align 2
 _dl_runtime_profile:
 	paciasp
