@@ -327,6 +327,8 @@ LINKS_DSO_PROGRAM = links-dso-program
 LDLIBS-links-dso-program = -lstdc++ $(gnulib) $(libgcc_s) $(libunwind)
 endif
 
+LDFLAGS-$(LINKS_DSO_PROGRAM) += -Wl,--no-as-needed
+
 ifeq (yes,$(have-selinux))
 LDLIBS-$(LINKS_DSO_PROGRAM) += -lselinux
 endif
