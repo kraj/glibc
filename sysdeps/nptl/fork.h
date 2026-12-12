@@ -107,6 +107,15 @@ reclaim_stacks (void)
 	{
 	  /* This marks the stack as free.  */
 	  curp->tid = 0;
+	  curp->joinstate = THREAD_STATE_EXITED;
+
+	  /* The stack is moved to the cache below, so mark the TCB as freed.
+	     Otherwise a pthread_join or pthread_detach on the thread in the
+	     child calls __nptl_free_tcb, which queues the stack a second
+	     time and makes __nptl_free_stacks unmap the stacks of other
+	     threads that the child may still pass to pthread_join or
+	     pthread_detach.  */
+	  curp->cancelhandling |= TERMINATED_BITMASK;
 
 	  /* Account for the size of the stack.  */
 	  GL (dl_stack_cache_actsize) += curp->stackblock_size;

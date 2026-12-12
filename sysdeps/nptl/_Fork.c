@@ -51,6 +51,13 @@ _Fork (void)
       self->robust_head.list = &self->robust_head;
       INTERNAL_SYSCALL_CALL (set_robust_list, &self->robust_head,
 			     sizeof (struct robust_list_head));
+
+      /* While arch_fork sets self->tid (CLONE_CHILD_SETTID) and also
+	 registers it as the address the kernel clears when the thread exits
+	 (CLONE_CHILD_CLEARTID), pthread_join and the stack cache use
+	 'joinstate' instead, as set up by create_thread and __tls_init_tp.  */
+      INTERNAL_SYSCALL_CALL (set_tid_address, &self->joinstate);
+
       call_function_static_weak (__getrandom_fork_subprocess);
     }
 
