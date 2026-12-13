@@ -21,8 +21,11 @@
 # error "Never include <bits/procfs.h> directly; use <sys/procfs.h> instead."
 #endif
 
-/* Type for a general-purpose register.  */
-typedef __uint64_t elf_greg_t;
+/* Type for a general-purpose register.  The kernel defines elf_greg_t
+   as unsigned long, so the GPR register set and the core file use
+   32-bit slots on ILP32 and 64-bit slots on LP64.  This differs from
+   the signal frame, which always stores 64-bit slots.  */
+typedef unsigned long int elf_greg_t;
 
 /* And the whole bunch of them.  We could have used `struct
    pt_regs' directly in the typedef, but tradition says that

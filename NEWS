@@ -102,6 +102,15 @@ Deprecated and removed features, and other changes affecting compatibility:
   reads registers through gregset_t now gets the correct values.  The
   layouts of mcontext_t and ucontext_t are unchanged.
 
+* On LoongArch32, elf_greg_t in <sys/procfs.h> and the register fields
+  of struct user_regs_struct in <sys/user.h> are now 32 bits wide,
+  matching the kernel's struct user_pt_regs and the register set that
+  ptrace and core files use.  struct user_regs_struct and
+  elf_gregset_t are therefore 180 bytes long instead of 360;
+  ELF_NGREG is unchanged at 45.  The previous 64-bit definition is
+  correct only for LP64 and described a register buffer twice the
+  size of the one the kernel fills.
+
 Changes to build and runtime requirements:
 
 * On 32-bit targets that still support a 32-bit time_t, such as i386 and
