@@ -44,6 +44,11 @@ do_test (void)
     = support_blob_repeat_allocate ("a", 1, path_len);
   char *path = repeat.start;
 
+  /* 32-bit targets with smaller virtual address spaces (such as hppa)
+     cannot map a >2 GiB buffer.  */
+  if (path == NULL)
+    FAIL_UNSUPPORTED ("cannot allocate %zu-byte buffer", path_len);
+
   TEST_VERIFY_EXIT (symlink (".", lnk) == 0);
 
   /* Construct very long path = "/tmp/bz22786.XXXX/symlink/aaaa....."  */
