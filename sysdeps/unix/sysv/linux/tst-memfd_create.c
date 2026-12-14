@@ -97,7 +97,7 @@ do_test (void)
         char *link = xreadlink (fd_path);
         if (test_verbose > 0)
           printf ("info: memfd link: %s\n", link);
-        TEST_VERIFY (strcmp (link, "memfd:tst-memfd_create (deleted)"));
+        TEST_COMPARE_STRING (link, "/memfd:tst-memfd_create (deleted)");
         TEST_VERIFY (is_cloexec (fd) == do_cloexec);
         TEST_VERIFY (is_sealed (fd) == !do_sealing);
         if (do_sealing)
