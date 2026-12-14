@@ -16,6 +16,7 @@
    License along with the GNU C Library; if not, see
    <https://www.gnu.org/licenses/>.  */
 
+#include <assert.h>
 #include <resolv.h>
 #include <string.h>
 #include <resolv-internal.h>
@@ -102,42 +103,62 @@ __res_handle_no_aaaa (struct resolv_context *ctx,
     p[3] = C_IN;
   }
 
-  /* Clear the output buffer, to avoid reading undefined data when
-     rewriting the result from A to AAAA.  */
-  memset (ans, 0, anssiz);
-
-  /* Always perform the message translation, independent of the error
-     code.  */
+  /* Always perform the message translation, independent of the DNS
+     error code (rcode field).  */
   ret = __res_context_send (ctx,
                             start_of_query, end_of_query - start_of_query,
                             NULL, 0, ans, anssiz,
                             NULL, NULL, NULL, NULL, NULL);
 
-  /* Patch in the AAAA question type if there is room and the A query
-     type was received.  */
-  after_question = ans + sizeof (HEADER);
-  if (__ns_name_skip (&after_question, ans + anssiz) == 0
-      && ans + anssiz - after_question >= 4
-      && qtype_matches (after_question, T_A))
+  if (ret > 0)
     {
-      ((unsigned char *) after_question)[1] = T_AAAA;
+      /* __res_context_send performs transaction ID matching and reads
+         the DNS header, even in send_vc.  This means that there are
+         at least this many bytes.  */
+      assert (ret >= sizeof (HEADER));
+
+      /* Clamp oversized responses (particularly TCP) to the response
+         buffer size.  */
+      if (ret > anssiz)
+        ret = anssiz;
 
       /* Create an aligned copy of the header.  Hide all data except
-         the question from the response.  Put back the header.  There is
-         no need to change the response code.  The zero answer count turns
+         the question from the response.  The zero answer count turns
          a positive response with data into a no-data response.  */
       memcpy (&replacement.header, ans, sizeof (replacement.header));
       replacement.header.ancount = htons (0);
       replacement.header.nscount = htons (0);
       replacement.header.arcount = htons (0);
-      memcpy (ans, &replacement.header, sizeof (replacement.header));
 
-      /* Truncate the reply.  */
-      if (ret <= 0)
-        *result = ret;
+      /* Check if the buffer contains a QNAME and QTYPE.  The TCP path
+         in send_vc currently does not ensure this.  */
+      after_question = ans + sizeof (HEADER);
+      if (replacement.header.qdcount == htons (1)
+          && __ns_name_skip (&after_question, ans + ret) == 0
+          && ans + ret - after_question >= 4
+          && qtype_matches (after_question, T_A))
+        {
+          /* Patch in the AAAA question type if there is room and the A query
+             type was received.  */
+          ((unsigned char *) after_question)[1] = T_AAAA;
+          *result = after_question - ans + 4;
+        }
       else
-        *result = after_question - ans + 4;
+        {
+          /* Otherwise, mark the response as malformed.  */
+          replacement.header.qdcount = htons (0);
+          /* Preserve the original error code.  */
+          if (replacement.header.rcode == 0)
+            replacement.header.rcode = FORMERR;
+          *result = sizeof (HEADER);
+        }
+
+      /* Put back the modified header.  */
+      memcpy (ans, &replacement.header, sizeof (replacement.header));
     }
+  else
+    /* Error case.  Let the caller handle it.  */
+    *result = ret;
 
   return true;
 }
