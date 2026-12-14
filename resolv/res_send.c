@@ -440,11 +440,9 @@ context_send_common (struct resolv_context *ctx,
     }
 
   int result;
-  if (__res_handle_no_aaaa (ctx, buf, buflen, ans, anssiz, &result))
-    return result;
-
-  result = __res_context_send (ctx, buf, buflen, NULL, 0, ans, anssiz,
-			       NULL, NULL, NULL, NULL, NULL);
+  if (!__res_handle_no_aaaa (ctx, buf, buflen, ans, anssiz, &result))
+    result = __res_context_send (ctx, buf, buflen, NULL, 0, ans, anssiz,
+				 NULL, NULL, NULL, NULL, NULL);
   __resolv_context_put (ctx);
   return result;
 }
