@@ -661,7 +661,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/cbrt.c
   # math/aarch64/advsimd/la/cbrtf.c, revision 6c74650
   sysdeps/aarch64/fpu/advsimd/cbrtf.c
-  # math/aarch64/advsimd/la/cos.c, revision 677a12b
+  # math/aarch64/advsimd/la/cos.c, revision 5ae4cb7
   sysdeps/aarch64/fpu/advsimd/cos.c
   # math/aarch64/advsimd/la/cosf.c, revision 15c35d9
   sysdeps/aarch64/fpu/advsimd/cosf.c
@@ -751,7 +751,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/rsqrt.c
   # math/aarch64/advsimd/la/rsqrtf.c, revision 88e9cc9
   sysdeps/aarch64/fpu/advsimd/rsqrtf.c
-  # math/aarch64/advsimd/la/sin.c, revision 677a12b
+  # math/aarch64/advsimd/la/sin.c, revision 5ae4cb7
   sysdeps/aarch64/fpu/advsimd/sin.c
   # math/aarch64/advsimd/la/sinf.c, revision 15c35d9
   sysdeps/aarch64/fpu/advsimd/sinf.c
@@ -763,7 +763,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/sinpi.c
   # math/aarch64/advsimd/la/sinpif.c, revision 1aad38d
   sysdeps/aarch64/fpu/advsimd/sinpif.c
-  # math/aarch64/advsimd/la/tan.c, revision a8bbb87
+  # math/aarch64/advsimd/la/tan.c, revision 5ae4cb7
   sysdeps/aarch64/fpu/advsimd/tan.c
   # math/aarch64/advsimd/la/tanf.c, revision 1aad38d
   sysdeps/aarch64/fpu/advsimd/tanf.c
@@ -803,7 +803,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/poly_generic.h
   # math/aarch64/advsimd/v_math.h, revision 1829557
   sysdeps/aarch64/fpu/advsimd/v_math.h
-  # math/aarch64/advsimd/la/v_trig_fallback.h, revision 677a12b
+  # math/aarch64/advsimd/la/v_trig_fallback.h, revision 5ae4cb7
   sysdeps/aarch64/fpu/advsimd/v_trig_fallback.h
   # math/aarch64/advsimd/la/v_trigf_fallback.h, revision 15c35d9
   sysdeps/aarch64/fpu/advsimd/v_trigf_fallback.h

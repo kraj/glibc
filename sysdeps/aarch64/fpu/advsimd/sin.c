@@ -18,6 +18,8 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include "v_math.h"
+
+#define WANT_ACCURATE_REDUCTION 0
 #include "v_trig_fallback.h"
 
 static const struct data
@@ -26,18 +28,15 @@ static const struct data
   double inv_pi, pi_1, pi_2, pi_3;
   float64x2_t c0, c2, c4;
   float64x2_t range_val;
-} data = { .c0 = V2 (-0x1.555555555547bp-3),
-	   .c1 = 0x1.1111111108a4dp-7,
-	   .c2 = V2 (-0x1.a01a019936f27p-13),
-	   .c3 = 0x1.71de37a97d93ep-19,
-	   .c4 = V2 (-0x1.ae633919987c6p-26),
-	   .c5 = 0x1.60e277ae07cecp-33,
-	   .c6 = -0x1.9e9540300a1p-41,
-	   .inv_pi = 0x1.45f306dc9c883p-2,
-	   .pi_1 = 0x1.921fb54442d18p+1,
-	   .pi_2 = 0x1.1a62633145c06p-53,
-	   .pi_3 = 0x1.c1cd129024e09p-106,
-	   .range_val = V2 (0x1p23) };
+} data = {
+  /* Worst-case error is 3.3 ulp in [-pi/2, pi/2].  */
+  .c0 = V2 (-0x1.555555555547bp-3),  .c1 = 0x1.1111111108a4dp-7,
+  .c2 = V2 (-0x1.a01a019936f27p-13), .c3 = 0x1.71de37a97d93ep-19,
+  .c4 = V2 (-0x1.ae633919987c6p-26), .c5 = 0x1.60e277ae07cecp-33,
+  .c6 = -0x1.9e9540300a1p-41,	     .inv_pi = 0x1.45f306dc9c883p-2,
+  .pi_1 = 0x1.921fb54442d18p+1,	     .pi_2 = 0x1.1a62633145c06p-53,
+  .pi_3 = 0x1.c1cd129024e09p-106,    .range_val = V2 (0x1p23)
+};
 
 static float64x2_t VPCS_ATTR NOINLINE
 special_case (float64x2_t x, float64x2_t y, uint64x2_t odd, uint64x2_t cmp)
