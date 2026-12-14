@@ -158,6 +158,7 @@ The following bugs were resolved with this release:
     re_copy_regs (CVE-2026-145112)
   [35141] math: AArch64 AdvSIMD powf uses inconsistent tie rounding
   [35142] math: AArch64 AdvSIMD pow uses inconsistent tie rounding
+  [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
 
 Version 2.41
 
