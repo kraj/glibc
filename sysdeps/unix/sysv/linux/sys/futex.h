@@ -29,6 +29,31 @@
 # define FUTEX_PRIVATE_FLAG	128
 #endif
 
+/* Maximum number of entries in the array passed to futex_waitv.  */
+#ifndef FUTEX_WAITV_MAX
+# define FUTEX_WAITV_MAX	128
+#endif
+
+/* Per-waiter flags for futex_waitv, following the kernel definitions
+   from <linux/futex.h>.  FUTEX2_PRIVATE equals FUTEX_PRIVATE_FLAG, so
+   the same value is used by all futex_* operations.  */
+#ifndef FUTEX2_SIZE_U32
+# define FUTEX2_SIZE_U32	0x02
+#endif
+#ifndef FUTEX2_PRIVATE
+# define FUTEX2_PRIVATE		FUTEX_PRIVATE_FLAG
+#endif
+
+/* One futex to wait on in a futex_waitv call, with the same layout as
+   the kernel struct futex_waitv.  */
+struct futex_waiter
+{
+  uint64_t val;			/* Expected value of the futex word.  */
+  uint64_t uaddr;		/* Address of the futex word.  */
+  uint32_t flags;		/* FUTEX2_* flags for this futex word.  */
+  uint32_t __reserved;		/* Must be zero.  */
+};
+
 __BEGIN_DECLS
 
 /* If *FUTEXP == EXPECTED block until woken by futex_wake (or spuriously).
@@ -79,6 +104,22 @@ extern int futex_requeue (uint32_t *__futexp, uint32_t __expected,
 			  int __nwake, uint32_t *__targetp, int __nrequeue,
 			  unsigned int __flags)
      __THROWNL __nonnull ((1, 4));
+
+/* Block on all of the NWAITERS futex words described by WAITERS (at most
+   FUTEX_WAITV_MAX entries) until woken on any of them or until the absolute
+   timeout ABSTIME measured against CLOCKID (which must be CLOCK_REALTIME or
+   CLOCK_MONOTONIC) passes.  If ABSTIME is null, block without a timeout.
+   Each entry checks its own expected value and carries its own FUTEX2_*
+   flags (FUTEX2_SIZE_U32, optionally with FUTEX2_PRIVATE), and FLAGS must
+   be zero.  Returns the index in WAITERS of a woken futex, or -1 and sets
+   errno on failure.  */
+#ifdef __USE_TIME_BITS64
+extern int futex_waitv (const struct futex_waiter *__waiters,
+			unsigned int __nwaiters, unsigned int __flags,
+			const struct timespec *__abstime,
+			clockid_t __clockid)
+     __THROWNL __nonnull ((1));
+#endif
 
 __END_DECLS
 
