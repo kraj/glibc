@@ -23,6 +23,8 @@ sysdep_routines += \
   strchr_sve2 \
   strchrnul_generic \
   strchrnul_sve2 \
+  strcmp_generic \
+  strcmp_sve \
   strlen_asimd \
   strlen_generic \
   strlen_sve2 \

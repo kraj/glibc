@@ -67,6 +67,9 @@ __libc_ifunc_impl_list (const char *name, struct libc_ifunc_impl *array,
   IFUNC_IMPL (i, name, strchrnul,
 	      IFUNC_IMPL_ADD (array, i, strchrnul, sve2 && !mte, __strchrnul_sve2)
 	      IFUNC_IMPL_ADD (array, i, strchrnul, true, __strchrnul_generic))
+  IFUNC_IMPL (i, name, strcmp,
+	      IFUNC_IMPL_ADD (array, i, strcmp, sve && !mte, __strcmp_sve)
+	      IFUNC_IMPL_ADD (array, i, strcmp, true, __strcmp_generic))
   IFUNC_IMPL (i, name, strlen,
 	      IFUNC_IMPL_ADD (array, i, strlen, sve2 && !mte, __strlen_sve2)
 	      IFUNC_IMPL_ADD (array, i, strlen, !mte, __strlen_asimd)

@@ -856,6 +856,8 @@ arm-optimized-routines:
   sysdeps/aarch64/strchrnul.S
   # string/aarch64/strcmp.S, revision 41e5ae5
   sysdeps/aarch64/strcmp.S
+  # string/aarch64/strcmp-sve2.S, revision 68a1bee
+  sysdeps/aarch64/multiarch/strcmp_sve.S
   # string/aarch64/strcpy.S, revision 41e5ae5
   sysdeps/aarch64/strcpy.S
   # string/aarch64/strlen-mte.S, revision 41e5ae5

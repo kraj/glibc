@@ -61,7 +61,11 @@
    Since carry propagation makes 0x1 bytes before a NUL byte appear
    NUL too in big-endian, byte-reverse the data before the NUL check.  */
 
-ENTRY(strcmp)
+#ifndef STRCMP
+# define STRCMP strcmp
+#endif
+
+ENTRY (STRCMP)
 	sub	off2, src2, src1
 	mov	zeroones, REP8_01
 	and	tmp, src1, 7
@@ -194,5 +198,5 @@ L(done):
 	sub	result, data1, data2
 	ret
 
-END(strcmp)
+END (STRCMP)
 libc_hidden_builtin_def (strcmp)

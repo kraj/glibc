@@ -26,6 +26,7 @@ asm ("strlen = __strlen_generic");
 asm ("strchr = __strchr_generic");
 asm ("strchrnul = __strchrnul_generic");
 asm ("__strchrnul = __strchrnul_generic");
+asm ("strcmp = __strcmp_generic");
 asm ("memmove = __memmove_generic");
 asm ("memcmp = __memcmp_generic");
 #endif
