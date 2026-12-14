@@ -69,6 +69,9 @@ Security related changes:
   GLIBC-SA-2026-0034: Double free after allocation failure in regcomp
   and regexec (CVE-2026-145112).
 
+  GLIBC-SA-2026-0037: Potential buffer overread with crafted DNS
+  response and RES_NOAAAA (CVE-2026-148716).
+
 The following bugs are resolved with this release:
 
   [12154] Do not fail DNS resolution for CNAMEs which are not host names
@@ -152,6 +155,8 @@ The following bugs are resolved with this release:
     failure (CVE-2026-126765)
   [35136] regex: double free after partial realloc failure in
     re_copy_regs (CVE-2026-145112)
+  [35140] network: Potential buffer overread with crafted DNS response
+    and RES_NOAAAA (CVE-2026-148716)
   [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
 
 Version 2.36
