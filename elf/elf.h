@@ -2607,6 +2607,7 @@ enum
 #define R_PPC_SECTOFF_LO	34
 #define R_PPC_SECTOFF_HI	35
 #define R_PPC_SECTOFF_HA	36
+#define R_PPC_ADDR30		37
 
 /* PowerPC relocations defined for the TLS access ABI.  */
 #define R_PPC_TLS		67 /* none	(sym+add)@tls */
@@ -2659,6 +2660,10 @@ enum
 #define R_PPC_EMB_BIT_FLD	115
 #define R_PPC_EMB_RELSDA	116	/* 16 bit relative offset in SDA */
 
+/* Marker relocs for inline plt call instructions.  */
+#define R_PPC_PLTSEQ		119
+#define R_PPC_PLTCALL		120
+
 /* Diab tool relocations.  */
 #define R_PPC_DIAB_SDA21_LO	180	/* like EMB_SDA21, but lower 16 bit */
 #define R_PPC_DIAB_SDA21_HI	181	/* like EMB_SDA21, but high 16 bit */
@@ -2666,6 +2671,29 @@ enum
 #define R_PPC_DIAB_RELSDA_LO	183	/* like EMB_RELSDA, but lower 16 bit */
 #define R_PPC_DIAB_RELSDA_HI	184	/* like EMB_RELSDA, but high 16 bit */
 #define R_PPC_DIAB_RELSDA_HA	185	/* like EMB_RELSDA, adjusted high 16 */
+
+/* Relocs for Variable Length Encoding extension.  */
+#define R_PPC_VLE_REL8		216
+#define R_PPC_VLE_REL15		217
+#define R_PPC_VLE_REL24		218
+#define R_PPC_VLE_LO16A		219
+#define R_PPC_VLE_LO16D		220
+#define R_PPC_VLE_HI16A		221
+#define R_PPC_VLE_HI16D		222
+#define R_PPC_VLE_HA16A		223
+#define R_PPC_VLE_HA16D		224
+#define R_PPC_VLE_SDA21		225
+#define R_PPC_VLE_SDA21_LO	226
+#define R_PPC_VLE_SDAREL_LO16A	227
+#define R_PPC_VLE_SDAREL_LO16D	228
+#define R_PPC_VLE_SDAREL_HI16A	229
+#define R_PPC_VLE_SDAREL_HI16D	230
+#define R_PPC_VLE_SDAREL_HA16A	231
+#define R_PPC_VLE_SDAREL_HA16D	232
+#define R_PPC_VLE_ADDR20	233
+
+/* Power9 split rel16 reloc for addpcis.  */
+#define R_PPC_REL16DX_HA	246
 
 /* GNU extension to support local ifunc.  */
 #define R_PPC_IRELATIVE		248
@@ -2675,6 +2703,10 @@ enum
 #define R_PPC_REL16_LO		250	/* half16   (sym+add-.)@l */
 #define R_PPC_REL16_HI		251	/* half16   (sym+add-.)@h */
 #define R_PPC_REL16_HA		252	/* half16   (sym+add-.)@ha */
+
+/* GNU extensions for C++ vtable garbage collection.  */
+#define R_PPC_GNU_VTINHERIT	253
+#define R_PPC_GNU_VTENTRY	254
 
 /* This is a phony reloc to handle any old fashioned TOC16 references
    that may still be in object files.  */
@@ -2811,6 +2843,57 @@ enum
 #define R_PPC64_DTPREL16_HIGH	114
 #define R_PPC64_DTPREL16_HIGHA	115
 
+/* Added for ELFv2.  */
+#define R_PPC64_REL24_NOTOC	116
+#define R_PPC64_ADDR64_LOCAL	117
+#define R_PPC64_ENTRY		118
+
+/* Marker relocs for inline plt call instructions.  */
+#define R_PPC64_PLTSEQ		119
+#define R_PPC64_PLTCALL		120
+
+/* Power10 support.  */
+#define R_PPC64_PLTSEQ_NOTOC	121
+#define R_PPC64_PLTCALL_NOTOC	122
+#define R_PPC64_PCREL_OPT	123
+#define R_PPC64_REL24_P9NOTOC	124
+
+#define R_PPC64_D34		128
+#define R_PPC64_D34_LO		129
+#define R_PPC64_D34_HI30	130
+#define R_PPC64_D34_HA30	131
+#define R_PPC64_PCREL34		132
+#define R_PPC64_GOT_PCREL34	133
+#define R_PPC64_PLT_PCREL34	134
+#define R_PPC64_PLT_PCREL34_NOTOC 135
+#define R_PPC64_ADDR16_HIGHER34	136
+#define R_PPC64_ADDR16_HIGHERA34 137
+#define R_PPC64_ADDR16_HIGHEST34 138
+#define R_PPC64_ADDR16_HIGHESTA34 139
+#define R_PPC64_REL16_HIGHER34	140
+#define R_PPC64_REL16_HIGHERA34	141
+#define R_PPC64_REL16_HIGHEST34	142
+#define R_PPC64_REL16_HIGHESTA34 143
+#define R_PPC64_D28		144
+#define R_PPC64_PCREL28		145
+#define R_PPC64_TPREL34		146
+#define R_PPC64_DTPREL34	147
+#define R_PPC64_GOT_TLSGD_PCREL34 148
+#define R_PPC64_GOT_TLSLD_PCREL34 149
+#define R_PPC64_GOT_TPREL_PCREL34 150
+#define R_PPC64_GOT_DTPREL_PCREL34 151
+
+/* Build 64-bit PC-relative offset from 16-bit pieces.  */
+#define R_PPC64_REL16_HIGH	240
+#define R_PPC64_REL16_HIGHA	241
+#define R_PPC64_REL16_HIGHER	242
+#define R_PPC64_REL16_HIGHERA	243
+#define R_PPC64_REL16_HIGHEST	244
+#define R_PPC64_REL16_HIGHESTA	245
+
+/* Power9 split rel16 reloc for addpcis.  */
+#define R_PPC64_REL16DX_HA	246
+
 /* GNU extension to support local ifunc.  */
 #define R_PPC64_JMP_IREL	247
 #define R_PPC64_IRELATIVE	248
@@ -2818,6 +2901,10 @@ enum
 #define R_PPC64_REL16_LO	250	/* half16   (sym+add-.)@l */
 #define R_PPC64_REL16_HI	251	/* half16   (sym+add-.)@h */
 #define R_PPC64_REL16_HA	252	/* half16   (sym+add-.)@ha */
+
+/* GNU extensions for C++ vtable garbage collection.  */
+#define R_PPC64_GNU_VTINHERIT	253
+#define R_PPC64_GNU_VTENTRY	254
 
 /* e_flags bits specifying ABI.
    1 for original function descriptor using ABI,
