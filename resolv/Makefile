@@ -121,6 +121,7 @@ tests += \
   tst-resolv-invalid-ptr \
   tst-resolv-network \
   tst-resolv-noaaaa \
+  tst-resolv-noaaaa-truncated \
   tst-resolv-noaaaa-vc \
   tst-resolv-nondecimal \
   tst-resolv-querymatch-short \
@@ -325,6 +326,8 @@ $(objpfx)tst-resolv-invalid-ptr: $(objpfx)libresolv.so \
   $(shared-thread-library)
 $(objpfx)tst-resolv-no-search: $(objpfx)libresolv.so $(shared-thread-library)
 $(objpfx)tst-resolv-noaaaa: $(objpfx)libresolv.so $(shared-thread-library)
+$(objpfx)tst-resolv-noaaaa-truncated: $(objpfx)libresolv.so \
+  $(shared-thread-library)
 $(objpfx)tst-resolv-noaaaa-vc: $(objpfx)libresolv.so $(shared-thread-library)
 $(objpfx)tst-resolv-nondecimal: $(objpfx)libresolv.so $(shared-thread-library)
 $(objpfx)tst-resolv-querymatch-short: $(objpfx)libresolv.so \
