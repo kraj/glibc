@@ -117,6 +117,7 @@ The following bugs are resolved with this release:
     rounding
   [35142] math: AArch64 AdvSIMD pow and powr use inconsistent tie
     rounding
+  [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
 
 Version 2.44
 
