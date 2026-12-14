@@ -637,7 +637,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/asinpi.c
   # math/aarch64/advsimd/la/asinpif.c, revision 1aad38d
   sysdeps/aarch64/fpu/advsimd/asinpif.c
-  # math/aarch64/advsimd/la/atan.c, revision 1aad38d
+  # math/aarch64/advsimd/la/atan.c, revision e664046
   sysdeps/aarch64/fpu/advsimd/atan.c
   # math/aarch64/advsimd/la/atan2.c, revision 1aad38d
   sysdeps/aarch64/fpu/advsimd/atan2.c
