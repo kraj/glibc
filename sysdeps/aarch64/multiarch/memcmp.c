@@ -31,6 +31,7 @@ extern __typeof (__redirect_memcmp) __libc_memcmp;
 
 extern __typeof (__redirect_memcmp) __memcmp_generic attribute_hidden;
 extern __typeof (__redirect_memcmp) __memcmp_kunpeng950 attribute_hidden;
+extern __typeof (__redirect_memcmp) __memcmp_sve attribute_hidden;
 
 static inline __typeof (__redirect_memcmp) *
 select_memcmp_ifunc (void)
@@ -38,12 +39,12 @@ select_memcmp_ifunc (void)
   INIT_ARCH ();
 
   if (sve)
-  {
-    if (IS_KUNPENG950 (midr))
     {
-      return __memcmp_kunpeng950;
+      if (IS_KUNPENG950 (midr))
+	return __memcmp_kunpeng950;
+
+      return __memcmp_sve;
     }
-  }
   return __memcmp_generic;
 }
 

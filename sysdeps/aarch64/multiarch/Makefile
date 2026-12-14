@@ -4,6 +4,7 @@ sysdep_routines += \
   memchr_sve2 \
   memcmp_generic \
   memcmp_kunpeng950 \
+  memcmp_sve \
   memcpy_a64fx \
   memcpy_generic \
   memcpy_kunpeng950 \

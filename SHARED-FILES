@@ -828,6 +828,8 @@ arm-optimized-routines:
   sysdeps/aarch64/multiarch/memchr_sve2.S
   # string/aarch64/memcmp.S, revision 41e5ae5
   sysdeps/aarch64/memcmp.S
+  # string/aarch64/memcmp-sve2.S, revision 6c83117
+  sysdeps/aarch64/multiarch/memcmp_sve.S
   # string/aarch64/memcpy-advsimd.S, revision 2ee4b0d
   sysdeps/aarch64/memcpy.S
   # string/aarch64/memcpy-mops.S, revision 41e5ae5
