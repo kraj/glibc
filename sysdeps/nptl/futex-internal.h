@@ -292,6 +292,19 @@ __futex_abstimed_wait64 (unsigned int* futex_word, unsigned int expected,
 libc_hidden_proto (__futex_abstimed_wait64);
 
 
+/* Used to implement the public futex_wait and futex_timedwait.  Like
+   __futex_abstimed_wait64, but do not abort on any error, and return 0 on
+   success or -1 with errno set on failure (EINVAL if FLAGS is neither zero
+   nor FUTEX_PRIVATE_FLAG).
+   It does not handle a negative ABSTIME->tv_sec, which the kernel rejects
+   with EINVAL.  */
+int
+__futex_abstimed_wait64_errno (unsigned int *futex_word,
+			       unsigned int expected, clockid_t clockid,
+			       const struct __timespec64 *abstime,
+			       unsigned int flags);
+libc_hidden_proto (__futex_abstimed_wait64_errno)
+
 static __always_inline int
 __futex_clocklock64 (int *futex, clockid_t clockid,
                      const struct __timespec64 *abstime, int private)

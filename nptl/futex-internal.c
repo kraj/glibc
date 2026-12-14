@@ -19,6 +19,7 @@
 #include <errno.h>
 #include <sysdep-cancel.h>
 #include <time.h>
+#include <sys/futex.h>
 #include <futex-internal.h>
 #include <kernel-features.h>
 
@@ -63,22 +64,18 @@ __futex_abstimed_wait_common64 (unsigned int* futex_word,
 				  FUTEX_BITSET_MATCH_ANY);
 }
 
+/* Issue the wait and return zero or a negated error code.  */
 static int
-__futex_abstimed_wait_common (unsigned int* futex_word,
-                              unsigned int expected, clockid_t clockid,
-                              const struct __timespec64* abstime,
-                              int private, bool cancel)
+__futex_abstimed_wait_syscall (unsigned int* futex_word,
+                               unsigned int expected, clockid_t clockid,
+                               const struct __timespec64* abstime,
+                               int private, bool cancel)
 {
   int err;
   unsigned int clockbit;
 
-  /* Work around the fact that the kernel rejects negative timeout values
-     despite them being valid.  */
-  if (__glibc_unlikely ((abstime != NULL) && (abstime->tv_sec < 0)))
-    return ETIMEDOUT;
-
   if (! lll_futex_supported_clockid (clockid))
-    return EINVAL;
+    return -EINVAL;
 
   clockbit = (clockid == CLOCK_REALTIME) ? FUTEX_CLOCK_REALTIME : 0;
   int op = __lll_private_flag (FUTEX_WAIT_BITSET | clockbit, private);
@@ -100,6 +97,22 @@ __futex_abstimed_wait_common (unsigned int* futex_word,
                                           private, cancel);
 #endif
 
+  return err;
+}
+
+static int
+__futex_abstimed_wait_common (unsigned int* futex_word,
+                              unsigned int expected, clockid_t clockid,
+                              const struct __timespec64* abstime,
+                              int private, bool cancel)
+{
+  /* Work around the fact that the kernel rejects negative timeout values
+     despite them being valid.  */
+  if (__glibc_unlikely ((abstime != NULL) && (abstime->tv_sec < 0)))
+    return ETIMEDOUT;
+
+  int err = __futex_abstimed_wait_syscall (futex_word, expected, clockid,
+                                           abstime, private, cancel);
   switch (err)
     {
     case 0:
@@ -140,6 +153,24 @@ __futex_abstimed_wait_cancelable64 (unsigned int* futex_word,
                                        abstime, private, true);
 }
 libc_hidden_def (__futex_abstimed_wait_cancelable64)
+
+int
+__futex_abstimed_wait64_errno (unsigned int* futex_word,
+                               unsigned int expected, clockid_t clockid,
+                               const struct __timespec64* abstime,
+                               unsigned int flags)
+{
+  int err = -EINVAL;
+  if (__glibc_likely (__futex_check_flags (flags)))
+    err = __futex_abstimed_wait_syscall (futex_word, expected, clockid,
+                                         abstime, flags ^ FUTEX_PRIVATE_FLAG,
+                                         false);
+  if (__glibc_likely (err == 0))
+    return 0;
+  __set_errno (-err);
+  return -1;
+}
+libc_hidden_def (__futex_abstimed_wait64_errno)
 
 int
 __futex_lock_pi64 (int *futex_word, clockid_t clockid,
