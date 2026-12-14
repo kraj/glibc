@@ -128,6 +128,8 @@ The following bugs were resolved with this release:
     bytes, exceeding MB_CUR_MAX==1
   [35136] regex: double free after partial realloc failure in
     re_copy_regs (CVE-2026-145112)
+  [35140] network: Potential buffer overread with crafted DNS response
+    and RES_NOAAAA (CVE-2026-148716)
   [35141] math: AArch64 AdvSIMD powf uses inconsistent tie rounding
   [35142] math: AArch64 AdvSIMD pow uses inconsistent tie rounding
   [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
