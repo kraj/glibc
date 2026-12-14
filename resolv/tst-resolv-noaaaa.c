@@ -167,7 +167,22 @@ libresolv_query (unsigned int mode, const char *qname, uint16_t qtype,
                                 NULL, 0, NULL, querybuf, sizeof (querybuf));
         TEST_VERIFY_EXIT (ret > 0);
         errno = saved_errno;
-        return res_nsend (&_res, querybuf, ret, buf, buflen);
+        ret = res_nsend (&_res, querybuf, ret, buf, buflen);
+
+        /* Second resolver operation which tries to install an
+           override context.  Tests bug 35149.  */
+        unsigned int saved_queries = queries;
+        saved_errno = errno;
+        int saved_herrno = h_errno;
+        queries = 0;
+        check_hostent ("post-res_nsend verification",
+                       gethostbyname ("an1.ns2.ar1.example"),
+                       "name: an1.ns2.ar1.example\n"
+                       "address: 192.0.2.1\n");
+        h_errno = saved_herrno;
+        queries = saved_queries;
+        errno = saved_errno;
+        return ret;
       }
     }
   __builtin_unreachable ();
