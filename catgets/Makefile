@@ -33,7 +33,10 @@ others		= gencat
 install-bin	= gencat
 extra-objs	= $(gencat-modules:=.o)
 
-tests = tst-catgets
+tests = \
+  tst-catgets \
+  tst-catopen-path-traversal \
+  # tests
 test-srcs = test-gencat
 
 ifeq ($(run-built-tests),yes)
@@ -110,6 +113,8 @@ $(objpfx)de/libc.cat: $(objpfx)de.msg $(objpfx)gencat
 	$(built-program-cmd-after-env) $@ $<; \
 	$(evaluate-test)
 $(objpfx)tst-catgets.out: $(objpfx)de/libc.cat
+$(objpfx)tst-catopen-path-traversal.out: $(objpfx)de/libc.cat \
+					 $(objpfx)test2.cat
 
 # Generate a non-simple input file.
 $(objpfx)de.msg: xopen-msg.awk $(..)po/de.po
