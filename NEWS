@@ -117,6 +117,7 @@ The following bugs are resolved with this release:
     failure (CVE-2026-126765)
   [35136] regex: double free after partial realloc failure in
     re_copy_regs (CVE-2026-145112)
+  [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
 
 Version 2.38
 
