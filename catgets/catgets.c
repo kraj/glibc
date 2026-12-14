@@ -18,12 +18,30 @@
 #include <errno.h>
 #include <locale.h>
 #include <nl_types.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/mman.h>
 
 #include "catgetsinfo.h"
+
+
+static bool
+valid_env_var (const char *env_var)
+{
+  if (env_var == NULL || *env_var == '\0'
+      || strchr (env_var, '/') != NULL || strcmp (env_var, "..") == 0)
+    return false;
+
+  /* Reject a codeset equal to "..", which %c in NLSPATH would otherwise
+     expand to a parent-directory component.  */
+  const char *codeset = strchr (env_var + 1, '.');
+  if (codeset != NULL && strcmp (codeset + 1, "..") == 0)
+    return false;
+
+  return true;
+}
 
 
 /* Open the catalog and return a descriptor for the catalog.  */
@@ -44,8 +62,8 @@ catopen (const char *cat_name, int flag)
 	/* Use the LANG environment variable.  */
 	env_var = getenv ("LANG");
 
-      if (env_var == NULL || *env_var == '\0'
-	  || (__libc_enable_secure && strchr (env_var, '/') != NULL))
+      /* Do not allow accessing files outside the dedicated directories.  */
+      if (!valid_env_var (env_var))
 	env_var = "C";
 
       nlspath = getenv ("NLSPATH");
