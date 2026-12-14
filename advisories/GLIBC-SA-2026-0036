@@ -1,8 +1,8 @@
 Potential buffer overflow in wcrtomb and wcsrtombs with the CP1255 charset
 
 MB_CUR_MAX is incorrectly set to 1 for the CP1255 character set, due to
-which calling wcrtomb or wcsrtombs with an input encoded this charset in
-the GNU C Library version 2.0 to 2.44 may result in a buffer overflow
+which calling wcrtomb or wcsrtombs with an input encoded in this charset
+in the GNU C Library version 2.0 to 2.44 may result in a buffer overflow
 when the output buffer is calculated using MB_CUR_MAX.
 
 This character set is only used by the yi_US locale.  The CP1258
