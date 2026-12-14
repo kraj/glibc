@@ -42,7 +42,9 @@ abi-modules-names = \
   tst-dlopen-abi-mod-same \
   # abi-modules-names
 
-CFLAGS-tst-dlopen-abi-mod-other.c += -mabi=$(loongarch-other-abi)
+CFLAGS-tst-dlopen-abi-mod-other.c += \
+  -mabi=$(loongarch-other-abi) $(no-stack-protector)
+CFLAGS-tst-dlopen-abi-mod-same.c += $(no-stack-protector)
 
 modules-names += $(abi-modules-names)
 modules-names-nobuild += $(abi-modules-names)
