@@ -311,7 +311,7 @@ const double __erfc_data_exceptions_accurate[17][3] = {
   { -0x1.941e961c5253bp-48, 0x1.000000000001dp+0, -0x1.fffffffffffffp-54 },
   { -0x1.3f0aac6733857p-48, 0x1.0000000000017p+0, -0x1.fffffffffffffp-54 },
   { -0x1.dc87cb831c792p-37, 0x1.0000000010cdbp+0, -0x1.fffffffffffffp-54 },
-  { -0x1.b71f3a10691d9p-37, 0x1.000000000f7bfp+0, -0x1.fffffffffffffp-54 },
+  { -0x1.b71f3a10691d9p-37, 0x1.000000000f7bfp+0, 0x1.fffffffffffffp-54 },
   { -0x1.cea935ba73f4cp-32, 0x1.000000020a0e9p+0, 0x1.fffffffffffffp-54 },
   { -0x1.abaf3b436049ep-25, 0x1.000000f14b8e3p+0, 0x1.fffffffffffffp-54 },
   { -0x1.d4c18d3599cbep-19, 0x1.0000421de806fp+0, -0x1.fffffffffffffp-54 },

@@ -4,7 +4,7 @@ Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
 Claude-Pierre Jeannerod.
 
 The original version of this file was copied from the CORE-MATH
-project (file src/binary64/erfc/erfc.c, revision ac1993d8).
+project (file src/binary64/erfc/erfc.c, revision ea3793cc).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
