@@ -706,9 +706,19 @@ tests += \
   tst-rtld-relative-rpath \
   tst-rtld-relative-rpath-default \
   tst-rtld-relative-rpath-needed \
+  tst-rtld-relro-lazy \
+  tst-rtld-relro-needed \
+  tst-rtld-relro-norelro \
+  tst-rtld-relro-preload \
+  tst-rtld-relro-preload-default \
   tst-rtld-wx-segments \
   tst-rtld-wx-segments-needed \
   # tests
+tests-internal += \
+  tst-rtld-relro \
+  tst-rtld-relro-default \
+  tst-rtld-relro-full \
+  # tests-internal
 tst-rtld-relative-rpath-needed-helpers = \
   tst-rtld-relative-rpath-needed-rpath \
   tst-rtld-relative-rpath-needed-runpath \
@@ -718,8 +728,18 @@ modules-names += \
   tst-rtld-bind-now-mod \
   tst-rtld-relative-rpath-lib \
   tst-rtld-relative-rpath-mod \
+  tst-rtld-relro-mod-lazy \
+  tst-rtld-relro-mod-norelro \
+  tst-rtld-relro-mod-now \
   tst-rtld-wx-segments-mod \
   # modules-names
+ifeq ($(run-built-tests),yes)
+tests-special += \
+  $(objpfx)tst-rtld-relro-lazy-deny.out \
+  $(objpfx)tst-rtld-relro-needed-deny.out \
+  $(objpfx)tst-rtld-relro-norelro-deny.out \
+  # tests-special
+endif
 ifeq ($(have-dt-relr),yes)
 tests += \
   tst-relr \
@@ -2453,6 +2473,65 @@ $(objpfx)tst-rtld-relative-rpath.out: \
 $(objpfx)tst-rtld-relative-rpath-default.out: \
   $(objpfx)tst-rtld-relative-rpath-mod.so $(objpfx)tst-rtld-relative-rpath-lib.so
 tst-rtld-relative-rpath-TUNABLES = glibc.rtld.ignore_relative_rpath=1
+
+tst-rtld-hardening-ldd-cases += \
+  glibc.rtld.require_relro=partial glibc.rtld.require_relro \
+    $(objpfx)tst-rtld-relro-norelro \
+  glibc.rtld.require_relro=full glibc.rtld.require_relro=full \
+    $(objpfx)tst-rtld-relro-lazy
+$(objpfx)tst-rtld-hardening-ldd.out: \
+  $(objpfx)tst-rtld-relro-norelro $(objpfx)tst-rtld-relro-lazy
+LDFLAGS-tst-rtld-relro-mod-lazy.so += -Wl,-z,relro,-z,lazy
+LDFLAGS-tst-rtld-relro-mod-norelro.so += -Wl,-z,norelro,-z,lazy
+LDFLAGS-tst-rtld-relro-mod-now.so += -Wl,-z,relro,-z,now
+tst-rtld-relro-modules = \
+  $(patsubst %,$(objpfx)tst-rtld-relro-mod-%.so,lazy norelro now)
+$(objpfx)tst-rtld-relro.out: $(tst-rtld-relro-modules)
+$(objpfx)tst-rtld-relro-default.out: $(tst-rtld-relro-modules)
+$(objpfx)tst-rtld-relro-full.out: $(tst-rtld-relro-modules)
+tst-rtld-relro-TUNABLES = glibc.rtld.require_relro=partial
+$(objpfx)tst-rtld-relro-needed: $(objpfx)tst-rtld-relro-mod-norelro.so
+$(objpfx)tst-rtld-relro-preload.out: $(objpfx)tst-rtld-relro-mod-norelro.so
+$(objpfx)tst-rtld-relro-preload-default.out: \
+  $(objpfx)tst-rtld-relro-mod-norelro.so
+tst-rtld-relro-preload-ENV = LD_PRELOAD=$(objpfx)tst-rtld-relro-mod-norelro.so
+tst-rtld-relro-preload-TUNABLES = glibc.rtld.require_relro=partial
+tst-rtld-relro-preload-default-ENV = \
+  LD_PRELOAD=$(objpfx)tst-rtld-relro-mod-norelro.so
+LDFLAGS-tst-rtld-relro-full += -Wl,-z,now
+LDFLAGS-tst-rtld-relro-lazy += -Wl,-z,lazy
+# $(relro-LDFLAGS) comes after LDFLAGS-*, but before LDLIBS-*.
+LDLIBS-tst-rtld-relro-norelro = -Wl,-z,norelro,-z,lazy
+
+$(objpfx)tst-rtld-relro-lazy-deny.out: $(objpfx)tst-rtld-relro-lazy
+	$(test-program-cmd-before-env) \
+		$(run-program-env) \
+		GLIBC_TUNABLES=glibc.rtld.require_relro=full \
+		$(test-program-cmd-after-env) $< \
+		> $@ 2>&1; echo "status: $$?" >> $@; \
+	grep -q ': full RELRO is required \[glibc\.rtld\.require_relro=full\]$$' $@ \
+	  && grep -q '^status: 127$$' $@; \
+	  $(evaluate-test)
+
+$(objpfx)tst-rtld-relro-needed-deny.out: $(objpfx)tst-rtld-relro-needed
+	$(test-program-cmd-before-env) \
+		$(run-program-env) \
+		GLIBC_TUNABLES=glibc.rtld.require_relro=partial \
+		$(test-program-cmd-after-env) $< \
+		> $@ 2>&1; echo "status: $$?" >> $@; \
+	grep -q 'tst-rtld-relro-mod-norelro.so: RELRO is required \[glibc\.rtld\.require_relro\]$$' $@ \
+	  && grep -q '^status: 127$$' $@; \
+	  $(evaluate-test)
+
+$(objpfx)tst-rtld-relro-norelro-deny.out: $(objpfx)tst-rtld-relro-norelro
+	$(test-program-cmd-before-env) \
+		$(run-program-env) \
+		GLIBC_TUNABLES=glibc.rtld.require_relro=partial \
+		$(test-program-cmd-after-env) $< \
+		> $@ 2>&1; echo "status: $$?" >> $@; \
+	grep -q ': RELRO is required \[glibc\.rtld\.require_relro\]$$' $@ \
+	  && grep -q '^status: 127$$' $@; \
+	  $(evaluate-test)
 
 LDFLAGS-tst-array2 = -Wl,--no-as-needed
 LDFLAGS-tst-array5 = -Wl,--no-as-needed

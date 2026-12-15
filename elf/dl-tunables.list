@@ -152,6 +152,13 @@ glibc {
       maxval: 1
       default: 0
     }
+    require_relro {
+      type: INT_32
+      minval: 0
+      maxval: 2
+      default: 0
+      values: none partial full
+    }
   }
 
   mem {

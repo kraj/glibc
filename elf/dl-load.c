@@ -1331,6 +1331,27 @@ text relocations (TEXTRELs) are not allowed [glibc.rtld.refuse_textrel=1]");
       goto lose;
     }
 
+  /* The GOT entries used by the PLT are only covered by RELRO if the
+     object was linked for immediate binding.  */
+  TUNABLE_ENUM_TYPE (glibc, rtld, require_relro) relro
+    = TUNABLE_GET (glibc, rtld, require_relro, int32_t, NULL);
+  if (__glibc_unlikely (relro
+			!= TUNABLE_ENUM (glibc, rtld, require_relro, none))
+      && (mode & __RTLD_OPENEXEC) == 0
+      && l->l_relro_size == 0)
+    {
+      errstring = N_("RELRO is required [glibc.rtld.require_relro]");
+      goto lose;
+    }
+  if (__glibc_unlikely (relro
+			== TUNABLE_ENUM (glibc, rtld, require_relro, full))
+      && (mode & __RTLD_OPENEXEC) == 0
+      && l->l_info[DT_BIND_NOW] == NULL)
+    {
+      errstring = N_("full RELRO is required [glibc.rtld.require_relro=full]");
+      goto lose;
+    }
+
   if (l->l_phdr == NULL)
     {
       /* The program header is not contained in any of the segments.

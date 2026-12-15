@@ -1314,6 +1314,17 @@ rtld_check_main_map (const struct link_map *main_map)
 	_dl_fatal_printf ("Fatal glibc error: writable and executable segments"
 			  " are not allowed"
 			  " [glibc.rtld.refuse_rwx_segments=1]\n");
+
+  TUNABLE_ENUM_TYPE (glibc, rtld, require_relro) relro
+    = TUNABLE_GET (glibc, rtld, require_relro, int32_t, NULL);
+  if (relro != TUNABLE_ENUM (glibc, rtld, require_relro, none)
+      && main_map->l_relro_size == 0)
+    _dl_fatal_printf ("Fatal glibc error: RELRO is required"
+		      " [glibc.rtld.require_relro]\n");
+  if (relro == TUNABLE_ENUM (glibc, rtld, require_relro, full)
+      && main_map->l_info[DT_BIND_NOW] == NULL)
+    _dl_fatal_printf ("Fatal glibc error: full RELRO is required"
+		      " [glibc.rtld.require_relro=full]\n");
 }
 
 /* Set up the program header information for the dynamic linker

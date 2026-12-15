@@ -556,6 +556,28 @@ The default value of this tunable is @code{0}, which uses empty and
 relative entries.
 @end deftp
 
+@deftp Tunable glibc.rtld.require_relro
+Setting the @code{glibc.rtld.require_relro} tunable to @code{partial}
+makes the dynamic loader refuse to load programs and shared objects
+without a @code{PT_GNU_RELRO} segment, and setting it to @code{full} also
+refuses those that are not linked for immediate binding (with the
+@code{DF_BIND_NOW} or @code{DF_1_NOW} flags).  The main program fails to
+start, and @code{dlopen} of such a shared object fails.  Note that
+@theglibc{} only builds its own shared objects for immediate binding when
+configured with @option{--enable-bind-now}; otherwise the value
+@code{full} prevents every dynamically linked program from running.
+
+Other shared objects must be linked for immediate binding as well, and
+the compiler runtime libraries often are not.  With @code{full},
+@code{pthread_exit} and @code{pthread_cancel} then abort the process
+because they cannot load @file{libgcc_s.so.1}, and C++ programs that use
+@file{libstdc++.so.6} fail to start.
+
+The default value of this tunable is @code{none}, which does not require
+RELRO.  Other values, including numbers, are ignored, with a warning if
+they are set through the environment.
+@end deftp
+
 @node POSIX Thread Tunables
 @section POSIX Thread Tunables
 @cindex pthread mutex tunables
