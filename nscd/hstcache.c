@@ -544,8 +544,16 @@ readdhstbyaddr (struct database_dyn *db, struct hashentry *he,
       .type = GETHOSTBYADDR,
       .key_len = he->len
     };
+  struct in_addr addr;
+  void *key = db->data + he->key;
 
-  return addhstbyX (db, -1, &req, db->data + he->key, he->owner, he, dh);
+  if (__glibc_likely (he->len == sizeof (addr)))
+    {
+      memcpy (&addr, key, sizeof (addr));
+      key = &addr;
+    }
+
+  return addhstbyX (db, -1, &req, key, he->owner, he, dh);
 }
 
 
@@ -588,6 +596,14 @@ readdhstbyaddrv6 (struct database_dyn *db, struct hashentry *he,
       .type = GETHOSTBYADDRv6,
       .key_len = he->len
     };
+  struct in6_addr addr;
+  void *key = db->data + he->key;
 
-  return addhstbyX (db, -1, &req, db->data + he->key, he->owner, he, dh);
+  if (__glibc_likely (he->len == sizeof (addr)))
+    {
+      memcpy (&addr, key, sizeof (addr));
+      key = &addr;
+    }
+
+  return addhstbyX (db, -1, &req, key, he->owner, he, dh);
 }
