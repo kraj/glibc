@@ -111,7 +111,8 @@ tests		:= test-errno tstgetopt testfnm runtests runptests \
 		   tst-wordexp-nocmd tst-execveat tst-spawn5 \
 		   tst-sched_getaffinity tst-spawn6 tst-regcomp-bracket-free \
 		   tst-wordexp-reuse \
-		   tst-glob-nospace
+		   tst-glob-nospace \
+		   tst-regexec-regs-free
 
 # Test for the glob symbol version that was replaced in glibc 2.27.
 ifeq ($(have-GLIBC_2.26)$(build-shared),yesyes)
