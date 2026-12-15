@@ -703,11 +703,21 @@ tests += \
   tst-rtld-bind-now-default \
   tst-rtld-bind-now-needed \
   tst-rtld-bind-now-profile \
+  tst-rtld-relative-rpath \
+  tst-rtld-relative-rpath-default \
+  tst-rtld-relative-rpath-needed \
   tst-rtld-wx-segments \
   tst-rtld-wx-segments-needed \
   # tests
+tst-rtld-relative-rpath-needed-helpers = \
+  tst-rtld-relative-rpath-needed-rpath \
+  tst-rtld-relative-rpath-needed-runpath \
+  # tst-rtld-relative-rpath-needed-helpers
+test-srcs += $(tst-rtld-relative-rpath-needed-helpers)
 modules-names += \
   tst-rtld-bind-now-mod \
+  tst-rtld-relative-rpath-lib \
+  tst-rtld-relative-rpath-mod \
   tst-rtld-wx-segments-mod \
   # modules-names
 ifeq ($(have-dt-relr),yes)
@@ -2412,6 +2422,37 @@ tst-rtld-bind-now-TUNABLES = glibc.rtld.bind_now=1
 tst-rtld-bind-now-profile-TUNABLES = glibc.rtld.bind_now=1
 tst-rtld-bind-now-profile-ENV = \
   LD_PROFILE=tst-rtld-bind-now-mod.so LD_PROFILE_OUTPUT=$(objpfx)
+
+LDFLAGS-tst-rtld-relative-rpath-mod.so += \
+  -Wl,--enable-new-dtags,-rpath,tst-rtld-relative-rpath-dir::/nonexistent
+# The helpers of tst-rtld-relative-rpath-needed depend on the soname, which
+# is only found through their relative search path entry.
+LDFLAGS-tst-rtld-relative-rpath-lib.so += \
+  -Wl,-soname,libtst-rtld-relative-rpath.so
+LDFLAGS-tst-rtld-relative-rpath-needed-runpath += \
+  -Wl,--enable-new-dtags,-rpath,tst-rtld-relative-rpath-dir
+LDFLAGS-tst-rtld-relative-rpath-needed-rpath += \
+  -Wl,--disable-new-dtags,-rpath,tst-rtld-relative-rpath-dir
+ifeq (yes,$(build-hardcoded-path-in-tests))
+# The build directories are added with -Wl,--disable-new-dtags after the
+# LDFLAGS, which would turn the DT_RUNPATH of these objects into DT_RPATH.
+$(objpfx)tst-rtld-relative-rpath-mod.so: \
+  link-test-modules-rpath-link = $(link-libc-rpath)
+$(objpfx)tst-rtld-relative-rpath-needed-runpath: \
+  link-libc-tests-rpath-link = $(link-libc-rpath)
+endif
+$(objpfx)tst-rtld-relative-rpath-needed-runpath: \
+  $(objpfx)tst-rtld-relative-rpath-lib.so
+$(objpfx)tst-rtld-relative-rpath-needed-rpath: \
+  $(objpfx)tst-rtld-relative-rpath-lib.so
+$(objpfx)tst-rtld-relative-rpath-needed.out: \
+  $(objpfx)tst-rtld-relative-rpath-needed-runpath \
+  $(objpfx)tst-rtld-relative-rpath-needed-rpath
+$(objpfx)tst-rtld-relative-rpath.out: \
+  $(objpfx)tst-rtld-relative-rpath-mod.so $(objpfx)tst-rtld-relative-rpath-lib.so
+$(objpfx)tst-rtld-relative-rpath-default.out: \
+  $(objpfx)tst-rtld-relative-rpath-mod.so $(objpfx)tst-rtld-relative-rpath-lib.so
+tst-rtld-relative-rpath-TUNABLES = glibc.rtld.ignore_relative_rpath=1
 
 LDFLAGS-tst-array2 = -Wl,--no-as-needed
 LDFLAGS-tst-array5 = -Wl,--no-as-needed
