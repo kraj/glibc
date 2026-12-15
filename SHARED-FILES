@@ -273,7 +273,7 @@ core-math:
   sysdeps/ieee754/dbl-64/e_gamma_r.c
   # src/binary64/lgamma/lgamma.c, revision c537979a
   sysdeps/ieee754/dbl-64/e_lgamma_r.c
-  # src/binary64/sinh/sinh.c, revision 8127b7ac
+  # src/binary64/sinh/sinh.c, revision e756933f
   sysdeps/ieee754/dbl-64/e_sinh.c
   # src/binary64/asinh/asinh.c, revision cd653cf7
   sysdeps/ieee754/dbl-64/s_asinh.c
@@ -291,8 +291,12 @@ core-math:
   sysdeps/ieee754/flt-32/e_acosf.c
   # src/binary32/acosh/acoshf.c, revision d0b9ddd
   sysdeps/ieee754/flt-32/e_acoshf.c
+  # src/binary32/asin/asinf.c, revision bc385c2
+  sysdeps/ieee754/flt-32/e_asinf.c
   # src/binary32/atan2/atan2f.c, revision f83ac5e3
   sysdeps/ieee754/flt-32/e_atan2f.c
+  # src/binary32/atanh/atanhf.c, revision 4d6192d2
+  sysdeps/ieee754/flt-32/e_atanhf.c
   # file src/binary32/cosh/coshf.c, revision de59ecfb
   sysdeps/ieee754/flt-32/e_coshf.c
   # src/binary32/tgamma/tgammaf.c, revision 8ea8ea35
@@ -305,10 +309,14 @@ core-math:
   sysdeps/ieee754/flt-32/e_sinhf.c
   # src/binary32/acospi/acospif.c, revision 1a6a9ab
   sysdeps/ieee754/flt-32/s_acospif.c
+  # src/binary32/asinh/asinhf.c, revision e8774b3
+  sysdeps/ieee754/flt-32/s_asinhf.c
   # src/binary32/asinpi/asinpif.c, revision 6ee58266
   sysdeps/ieee754/flt-32/s_asinpif.c
   # src/binary32/atan2pi/atan2pif.c, revision dbebee1
   sysdeps/ieee754/flt-32/s_atan2pif.c
+  # src/binary32/atan/atanf.c, revision a8066a5
+  sysdeps/ieee754/flt-32/s_atanf.c
   # src/binary32/atanpi/atanpif.c, revision e02000e
   sysdeps/ieee754/flt-32/s_atanpif.c
   # src/binary32/cbrt/cbrtf.c, revision f7c7408d
@@ -331,7 +339,7 @@ core-math:
   sysdeps/ieee754/flt-32/s_log1pf.c
   # src/binary32/log2p1/log2p1f.c revision 3fbe16be
   sysdeps/ieee754/flt-32/s_log2p1f.c
-  # src/binary32/sinpi/sinpif.c, revision bbfabd99d
+  # src/binary32/sinpi/sinpif.c, revision bbfabd99
   sysdeps/ieee754/flt-32/s_sinpif.c
   # src/binary32/tan/tanf.c, revision 59d21d7
   sysdeps/ieee754/flt-32/s_tanf.c

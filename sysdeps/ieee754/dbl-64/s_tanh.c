@@ -7,7 +7,7 @@ Paul Zimmermann extended the fma formula for |x0| <= 0x1.d12ed0af1a27fp-27,
 and improved the minimax polynomial for x0 <= |x| < 0.25.
 
 The original version of this file was copied from the CORE-MATH
-project (file src/binary64/tanh/tanh.c, revision cf237fa0).
+project (file src/binary64/tanh/tanh.c, revision dbd377a9).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
