@@ -762,6 +762,17 @@ endif
 test-srcs += $(tst-rtld-hardening-conf-helpers)
 tests-pie += tst-rtld-relative-rpath-needed-runpath
 tests-pie += $(tst-rtld-hardening-conf-helpers)
+# glibc.rtld.hardened sets glibc.rtld.require_pie.
+tests-internal += \
+  tst-tunables-hardened \
+  tst-tunables-hardened-invalid \
+  tst-tunables-hardened-override \
+  # tests-internal
+tests-pie += \
+  tst-tunables-hardened \
+  tst-tunables-hardened-invalid \
+  tst-tunables-hardened-override \
+  # tests-pie
 endif
 ifeq ($(have-dt-relr),yes)
 tests += \
@@ -2583,6 +2594,18 @@ $(objpfx)tst-rtld-relro-norelro-deny.out: $(objpfx)tst-rtld-relro-norelro
 	grep -q ': RELRO is required \[glibc\.rtld\.require_relro\]$$' $@ \
 	  && grep -q '^status: 127$$' $@; \
 	  $(evaluate-test)
+
+CFLAGS-tst-tunables-hardened.c += $(pie-ccflag)
+CFLAGS-tst-tunables-hardened-invalid.c += $(pie-ccflag)
+CFLAGS-tst-tunables-hardened-override.c += $(pie-ccflag)
+tst-tunables-hardened-TUNABLES = glibc.rtld.hardened=1
+# glibc.rtld.require_relro only accepts names.
+tst-tunables-hardened-invalid-TUNABLES = \
+  glibc.rtld.hardened=1 glibc.rtld.refuse_textrel=2 \
+  glibc.rtld.require_relro=0
+tst-tunables-hardened-override-TUNABLES = \
+  glibc.rtld.hardened=1 glibc.rtld.refuse_textrel=0 \
+  glibc.rtld.require_relro=none
 
 LDFLAGS-tst-array2 = -Wl,--no-as-needed
 LDFLAGS-tst-array5 = -Wl,--no-as-needed

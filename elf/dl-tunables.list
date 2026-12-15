@@ -159,6 +159,12 @@ glibc {
       default: 0
       values: none partial full
     }
+    hardened {
+      type: INT_32
+      minval: 0
+      maxval: 1
+      default: 0
+    }
   }
 
   mem {

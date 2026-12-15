@@ -124,6 +124,14 @@ Major new features:
   to load programs and shared objects without RELRO (partial), or without
   RELRO and immediate binding (full).
 
+* A new tunable, glibc.rtld.hardened, sets glibc.rtld.require_pie,
+  glibc.rtld.execstack, glibc.rtld.refuse_textrel,
+  glibc.rtld.refuse_rwx_segments, glibc.rtld.bind_now,
+  glibc.rtld.ignore_relative_rpath, and glibc.rtld.require_relro to their
+  hardened values, where the ABI supports it.  The individual tunables can
+  still be set explicitly.  The set of tunables it covers may change in
+  future releases.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir
