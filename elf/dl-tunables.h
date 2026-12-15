@@ -45,6 +45,19 @@ typedef void (*tunable_callback_t) (tunable_val_t *);
 #define TUNABLE_ENUM_NAME(__top,__ns,__id) TUNABLE_ENUM_NAME1 (__top,__ns,__id)
 #define TUNABLE_ENUM_NAME1(__top,__ns,__id) __top ## _ ## __ns ## _ ## __id
 
+/* For a tunable with named values (see the values attribute in
+   dl-tunables.list), TUNABLE_ENUM_TYPE is its enum type, and TUNABLE_ENUM
+   is the constant of that type for the value named __NAME.  They are
+   constants to compare the value returned by TUNABLE_GET against.  */
+#define TUNABLE_ENUM_TYPE(__top,__ns,__id) \
+  TUNABLE_ENUM_TYPE1 (__top,__ns,__id)
+#define TUNABLE_ENUM_TYPE1(__top,__ns,__id) \
+  enum __top ## _ ## __ns ## _ ## __id ## _value
+#define TUNABLE_ENUM(__top,__ns,__id,__name) \
+  TUNABLE_ENUM1 (__top,__ns,__id,__name)
+#define TUNABLE_ENUM1(__top,__ns,__id,__name) \
+  __top ## _ ## __ns ## _ ## __id ## _value_ ## __name
+
 #include "dl-tunable-list.h"
 
 extern void __tunables_init (char **, char **);

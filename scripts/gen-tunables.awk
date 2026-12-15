@@ -61,6 +61,29 @@ $1 == "}" {
     if (!env_alias[top_ns,ns,tunable]) {
       env_alias[top_ns,ns,tunable] = "{0}"
     }
+    if (values[top_ns,ns,tunable] != "") {
+      nvalues = split(values[top_ns,ns,tunable], vnames, " ")
+      if (types[top_ns,ns,tunable] != "INT_32" \
+	  || minvals[top_ns,ns,tunable] != 0 \
+	  || maxvals[top_ns,ns,tunable] != nvalues - 1) {
+	printf ("%s:%d: values needs type INT_32, minval 0 and maxval %d\n",
+		FILENAME, FNR, nvalues - 1)
+	exit 1
+      }
+      for (i = 1; i <= nvalues; i++) {
+	if (vnames[i] !~ /^[a-z_][a-z0-9_]*$/) {
+	  printf ("%s:%d: invalid value name: %s\n", FILENAME, FNR, vnames[i])
+	  exit 1
+	}
+      }
+      # The default is not range checked at run time.
+      def = defaults[top_ns,ns,tunable]
+      if (def != "" && (def !~ /^[0-9]+$/ || def + 0 > nvalues - 1)) {
+	printf ("%s:%d: default needs to be between 0 and %d\n",
+		FILENAME, FNR, nvalues - 1)
+	exit 1
+      }
+    }
     len = length(top_ns"."ns"."tunable)
     if (len > max_name_len)
       max_name_len = len
@@ -109,6 +132,9 @@ $1 == "}" {
   else if (attr == "maxval") {
     maxvals[top_ns,ns,tunable] = val
   }
+  else if (attr == "values") {
+    values[top_ns,ns,tunable] = val
+  }
   else if (attr == "env_alias") {
     env_alias[top_ns,ns,tunable] = sprintf("\"%s\"", val)
     len = length(val)
@@ -116,6 +142,7 @@ $1 == "}" {
       max_alias_len = len
   }
   else if (attr == "default") {
+    defaults[top_ns,ns,tunable] = val
     if (types[top_ns,ns,tunable] == "STRING") {
       default_val[top_ns,ns,tunable] = sprintf(".strval = \"%s\"", val);
     }
@@ -155,6 +182,23 @@ END {
   }
   print "} tunable_id_t;\n"
 
+  # The enum types of the tunables with named values.
+  for (i = 1; i <= typecount; i++) {
+    tnm = typesa[i];
+    split (tnm, indices, SUBSEP);
+    t = indices[1];
+    n = indices[2];
+    m = indices[3];
+    if (values[t,n,m] != "") {
+      nvalues = split (values[t,n,m], vnames, " ");
+      printf ("/* The values of %s.%s.%s.  */\n", t, n, m);
+      printf ("TUNABLE_ENUM_TYPE(%s, %s, %s)\n{\n", t, n, m);
+      for (j = 1; j <= nvalues; j++)
+	printf ("  TUNABLE_ENUM(%s, %s, %s, %s),\n", t, n, m, vnames[j]);
+      print "};\n"
+    }
+  }
+
   print "\n#ifdef TUNABLES_INTERNAL"
   # Internal definitions.
   print "# define TUNABLE_NAME_MAX " (max_name_len + 1)
@@ -189,5 +233,31 @@ END {
     }
   }
   printf "};\n"
+
+  # The names of the values of the tunables that have them.
+  print "\nstatic inline const char *"
+  print "tunable_value_names (tunable_id_t id)"
+  print "{"
+  print "  switch (id)"
+  print "    {"
+  for (i = 1; i <= typecount; i++) {
+    tnm = typesa[i];
+    split (tnm, indices, SUBSEP);
+    t = indices[1];
+    n = indices[2];
+    m = indices[3];
+    if (values[t,n,m] != "") {
+      nvalues = split (values[t,n,m], vnames, " ");
+      str = ""
+      for (j = 1; j <= nvalues; j++)
+	str = str vnames[j] "\\0"
+      printf ("    case TUNABLE_ENUM_NAME(%s, %s, %s):\n", t, n, m);
+      printf ("      return \"%s\";\n", str);
+    }
+  }
+  print "    default:"
+  print "      return NULL;"
+  print "    }"
+  print "}"
   print "#endif"
 }

@@ -148,6 +148,28 @@ tunable_parse_num (const char *strval, size_t len, tunable_num_t *val)
   return true;
 }
 
+/* Set *VAL to the position of the name STRVAL of length LEN in NAMES, as
+   returned by tunable_value_names.  */
+static bool
+tunable_parse_name (const char *names, const char *strval, size_t len,
+		    tunable_num_t *val)
+{
+  for (tunable_num_t i = 0; *names != '\0'; i++)
+    {
+      size_t j = 0;
+      while (j < len && names[j] == strval[j])
+	j++;
+      if (j == len && names[j] == '\0')
+	{
+	  *val = i;
+	  return true;
+	}
+      while (*names++ != '\0')
+	;
+    }
+  return false;
+}
+
 /* Validate range of the input value and initialize the tunable CUR if it looks
    good.  */
 static bool
@@ -157,7 +179,13 @@ tunable_initialize (tunable_t *cur, const char *strval, size_t len)
 
   if (cur->type.type_code != TUNABLE_TYPE_STRING)
     {
-      if (!tunable_parse_num (strval, len, &val.numval))
+      const char *names = tunable_value_names (cur - tunable_list);
+      if (names != NULL)
+	{
+	  if (!tunable_parse_name (names, strval, len, &val.numval))
+	    return false;
+	}
+      else if (!tunable_parse_num (strval, len, &val.numval))
 	return false;
     }
   else
@@ -456,7 +484,13 @@ __tunables_init (char **envp, char **argv)
 	  else
 	    {
 	      tunable_val_t tval;
-	      if (tec->flags & TUNCONF_FLAG_PARSED)
+	      /* ldconfig stores every value as a string, and also as a
+		 number if the string parses as one.  A tunable with named
+		 values only accepts the names, so its value is parsed from
+		 the string here instead, which rejects a number as
+		 GLIBC_TUNABLES does.  */
+	      if ((tec->flags & TUNCONF_FLAG_PARSED)
+		  && tunable_value_names (tid) == NULL)
 		{
 		  tval.numval = tec->parsed_value;
 		  do_tunable_update_val (& tunable_list[tid],
@@ -539,6 +573,23 @@ __tunables_init (char **envp, char **argv)
     }
 }
 
+/* Print the name of the value VAL of a tunable with the named values NAMES,
+   or VAL itself if it has no name, followed by all the names.  */
+static void
+tunable_print_names (const char *names, tunable_num_t val)
+{
+  const char *name = names;
+  for (tunable_num_t i = 0; i < val && *name != '\0'; i++)
+    name += strlen (name) + 1;
+  if (*name != '\0')
+    _dl_printf ("%s (values:", name);
+  else
+    _dl_printf ("%d (values:", (int) val);
+  for (const char *p = names; *p != '\0'; p += strlen (p) + 1)
+    _dl_printf ("%s %s", p == names ? "" : ",", p);
+  _dl_printf (")\n");
+}
+
 void
 __tunables_print (void)
 {
@@ -554,10 +605,14 @@ __tunables_print (void)
 	  switch (cur->type.type_code)
 	    {
 	    case TUNABLE_TYPE_INT_32:
-	      _dl_printf ("%d (min: %d, max: %d)\n",
-			  (int) cur->val.numval,
-			  (int) cur->type.min,
-			  (int) cur->type.max);
+	      if (tunable_value_names (i) != NULL)
+		tunable_print_names (tunable_value_names (i),
+				     cur->val.numval);
+	      else
+		_dl_printf ("%d (min: %d, max: %d)\n",
+			    (int) cur->val.numval,
+			    (int) cur->type.min,
+			    (int) cur->type.max);
 	      break;
 	    case TUNABLE_TYPE_UINT_64:
 	      _dl_printf ("0x%lx (min: 0x%lx, max: 0x%lx)\n",
