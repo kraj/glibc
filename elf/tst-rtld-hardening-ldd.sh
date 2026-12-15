@@ -49,8 +49,8 @@ while test $# -ge 3; do
   echo "# exit status $rc"
   test $rc -eq 127 || result=1
   case $output in
-    *"[$message]"*) ;;
-    *) echo "error: no [$message] in output"; result=1 ;;
+    *"$message"*) ;;
+    *) echo "error: no '$message' in output"; result=1 ;;
   esac
 done
 

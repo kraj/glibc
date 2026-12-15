@@ -1381,9 +1381,14 @@ text relocations (TEXTRELs) are not allowed [glibc.rtld.refuse_textrel=1]");
     {
       /* The stack is presently not executable, but this module
 	 requires that it be executable.  Only tries to change the
-	 stack protection during process startup.  */
-      if ((mode & __RTLD_DLOPEN) == 0
-	  && TUNABLE_GET (glibc, rtld, execstack, int32_t, NULL) == 1)
+	 stack protection during process startup.  A main program that
+	 ld.so loads when run directly (with __RTLD_OPENEXEC) gets an
+	 executable stack as the kernel would give it, and
+	 _dl_handle_execstack_tunable applies glibc.rtld.execstack after
+	 ld.so --verify exits.  */
+      if ((mode & __RTLD_OPENEXEC) != 0
+	  || ((mode & __RTLD_DLOPEN) == 0
+	      && TUNABLE_GET (glibc, rtld, execstack, int32_t, NULL) == 1))
 	errval = _dl_make_stack_executable (stack_endp);
       else
 	errval = EINVAL;

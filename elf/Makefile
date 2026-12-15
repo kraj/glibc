@@ -639,6 +639,7 @@ ifeq (yes,$(run-built-tests))
 tests-execstack-special-yes = \
   $(objpfx)tst-execstack-needed-noexecstack.out \
   $(objpfx)tst-execstack-prog-noexecstack.out \
+  $(objpfx)tst-execstack-prog-rtld.out \
   $(objpfx)tst-execstack-prog-static-noexecstack.out \
   # tests-execstack-special-yes
 endif # $(run-built-tests)
@@ -2356,21 +2357,22 @@ LDFLAGS-tst-execstack-prog-static += -Wl,--no-error-execstack
 endif
 CFLAGS-tst-execstack-prog-static.c += -Wno-trampolines
 
-ifeq (yes,$(build-hardcoded-path-in-tests))
-tst-execstack-prog-noexecstack-msg = "Fatal glibc error: executable stack is not allowed$$"
-else
-tst-execstack-prog-noexecstack-msg = "error while loading shared libraries:.*cannot enable executable stack as shared object requires:"
-endif
-
 $(objpfx)tst-execstack-prog-noexecstack.out: $(objpfx)tst-execstack-prog
 	$(test-program-cmd-before-env) \
 		$(run-program-env) \
 		GLIBC_TUNABLES=glibc.rtld.execstack=0 \
 		$(test-program-cmd-after-env) $< \
 		> $@ 2>&1; echo "status: $$?" >> $@; \
-	grep -q $(tst-execstack-prog-noexecstack-msg) $@ \
+	grep -q 'Fatal glibc error: executable stack is not allowed$$' $@ \
 	  && grep -q '^status: 127$$' $@; \
 	  $(evaluate-test)
+
+$(objpfx)tst-execstack-prog-rtld.out: $(objpfx)tst-execstack-prog \
+  $(objpfx)ld.so
+	$(test-wrapper-env) $(run-program-env) \
+	  GLIBC_TUNABLES=glibc.rtld.execstack=2 \
+	  $(rtld-prefix) $< > $@ 2>&1; \
+	$(evaluate-test)
 
 $(objpfx)tst-execstack-needed-noexecstack.out: $(objpfx)tst-execstack-needed
 	$(test-program-cmd-before-env) \
@@ -2488,6 +2490,15 @@ CFLAGS-tst-rtld-hardening-conf-helper-wx.c += $(pie-ccflag)
 LDFLAGS-tst-rtld-hardening-conf-helper-execstack += -Wl,-z,execstack
 ifeq ($(have-no-error-execstack),yes)
 LDFLAGS-tst-rtld-hardening-conf-helper-execstack += -Wl,--no-error-execstack
+endif
+ifeq (yes,$(have-z-execstack))
+ifneq ($(selinux-enabled),1)
+tst-rtld-hardening-ldd-cases += \
+  glibc.rtld.execstack=0 'executable stack is not allowed' \
+    $(objpfx)tst-rtld-hardening-conf-helper-execstack
+$(objpfx)tst-rtld-hardening-ldd.out: \
+  $(objpfx)tst-rtld-hardening-conf-helper-execstack
+endif
 endif
 LDFLAGS-tst-rtld-hardening-conf-helper-textrel += -Wl,-z,notext
 ifeq ($(have-no-error-rwx-segments),yes)

@@ -1869,8 +1869,6 @@ warning: LD_PROFILE ignored because glibc.rtld.bind_now is set\n");
 
   bool has_interp = rtld_setup_main_map (main_map);
 
-  _dl_handle_execstack_tunable ();
-
   /* Every string tunable has been consumed by now (init_cpu_features runs
      from DL_PLATFORM_INIT, before dl_main).  It precedes any code outside
      the dynamic loader (the audit modules and IFUNC resolvers), and
@@ -1925,8 +1923,9 @@ warning: LD_PROFILE ignored because glibc.rtld.bind_now is set\n");
       _exit (has_interp ? 0 : 2);
     }
 
-  /* This is done after --verify, which only checks that the program is a
+  /* These are done after --verify, which only checks that the program is a
      dynamic executable.  */
+  _dl_handle_execstack_tunable ();
   rtld_check_main_map (main_map);
 
   struct link_map **first_preload = &_dl_rtld_map.l_next;
