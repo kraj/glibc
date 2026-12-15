@@ -733,7 +733,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/log2p1f.c
   # math/aarch64/advsimd/la/logf.c, revision 1b15b12
   sysdeps/aarch64/fpu/advsimd/logf.c
-  # math/aarch64/advsimd/la/finite_pow.h, revision 30da949
+  # math/aarch64/advsimd/la/finite_pow.h, revision 38aede5
   sysdeps/aarch64/fpu/advsimd/finite_pow.h
   # math/pow_common.h, revision 30da949
   sysdeps/aarch64/fpu/pow_common.h
@@ -789,7 +789,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/v_log1p_inline.h
   # math/aarch64/advsimd/la/v_log1pf_inline.h, revision 0a6ab6d
   sysdeps/aarch64/fpu/advsimd/v_log1pf_inline.h
-  # math/aarch64/advsimd/la/v_pow_inline.h, revision efde0c7
+  # math/aarch64/advsimd/la/v_pow_inline.h, revision 38aede5
   sysdeps/aarch64/fpu/advsimd/v_pow_inline.h
   # math/aarch64/advsimd/la/v_powf_inline.h, revision a628d9f
   sysdeps/aarch64/fpu/advsimd/v_powf_inline.h
