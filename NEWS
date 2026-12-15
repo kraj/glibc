@@ -100,6 +100,10 @@ Major new features:
   It allows waiting on multiple futexes at the same time, reporting the
   index of the woken one.
 
+* A new tunable, glibc.rtld.require_pie, makes the dynamic loader refuse to
+  start position-dependent (non-PIE) executables.  It can be enforced
+  system-wide with a nonoverridable entry in /etc/tunables.conf.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir
