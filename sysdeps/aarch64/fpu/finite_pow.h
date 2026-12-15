@@ -172,7 +172,7 @@ exp_inline (double x, double xtail, uint32_t sign_bias)
   /* exp(x) = 2^(k/N) * exp(r) ~= scale + scale * (exp(r) - 1).  */
   /* Evaluation is optimized assuming superscalar pipelined execution.  */
   double r2 = r * r;
-  double tmp = r + r2 * Cs[0] + r * r2 * (Cs[1] + r * Cs[2]);
+  double tmp = ((Cs[1] + r * Cs[2]) * r + Cs[0]) * r2 + r;
   if (__glibc_unlikely (abstop == 0))
     return special_case (tmp, sbits, ki);
   double scale = asdouble (sbits);
@@ -215,7 +215,7 @@ exp_nosignbias (double x, double xtail)
   uint64_t sbits = SBits[idx] + top;
   /* exp(x) = 2^(k/N) * exp(r) ~= scale + scale * (tail + exp(r) - 1).  */
   double r2 = r * r;
-  double tmp = r + r2 * Cs[0] + r * r2 * (Cs[1] + r * Cs[2]);
+  double tmp = ((Cs[1] + r * Cs[2]) * r + Cs[0]) * r2 + r;
   if (__glibc_unlikely (abstop == 0))
     return special_case (tmp, sbits, ki);
   double scale = asdouble (sbits);
