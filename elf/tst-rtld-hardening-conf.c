@@ -128,9 +128,9 @@ prepare_relative_rpath (void)
 }
 
 /* Write CONTENTS to /etc/tunables.conf and run ldconfig to add it to the
-   cache.  */
+   cache.  ldconfig must print WARNING, if not NULL, and nothing else.  */
 static void
-write_tunables_conf (const char *contents)
+write_tunables_conf (const char *contents, const char *warning)
 {
   char *conf = xasprintf ("%s/tunables.conf", support_sysconfdir_prefix);
   FILE *fp = xfopen (conf, "w");
@@ -140,7 +140,11 @@ write_tunables_conf (const char *contents)
 
   struct support_capture_subprocess result
     = support_capture_subprocess (run_ldconfig, NULL);
-  support_capture_subprocess_check (&result, "ldconfig", 0, sc_allow_none);
+  support_capture_subprocess_check (&result, "ldconfig", 0,
+				    (warning != NULL
+				     ? sc_allow_stdout : sc_allow_none));
+  if (warning != NULL)
+    TEST_COMPARE_STRING (result.out.buffer, warning);
   support_capture_subprocess_free (&result);
 }
 
@@ -171,7 +175,7 @@ do_prepare (int argc, char **argv)
 			  (check_wx
 			   ? "-*glibc.rtld.refuse_rwx_segments=1\n" : ""),
 			  check_execstack ? "-*glibc.rtld.execstack=0\n" : "");
-  write_tunables_conf (conf);
+  write_tunables_conf (conf, NULL);
   free (conf);
 }
 
@@ -251,14 +255,19 @@ do_test (void)
   /* The same settings through glibc.rtld.hardened, with an exception for
      the program with text relocations, which the environment can not
      make.  The environment can not relax an overridable setting either,
-     and an invalid setting does not disable the hardened value.  */
+     and an invalid setting, which ldconfig warns about, does not disable
+     the hardened value.  */
+  char *warning = xasprintf ("%s/tunables.conf:3: Warning: invalid value yes"
+			     " for tunable glibc.rtld.require_relro.\n",
+			     support_sysconfdir_prefix);
   write_tunables_conf ("-*glibc.rtld.hardened=1\n"
 		       "*glibc.rtld.bind_now=1\n"
 		       /* Not a valid value (none, partial or full), so the
 			  hardened value, partial, still applies.  */
 		       "-*glibc.rtld.require_relro=yes\n"
 		       "[proc:tst-rtld-hardening-conf-helper-textrel]\n"
-		       "*glibc.rtld.refuse_textrel=0\n");
+		       "*glibc.rtld.refuse_textrel=0\n", warning);
+  free (warning);
   check_programs (check_wx && !DL_HARDENED_SKIP_RWX_SEGMENTS,
 		  check_execstack && !DL_HARDENED_SKIP_EXECSTACK, true);
 

@@ -155,6 +155,13 @@ specified: it applies only to processes that are not AT_SECURE.  Use
 @code{anysecure} or @code{onlysecure} to affect AT_SECURE (setuid,
 setgid, or capability-elevated) processes.
 
+@file{ldconfig} prints a warning for a tunable that it does not
+recognize, and for a value that the tunable does not accept, such as a
+number outside its range or a name that is not one of its values.  The
+dynamic loader ignores such a value, but a nonoverridable entry with it
+still prevents the @code{GLIBC_TUNABLES} environment variable from
+changing the tunable.
+
 The @code{GLIBC_TUNABLES} environment variable is ignored entirely for
 AT_SECURE processes, so the system-wide file is the only way to set a
 tunable for such a process.  A tunable applied this way is not subject to

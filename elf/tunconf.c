@@ -18,6 +18,7 @@
 #include <alloca.h>
 #include <argp.h>
 #include <assert.h>
+#include <errno.h>
 #include <error.h>
 #include <inttypes.h>
 #include <glob.h>
@@ -154,6 +155,51 @@ parse_filter (char *line, const char *filename, int lineno)
 		   (int)(colon - line - 1), line + 1);
 }
 
+/* Return true if the dynamic loader accepts the value VALUE of ENTRY for
+   the tunable ID, as tunable_initialize and do_tunable_update_val do.  */
+static bool
+tunable_value_valid (int id, const struct tunable_entry_int *entry,
+		     const char *value)
+{
+  const tunable_t *cur = &tunable_list[id];
+  if (cur->type.type_code == TUNABLE_TYPE_STRING)
+    return true;
+
+  /* A tunable with named values only accepts the names.  */
+  const char *names = tunable_value_names (id);
+  if (names != NULL)
+    {
+      for (; *names != '\0'; names += strlen (names) + 1)
+	if (strcmp (names, value) == 0)
+	  return true;
+      return false;
+    }
+
+  if (!entry->value_was_parsed)
+    return false;
+
+  tunable_num_t val = (entry->value_is_negative
+		       ? (tunable_num_t) entry->value_sll
+		       : (tunable_num_t) entry->value_ull);
+  switch (cur->type.type_code)
+    {
+    case TUNABLE_TYPE_INT_32:
+      val = (int32_t) val;
+      break;
+    case TUNABLE_TYPE_UINT_64:
+      val = (int64_t) val;
+      break;
+    case TUNABLE_TYPE_SIZE_T:
+      val = (size_t) val;
+      break;
+    default:
+      break;
+    }
+
+  bool unsigned_cmp = unsigned_tunable_type (cur->type.type_code);
+  return !tunable_val_lt (val, cur->type.min, unsigned_cmp)
+	 && !tunable_val_gt (val, cur->type.max, unsigned_cmp);
+}
 
 static void
 add_tunable (char *line, const char *filename, int lineno)
@@ -333,18 +379,26 @@ add_tunable (char *line, const char *filename, int lineno)
       entry->filter = cache_store_string (filter_string);
     }
 
+  /* Parse the value as the dynamic loader does, where the whole value must
+     be a decimal, octal (with a 0 prefix), or hexadecimal (with a 0x prefix)
+     number.  */
+  char *end;
+  errno = 0;
   if (value[0] == '-')
     {
       entry->value_is_negative = 1;
-      if (sscanf (value, "%lld", &entry->value_sll) == 1)
-	entry->value_was_parsed = 1;
+      entry->value_sll = strtoll (value, &end, 0);
     }
   else
     {
       entry->value_is_negative = 0;
-      if (sscanf (value, "%llu", &entry->value_ull) == 1)
-	entry->value_was_parsed = 1;
+      entry->value_ull = strtoull (value, &end, 0);
     }
+  entry->value_was_parsed = errno == 0 && end != value && *end == '\0';
+
+  if (id != -1 && !tunable_value_valid (id, entry, value))
+    printf ("%s:%d: Warning: invalid value %s for tunable %s.\n",
+	    filename, lineno, value, name);
 
   *entry_list_next = entry;
   entry_list_next = & (entry->next);

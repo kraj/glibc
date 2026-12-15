@@ -608,6 +608,7 @@ tests-container += \
   tst-preload-pthread-libc \
   tst-ptrguard-static-dlopen \
   tst-rootdir \
+  tst-tunconf-values \
   tst-tunconf1 \
   # tests-container
 
