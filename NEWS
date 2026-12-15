@@ -104,6 +104,10 @@ Major new features:
   start position-dependent (non-PIE) executables.  It can be enforced
   system-wide with a nonoverridable entry in /etc/tunables.conf.
 
+* A new tunable, glibc.rtld.refuse_textrel, can be set to 1 to make the
+  dynamic loader refuse to load programs and shared objects with text
+  relocations.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir

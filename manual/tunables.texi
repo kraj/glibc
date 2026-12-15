@@ -499,6 +499,18 @@ The default value of this tunable is @code{0}, which allows
 position-dependent executables.
 @end deftp
 
+@deftp Tunable glibc.rtld.refuse_textrel
+Objects with text relocations (@code{DT_TEXTREL}) require the dynamic
+loader to make their read-only segments, which usually include code,
+writable while they are relocated.  Setting the
+@code{glibc.rtld.refuse_textrel} tunable to @code{1} makes the dynamic
+loader refuse to load such objects: the main program fails to start, and
+@code{dlopen} of such a shared object fails.
+
+The default value of this tunable is @code{0}, which allows text
+relocations.
+@end deftp
+
 @node POSIX Thread Tunables
 @section POSIX Thread Tunables
 @cindex pthread mutex tunables

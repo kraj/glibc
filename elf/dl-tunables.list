@@ -124,6 +124,12 @@ glibc {
       maxval: 1
       default: 0
     }
+    refuse_textrel {
+      type: INT_32
+      minval: 0
+      maxval: 1
+      default: 0
+    }
   }
 
   mem {

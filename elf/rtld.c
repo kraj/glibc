@@ -1300,6 +1300,11 @@ rtld_check_main_map (const struct link_map *main_map)
       && !rtld_main_map_is_pie (main_map))
     _dl_fatal_printf ("Fatal glibc error: non-PIE executable is not allowed"
 		      " [glibc.rtld.require_pie=1]\n");
+
+  if (__glibc_unlikely (main_map->l_info[DT_TEXTREL] != NULL)
+      && TUNABLE_GET (glibc, rtld, refuse_textrel, int32_t, NULL) != 0)
+    _dl_fatal_printf ("Fatal glibc error: text relocations (TEXTRELs) are not"
+		      " allowed [glibc.rtld.refuse_textrel=1]\n");
 }
 
 /* Set up the program header information for the dynamic linker
