@@ -570,9 +570,9 @@ without a @code{PT_GNU_RELRO} segment, and setting it to @code{full} also
 refuses those that are not linked for immediate binding (with the
 @code{DF_BIND_NOW} or @code{DF_1_NOW} flags).  The main program fails to
 start, and @code{dlopen} of such a shared object fails.  Note that
-@theglibc{} only builds its own shared objects for immediate binding when
-configured with @option{--enable-bind-now}; otherwise the value
-@code{full} prevents every dynamically linked program from running.
+@theglibc{} does not build its own shared objects for immediate binding
+when configured with @option{--disable-bind-now}, and the value
+@code{full} then prevents every dynamically linked program from running.
 
 Other shared objects must be linked for immediate binding as well, and
 the compiler runtime libraries often are not.  With @code{full},
