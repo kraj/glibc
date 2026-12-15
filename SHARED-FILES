@@ -577,7 +577,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/tan.c
   # math/aarch64/sve/la/tanf.c, revision 5e51e52
   sysdeps/aarch64/fpu/sve/tanf.c
-  # math/aarch64/sve/la/tanh.c, revision 1aad38d
+  # math/aarch64/sve/la/tanh.c, revision 9837c18
   sysdeps/aarch64/fpu/sve/tanh.c
   # math/aarch64/sve/la/tanhf.c, revision 2fff60c
   sysdeps/aarch64/fpu/sve/tanhf.c
