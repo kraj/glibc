@@ -8153,6 +8153,9 @@ pow -0x1.7ac7cp+5 23
 # BZ #35141
 pow 2 0x1p-6
 
+# BZ #35142
+pow 2 0x1p-9
+
 sin 0
 sin -0
 sin pi/6
