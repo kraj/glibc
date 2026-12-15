@@ -979,6 +979,16 @@ _dl_map_object_scan_phdrs (struct dl_pt_load_iterator *it,
 		*errvalp = 0;
 		return N_("ELF load command address/offset not page-aligned");
 	      }
+	    if (__glibc_unlikely ((ph->p_flags & (PF_W | PF_X))
+				  == (PF_W | PF_X))
+		&& (mode & __RTLD_OPENEXEC) == 0
+		&& TUNABLE_GET (glibc, rtld, refuse_rwx_segments, int32_t,
+				NULL) != 0)
+	      {
+		*errvalp = 0;
+		return N_("writable and executable segments are not allowed"
+			  " [glibc.rtld.refuse_rwx_segments=1]");
+	      }
 	    ElfW(Addr) mapstart = ALIGN_DOWN (ph->p_vaddr, it->pagesize);
 	    ElfW(Addr) mapend = ALIGN_UP (ph->p_vaddr + ph->p_filesz,
 					  it->pagesize);

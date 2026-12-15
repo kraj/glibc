@@ -130,6 +130,12 @@ glibc {
       maxval: 1
       default: 0
     }
+    refuse_rwx_segments {
+      type: INT_32
+      minval: 0
+      maxval: 1
+      default: 0
+    }
   }
 
   mem {

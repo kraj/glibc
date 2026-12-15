@@ -693,6 +693,13 @@ modules-names += \
   tst-rtld-textrel-mod \
   # modules-names
 endif
+tests += \
+  tst-rtld-wx-segments \
+  tst-rtld-wx-segments-needed \
+  # tests
+modules-names += \
+  tst-rtld-wx-segments-mod \
+  # modules-names
 ifeq ($(have-dt-relr),yes)
 tests += \
   tst-relr \
@@ -2364,6 +2371,16 @@ tst-rtld-textrel-preload-default-ENV = \
 $(objpfx)tst-rtld-textrel.out: $(objpfx)tst-rtld-textrel-mod.so
 $(objpfx)tst-rtld-textrel-default.out: $(objpfx)tst-rtld-textrel-mod.so
 tst-rtld-textrel-TUNABLES = glibc.rtld.refuse_textrel=1
+
+tst-rtld-hardening-ldd-cases += \
+  glibc.rtld.refuse_rwx_segments=1 glibc.rtld.refuse_rwx_segments=1 \
+    $(objpfx)tst-rtld-wx-segments-mod.so
+$(objpfx)tst-rtld-hardening-ldd.out: $(objpfx)tst-rtld-wx-segments-mod.so
+$(objpfx)tst-rtld-wx-segments.out: $(objpfx)tst-rtld-wx-segments-mod.so
+$(objpfx)tst-rtld-wx-segments-needed: $(objpfx)tst-rtld-wx-segments-mod.so
+ifeq ($(have-no-error-rwx-segments),yes)
+LDFLAGS-tst-rtld-wx-segments-mod.so += -Wl,--no-error-rwx-segments
+endif
 
 LDFLAGS-tst-array2 = -Wl,--no-as-needed
 LDFLAGS-tst-array5 = -Wl,--no-as-needed

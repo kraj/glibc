@@ -511,6 +511,21 @@ The default value of this tunable is @code{0}, which allows text
 relocations.
 @end deftp
 
+@deftp Tunable glibc.rtld.refuse_rwx_segments
+Setting the @code{glibc.rtld.refuse_rwx_segments} tunable to @code{1}
+makes the dynamic loader refuse to load programs and shared objects with a
+loadable segment (@code{PT_LOAD}) that is both writable and executable.
+The main program fails to start, and @code{dlopen} of such a shared
+object fails.
+
+Some ABIs, such as HPPA and SPARC, place the procedure linkage table in a
+writable and executable segment, so this setting prevents every
+dynamically linked program from running on them.
+
+The default value of this tunable is @code{0}, which allows writable and
+executable segments.
+@end deftp
+
 @node POSIX Thread Tunables
 @section POSIX Thread Tunables
 @cindex pthread mutex tunables
