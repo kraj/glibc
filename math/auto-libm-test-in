@@ -8466,6 +8466,9 @@ pow 0x1p+16384 1.0
 # BZ #35141
 pow 2 0x1p-6
 
+# BZ #35142
+pow 2 0x1p-9
+
 pown 0 0
 pown 0 -0
 pown -0 0
@@ -9152,6 +9155,9 @@ powr 0x1.7ac7cp+5 23
 
 # BZ #35141
 powr 2 0x1p-6
+
+# BZ #35142
+powr 2 0x1p-9
 
 rootn 0 1
 rootn 0 2
