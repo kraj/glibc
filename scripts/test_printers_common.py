@@ -261,9 +261,8 @@ def break_at(file_name, string, temporary=True, thread=None):
     line_number = str(get_line_number(file_name, string))
 
     test('{0} {1}:{2} {3}'.format(command, file_name, line_number, thread_str),
-         r'{0} [0-9]+ at 0x[a-f0-9]+: file {1}, line {2}\.'.format(break_type,
-                                                                   file_name,
-                                                                   line_number))
+         r'{0} [0-9]+ at 0x[a-f0-9]+: file (?:.*/)?{1}, line {2}\.'.format(
+             break_type, file_name, line_number))
 
 def continue_cmd(thread=None):
     """Executes a gdb 'continue' command.
