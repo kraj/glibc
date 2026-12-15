@@ -125,6 +125,7 @@ The following bugs were resolved with this release:
     bytes, exceeding MB_CUR_MAX==1
   [35136] regex: double free after partial realloc failure in
     re_copy_regs (CVE-2026-145112)
+  [35141] math: AArch64 AdvSIMD powf uses inconsistent tie rounding
 
 Version 2.42
 

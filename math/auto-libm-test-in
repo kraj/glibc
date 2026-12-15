@@ -8366,6 +8366,9 @@ pow 0x1.059c76p+0 0x1.ff80bep+11
 pow 0x1.7ac7cp+5 23
 pow -0x1.7ac7cp+5 23
 
+# BZ #35141
+pow 2 0x1p-6
+
 pown 0 0
 pown 0 -0
 pown -0 0
@@ -9049,6 +9052,9 @@ powr 0x9.8b82ap-4 -0x1.99907ap+12
 powr 0xd.73035p-4 -0x1.47bb8p+8
 powr 0x1.059c76p+0 0x1.ff80bep+11
 powr 0x1.7ac7cp+5 23
+
+# BZ #35141
+powr 2 0x1p-6
 
 rootn 0 1
 rootn 0 2
