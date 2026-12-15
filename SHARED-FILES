@@ -291,6 +291,8 @@ core-math:
   sysdeps/ieee754/flt-32/e_acosf.c
   # src/binary32/acosh/acoshf.c, revision d0b9ddd
   sysdeps/ieee754/flt-32/e_acoshf.c
+  # src/binary32/atan2/atan2f.c, revision f83ac5e3
+  sysdeps/ieee754/flt-32/e_atan2f.c
   # file src/binary32/cosh/coshf.c, revision de59ecfb
   sysdeps/ieee754/flt-32/e_coshf.c
   # src/binary32/tgamma/tgammaf.c, revision 8ea8ea35
