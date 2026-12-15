@@ -106,6 +106,8 @@ The following bugs are resolved with this release:
   [35054] nptl: sem_open enables cancelation
   [35092] localedata: wcrtomb() in CP1255 and CP1258 locales writes 2
     bytes, exceeding MB_CUR_MAX==1
+  [35136] regex: double free after partial realloc failure in
+    re_copy_regs (CVE-2026-145112)
 
 Version 2.43
 
