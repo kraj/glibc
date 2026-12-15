@@ -309,6 +309,7 @@ tests := \
   tst-regcomp-truncated \
   tst-regex \
   tst-regex2 \
+  tst-regexec-regs-free \
   tst-regexloc \
   tst-rxspencer \
   tst-rxspencer-no-utf8 \
