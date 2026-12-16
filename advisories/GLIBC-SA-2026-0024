@@ -15,6 +15,13 @@ Vulnerable-Commit: c8376f3e07602aaef9cb843bb73cb5f2b860634a (2.23.90-474)
 Fix-Commit: e622f82ea8797704ac8f761f88ed3e429e97fedd (2.45)
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L - 3.7
 Reported-By: AISLE in partnership with Red Hat
+Fix-Commit: 57e5af90ff5054111e80acea50a6f96d0d0f366d (2.34-561)
+Fix-Commit: ab85ede1c7f69d2ea94547a315a0ebbfc04b2073 (2.35-435)
+Fix-Commit: 9eec9c8f59d696bb3d60fb68e8b043680d339d58 (2.36-299)
+Fix-Commit: 900af32a29f2e108ac1ee58bc0c24b0a9bab6a76 (2.37-227)
+Fix-Commit: 002e583ff61947f54fccc1a21b5a2e5946b1b87d (2.38-258)
+Fix-Commit: d7d9cd623e152d804897281e5e6a15e65e66826f (2.39-336)
+Fix-Commit: a5df7fc4b83f2d63e2258194a22c46f9754cdb20 (2.40-271)
 Fix-Commit: f247c0a2fb5b3e48a771d2d23efc9a45c64e957d (2.41-167)
 Fix-Commit: e39d4ded3f28903fd2a504da8dfd136bcd285477 (2.42-103)
 Fix-Commit: 562cd7badd3f9edd74b68316439f910f6f7c4c1f (2.43-75)

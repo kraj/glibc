@@ -16,5 +16,15 @@ crash.
 CVE-Id: CVE-2026-148716
 Public-Date: 2026-12-09
 Vulnerable-Commit: f282cdbe7f436c75864e5640a409a10485e9abb2 (2.36)
+Fix-Commit: 6aa93817a5ed753f1cf00a082b68cab455786452 (2.45)
+Fix-Commit: 130a7a71ac164a3f1027acd4f0448eb77f903423 (2.44-107)
+Fix-Commit: a518d1764e21ccfbff2bda2d55da2b4872c7fe4c (2.43-111)
+Fix-Commit: 22bacba48f19ed4d61bf840429f0b304429a2c0c (2.42-130)
+Fix-Commit: b79b2b10f115556533021a9aa31e8bf9752e0d30 (2.41-193)
+Fix-Commit: ab325a5c7e76033d6da81df88c844c8c852197d0 (2.40-247)
+Fix-Commit: 361681d783f369257ab106e363f1b9a637d8ac4f (2.39-312)
+Fix-Commit: 696be13f52bdb454bb5b901f1362dc9e7b410056 (2.38-234)
+Fix-Commit: 7fa3c4bf475ef0feacf2512f49c3b4a7231ade43 (2.37-203)
+Fix-Commit: fd8a0c885e4092d6561a3bbfd4a28022d101d857 (2.36-276)
 Reported-By: Ekalabya Ghosh
 CVSS: CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L - 3.1

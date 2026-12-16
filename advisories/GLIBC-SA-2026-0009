@@ -20,4 +20,15 @@ may be limited to bespoke use cases.
 CVE-Id: CVE-2026-5450
 Public-Date: 2026-03-19
 Vulnerable-Commit: 874aa52349cc111d1f6ea5dff24bb14c306714e0 (2.7)
+Fix-Commit: 839898777226a3ed88c0859f25ffe712519b4ead (2.44)
+Fix-Commit: 4070d808bea1c077eb7e7d52b52b91cae98205d5 (2.43-27)
+Fix-Commit: 4ebd33dd77eabe8d4c45232bed4b42a31d2f9edc (2.42-67)
+Fix-Commit: 1a74f82eedaf0987eda1f522121e6a48fac502e7 (2.41-142)
+Fix-Commit: 66fd860624adb49777dbb9611e0d44bc1b4783d1 (2.40-249)
+Fix-Commit: 2a8f077b1e47c4a8951f0c3a896b622af8f6c4f0 (2.39-314)
+Fix-Commit: 52864ef4f3ab37996aa029552be62ec7705a195e (2.38-236)
+Fix-Commit: 8fe86163d6af8e5027e4d9c485822570db8fdcff (2.37-205)
+Fix-Commit: 3b76066698107cfc638059b09e3f62eb14c499a8 (2.36-278)
+Fix-Commit: e1a3937a9e5f8803581ae957a781492b4d6ec851 (2.35-414)
+Fix-Commit: 5a12756f5c967e392d587d32ee401cbf8595fccb (2.34-540)
 Reported-By: Rocket Ma

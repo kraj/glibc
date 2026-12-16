@@ -26,4 +26,16 @@ CVE-Id: CVE-2026-89092
 CVSS: CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L - 4.2
 Public-Date: 2026-09-10
 Vulnerable-Commit: d19687d6ebc545b633e14c07429f7892a599d0b9 (2.3.4)
+Fix-Commit: cbf59b836645b6ac69ad8c47a560598bc4942ecc (2.45)
+Fix-Commit: c90398e00571476711792baacb6d92bd2a7b6891 (2.44-55)
+Fix-Commit: e51efbc44f228425a405b805637d80ef81dc2345 (2.43-72)
+Fix-Commit: 9ff7ecb4cd1c12c6b8b24653ecf44841fb866be5 (2.42-102)
+Fix-Commit: fa3ea0362354af7370abb5fe8c6f31a32a73af8e (2.41-166)
+Fix-Commit: a8f87c2f3ebd8674876fc5a504a8cbe16429260c (2.40-270)
+Fix-Commit: 9a2d68ffcdef893342e4f3da888c0d84ffae02bf (2.39-335)
+Fix-Commit: 2d43340bc680dc8b25b44c3b0dceec6153141520 (2.38-257)
+Fix-Commit: a1072ef6e3af79c43231e39213f707d0e32df39c (2.37-226)
+Fix-Commit: 1110c91cdb8e64bd962b3579cad59eb2ea0989e2 (2.36-298)
+Fix-Commit: b1f4d92d6842277aac505d9e0555da85a08b5ee0 (2.35-434)
+Fix-Commit: 4e9580793f072947677320a0e8f31f923a879264 (2.34-560)
 Reported-By: Anmol Singh Rajput

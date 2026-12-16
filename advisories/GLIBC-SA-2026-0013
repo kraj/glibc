@@ -17,4 +17,15 @@ can trigger a stack clash.
 CVE-Id: CVE-2026-6791
 Public-Date: 2026-06-22
 Vulnerable-Commit: 344af000e1d6e9c7882b9bc48e71cb3f1b5fc03c (2.2.3-114)
+Fix-Commit: 07c24f35392b727e6100d33edfdf811a6c68c218 (2.44)
+Fix-Commit: dae425b554207f7c4599c7fac707ad4c08545674 (2.43-45)
+Fix-Commit: 7414631f8aec8b9cee1a8311506e1fdcd9b94c0d (2.42-83)
+Fix-Commit: 965b580070b8184b0dd390800d9194291a600e67 (2.41-152)
+Fix-Commit: ca6c81125a985a1685a6ecc346cff3a98e549ecf (2.40-257)
+Fix-Commit: 4477fa001c8c07df023d5ebed5f81d9c17a76e1a (2.39-322)
+Fix-Commit: fcac458c66a9323e3973c39436b15899cb7dee4b (2.38-244)
+Fix-Commit: 93ec466e927f839b38507a51d4ac1e9ca25cc8b9 (2.37-213)
+Fix-Commit: 3f8b4b13d921e8e0e84e7de5823f5b218cef062e (2.36-286)
+Fix-Commit: 321ceb5ab59c696015aed266927e7d1ae035403a (2.35-422)
+Fix-Commit: 41e271e877eb50159425f498e8ce52cdfa04f5bf (2.34-548)
 Reported-By: storm

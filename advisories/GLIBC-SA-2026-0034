@@ -9,5 +9,17 @@ different internal function.
 CVE-Id: CVE-2026-145112
 Public-Date: 2026-12-08
 Vulnerable-Commit: ac3d553b8b5bcfbc7a13bd746966036422cf5275 (2.2.4-1065)
+Fix-Commit: 99fe2488cf890734b900bc825183f80e59c62fa8 (2.45)
+Fix-Commit: 7a7432bf063144d8b581fb62b64bbb13daa12ddd (2.44-102)
+Fix-Commit: 4abc1ca3c4a15e0e8afbe935df1e28838e87ab9d (2.43-106)
+Fix-Commit: f972f705f27ec11547f163cdd6e10b5074cc463d (2.42-125)
+Fix-Commit: e54d25883d80ecd66515fbbaeb6d64cf215d08eb (2.41-188)
+Fix-Commit: 68c3b4f0616207b45d552ae9997aa9f99f20b393 (2.40-241)
+Fix-Commit: 99bab4aa753d28c8fa081ba67063dc9b07b54f0c (2.39-308)
+Fix-Commit: 7c3b68a4f9c40fbaade20242bf163f8a1b942aca (2.38-230)
+Fix-Commit: 627a1d9f0386e20ffa6a44417891a584c3e9f5bb (2.37-199)
+Fix-Commit: 649b0e4daf203a23b93fc140101280bcd1fbea59 (2.36-272)
+Fix-Commit: 92b2bacc8a203a9189500128b0ae2ff6408c5f1f (2.35-407)
+Fix-Commit: 7a94382283db981f42856cf031a0e66ea66801a9 (2.34-533)
 Reported-By: Tristan Madani
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L - 3.7

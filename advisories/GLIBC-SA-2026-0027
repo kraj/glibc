@@ -27,5 +27,17 @@ byte exactly fill the destination array.
 CVE-Id: CVE-2026-115819
 Public-Date: 2026-11-11
 Vulnerable-Commit: d64b6ad07585b8a37e5fecc9a47fcee766d52ede (2.2)
+Fix-Commit: 3ccbe46830772e17c460a1d28a884a7c59b03d35 (2.45)
+Fix-Commit: 063fdd4c7e034dfc1a0f14dbf3a9718a502033cf (2.44-79)
+Fix-Commit: 124e9adcd407737f0462aa4ba38a37678e8941ec (2.43-83)
+Fix-Commit: f30ac9a9b85be387052f2eb3899fcda52f9f77a1 (2.42-112)
+Fix-Commit: 759bf2d1d3d2c3826f315dd88ee4a595d2aa9d88 (2.41-175)
+Fix-Commit: 2facd1fab78532729343ccc54ee3a6702cf00898 (2.40-236)
+Fix-Commit: c0ebe959a30ee2832caaad6507c38594734fe77c (2.39-303)
+Fix-Commit: 8f25efbe9bb30580efc87d0ead9dfa91fb564a1d (2.38-225)
+Fix-Commit: 8362f838259c67d4fed489d9a4157341251d7f42 (2.37-194)
+Fix-Commit: 546566003f88e70118301fe5bc4d7cef135d0145 (2.36-266)
+Fix-Commit: 21da1d54787c3233dbfd735f86db8a246eff0edd (2.35-402)
+Fix-Commit: 0508e164b03d878f185a376f28ded2e3de968198 (2.34-528)
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L - 4.8
 Reported-By: Russell Miller <rmiller@duskglow.com>

@@ -25,6 +25,8 @@ Vulnerable-Commit: e32547d661a43da63368e488b6cfa9c53b4dcf92 (2.37)
 Fix-Commit: dd9945c0ba40d2dbc9eb7c99291ba6b69bd66718 (2.43-17)
 Fix-Commit: e10977481f4db4b2a3ce34fa4c3a1e26651ae312 (2.44)
 Reported-By: Antonio Maini (0rbitingZer0) - 0rbitingZer0@proton.me
+Fix-Commit: f32df842ab1c33c6b5a790396d161da871f97581 (2.34-537)
+Fix-Commit: d8a7579f2182bd08a57ab15f13e959a01ffd7193 (2.35-411)
 Fix-Commit: d549918c84928e2fb18a756d2c0e40da097da3fe (2.36-250)
 Fix-Commit: d1c53ae1890645db0cb4b25af0d0fd1e312d6b82 (2.37-178)
 Fix-Commit: ef8b716316bdd056c62111cc8d3e06f502d42968 (2.38-218)

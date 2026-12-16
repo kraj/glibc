@@ -24,5 +24,17 @@ the GNU C Library.
 CVE-Id: CVE-2026-100290
 Public-Date: 2026-09-08
 Vulnerable-Commit: 3b0bdc723579a7c6df2cace0115a6ca0977d73f9 (2.2.4-631)
+Fix-Commit: 2a605083deb2c26e93b3be9943f5139e932c9f96 (2.45)
+Fix-Commit: fcfb867c58ab5dc402a072fe23534fa3b8ff2616 (2.44-78)
+Fix-Commit: e6ae66ce3e8dc6dae0877c4147ead3f4dfbadae4 (2.43-82)
+Fix-Commit: 93816c09e29f356e0ad2871a487f0ae8e0582445 (2.42-111)
+Fix-Commit: 92b93a3bc26c9f56e8347bc47ec047f9639fc6da (2.41-174)
+Fix-Commit: 7e6b0af755e6087d08d85aebe8a1574e5ba40f7c (2.40-244)
+Fix-Commit: b8a1c7f44cb1a5184bb28526fac0b13718a0c577 (2.39-309)
+Fix-Commit: 0cec682fd493a9c848253792ab6250b1b448ed04 (2.38-231)
+Fix-Commit: 5275202b4c108208b1ca6fa43e7c402c408b6010 (2.37-200)
+Fix-Commit: e1eca19380cd86025f30938b199366ccab951c26 (2.36-273)
+Fix-Commit: a3aa033c88d1e5da2ef3c6e68cf28449339eba0f (2.35-408)
+Fix-Commit: 7fb7f800e070bc4fdce99fb45f973f0c3e470227 (2.34-534)
 Reported-By: Tristan <TristanInSec@gmail.com>
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L - 3.7

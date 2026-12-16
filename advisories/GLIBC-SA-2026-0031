@@ -16,5 +16,17 @@ over layout of the input in memory.
 CVE-Id: CVE-2026-124024
 Public-Date: 2020-10-29
 Vulnerable-Commit: 0ecb606cb6cf65de1d9fc8a919bceb4be476c602 (2.3.3-1501)
+Fix-Commit: 77fe280828e85ac329e5644e8546440e9c1b0453 (2.45)
+Fix-Commit: 18d998ebe1af122188e5b08f6904f38a0d2ec217 (2.44-93)
+Fix-Commit: 33dd058451411ee2438c495559f8e471dab96da4 (2.43-99)
+Fix-Commit: 47559c920d1fb3b870589afb98a4b28c90b00765 (2.42-117)
+Fix-Commit: 8f7b82ca53acc6740da5fc9abca73076efdef339 (2.41-181)
+Fix-Commit: 73995ef8af25621d2a9e4296976b90a5c1574ef6 (2.40-273)
+Fix-Commit: a44e104fe685c730ea43612fae39ba77b4d2d973 (2.39-338)
+Fix-Commit: 6453fad6f66a703de978e42744120166875cb59f (2.38-260)
+Fix-Commit: 4b909c27b963db975cc7d7019dd3e46eed3e7719 (2.37-229)
+Fix-Commit: 8ed4fc50504d7a6e043c62a9616f15cc91f625a8 (2.36-301)
+Fix-Commit: b077e9164e1c335dde7383c55f1827305d11b785 (2.35-437)
+Fix-Commit: 024dd606ea1f774a3f8c0f70bd89ec1e86452511 (2.34-563)
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H - 5.9
 Reported-By: slaythemole

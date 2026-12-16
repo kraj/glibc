@@ -14,5 +14,16 @@ CVE-Id: CVE-2026-136270
 Public-Date: 2026-12-08
 Vulnerable-Commit: c90a2db6e0c4661091a9c5b1454a9beffc611e9e (glibc-2.1.9000-385)
 Fix-Commit: 360590d3b2339f1418e82806c334a3dffc7313e7 (2.45)
+Fix-Commit: dbfe61f146a2360cae7c1a02f1b2df7cdb053269 (2.44-98)
+Fix-Commit: 6570e979ffea228a65f43ac56f01b641d138f882 (2.43-104)
+Fix-Commit: 52413b8eddd0e14bd558a4e20a50639867972717 (2.42-123)
+Fix-Commit: d9087f90b8422f76ce07aec025668fb15b3e519b (2.41-186)
+Fix-Commit: 8042da2f3ff7cfb82138067d524b2cfc0511065e (2.40-276)
+Fix-Commit: 33f8312522b07750cfbab8f1533b71f4e2c61f11 (2.39-341)
+Fix-Commit: 2ac4bf00e0a23f9b4e74b75a7dac076fbc5b1793 (2.38-263)
+Fix-Commit: f4fd9ae87afb6ceecfb8b838687b599f7d630d92 (2.37-232)
+Fix-Commit: 2b751cf94f07df7f2381de0db1c4dbdd9c63bad4 (2.36-304)
+Fix-Commit: 80c48b60b9aa3568ef89118de84386ba75734229 (2.35-440)
+Fix-Commit: be95f7699dce0ad9516d9cabaeee4b68d4e49607 (2.34-566)
 CVSS: CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H - 7.8
 Reported-By: ozgun kultekin, wakefield (wakefield.co)

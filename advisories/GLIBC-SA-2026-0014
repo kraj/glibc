@@ -16,4 +16,15 @@ wordfree may then issue an invalid call to free().
 CVE-Id: CVE-2026-6368
 Public-Date: 2026-07-14
 Vulnerable-Commit: 8f2ece695d8822e9ecc63ecd157e90bf17a6fe65 (1.93-260)
+Fix-Commit: e2cefe16c37a617df9f11407cb00a272a6098823 (2.44)
+Fix-Commit: a388c4002d42d83f2858897c947308df648310b1 (2.43-48)
+Fix-Commit: 8be3551ccb4e17e93ad82152de56d2c90de21f97 (2.42-84)
+Fix-Commit: dfc8ef388ef7856f318ade7dec501f92ce54f9e3 (2.41-153)
+Fix-Commit: 8571ab8d42646d44da439b243e0f6875742b36b0 (2.40-258)
+Fix-Commit: 0c4e430c8c2b133c6bc1cc56ac4ee7da82c598ba (2.39-323)
+Fix-Commit: 3599193c4da4b1a169710768673c25f402ef8024 (2.38-245)
+Fix-Commit: 59740677565cf60a21cfc8117bbb40c4c7e8244d (2.37-214)
+Fix-Commit: f07476e2fa562672d9643ad82b1fca5dad4ae567 (2.36-287)
+Fix-Commit: 1895905785a3ddb533346a0ee6c7c5f01f99ccd0 (2.35-423)
+Fix-Commit: 979ad67d8f7787bd5a51eb5d549d24dccda7dcd3 (2.34-549)
 Reported-By: shinobu

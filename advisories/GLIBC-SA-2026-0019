@@ -25,5 +25,12 @@ Fix-Commit: 6f9b2bfa500bf5d1cff5d990adfff4b71298dadd (2.44-30)
 Fix-Commit: 138c43f0180945b014e284a87b332d4d8237f537 (2.43-55)
 Fix-Commit: 67db60ee152d221782d2ae915268871d3e06a007 (2.42-88)
 Fix-Commit: e43e46f94398b3de446fec11da1e7633ea5202ec (2.41-157)
+Fix-Commit: aa09be794f744746d48e780689862d443c230886 (2.40-262)
+Fix-Commit: 2e188387ee0b1bb26bad113ec81ab3a7e85a4de0 (2.39-327)
+Fix-Commit: c1d82fe3beca4efb954ff2db82b1a486e4dbf9d1 (2.38-249)
+Fix-Commit: e0e79165ce0b40b65ee414f90f7f828518f087db (2.37-218)
+Fix-Commit: 920b3fbbd7773f826a198be6ca5e98d96d52481d (2.36-290)
+Fix-Commit: a77cf5e19bf7a8b3966eba81c1f0db596690c2b6 (2.35-426)
+Fix-Commit: d1c3b9aa523c4106d63f3fd9d4a5af93fe294f31 (2.34-552)
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H - 5.9
 Reported-By: AISLE in partnership with Red Hat

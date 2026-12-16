@@ -24,6 +24,13 @@ Vulnerable-Commit: 3f853f22c87f0b671c0366eb290919719fa56c0e (2.26)
 Fix-Commit: 506ea57086bfb9ce3daff1c14246a1cb532aba0a (2.45)
 Reported-By: Joshua Rogers - joshua@joshua.hu
 CVSS: CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H - 5.3
+Fix-Commit: d62fa7162f7f583620092c951eee08310dbc0e79 (2.34-557)
+Fix-Commit: aee7094c884670a3a7a2ec35b96db22127e281b9 (2.35-431)
+Fix-Commit: 809a315554ee71ed4468d11f0c4f67796280bc4f (2.36-295)
+Fix-Commit: bedd7cc909a3e22207b22542cb17d892ca0dce58 (2.37-223)
+Fix-Commit: 9c0d2a8a46e9232c4e81318a1a4d09af6733cc8e (2.38-254)
+Fix-Commit: 442ac058e97738cf4adb91776b015fc6f0139b93 (2.39-332)
+Fix-Commit: 78307c113135d46ad77f118354de610b516b75f2 (2.40-267)
 Fix-Commit: c97fdd483232a831829aaff458a212307f1bf4bc (2.41-163)
 Fix-Commit: c0c8a45dee30c8089822d859575a3ad4324b15ff (2.42-99)
 Fix-Commit: d6c6dd71c63411229e3a39cb4946546acd22a668 (2.43-70)

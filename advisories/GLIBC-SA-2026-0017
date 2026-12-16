@@ -19,6 +19,10 @@ Public-Date: 2026-08-11
 Vulnerable-Commit: e88b9f0e5cc50cab57a299dc7efe1a4eb385161d (2.38)
 Fix-Commit: b090cf226ff65b913e41536f1f573f500855615c (2.45)
 Reported-By: AISLE in partnership with Red Hat
+Fix-Commit: 6a8a47b75e56530a0e71b131799dd32d60362b4c (2.37-217)
+Fix-Commit: 6dcea74a40273431783f97743b037890a60b3d2b (2.38-248)
+Fix-Commit: 28c79025c213c9c732e682b1bc44e801b2ca3468 (2.39-326)
+Fix-Commit: 7ad5f202f9aaa6114c3785cae24de2a3b5d365c4 (2.40-261)
 Fix-Commit: 5256941bc811248670eda4636dccd0a390d34dec (2.41-156)
 Fix-Commit: 6ad255db1dad9f2761935d3125b5bc7fa0e6128f (2.42-87)
 Fix-Commit: 713998bf001027c2507cb56f9d1c73e46a6bad0b (2.43-54)

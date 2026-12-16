@@ -22,3 +22,14 @@ CVE-Id: CVE-2026-5928
 Public-Date: 2026-03-17
 Reported-By: Rocket Ma
 Vulnerable-Commit: d64b6ad07585b8a37e5fecc9a47fcee766d52ede (2.1.1-89)
+Fix-Commit: ef3bfb5f910011f3780cb06aa47e730035f53285 (2.44)
+Fix-Commit: 2890b35cd361df2517525bf2c5f8c63f6f0d4a20 (2.43-26)
+Fix-Commit: b4bca35ab9e76890504c4dbdd5eaf15a93514580 (2.42-66)
+Fix-Commit: 8941538b92a574a24e9308e164869239d2b0d845 (2.41-138)
+Fix-Commit: f781eca2a374d3759320e0dea8595b549eb8d823 (2.40-248)
+Fix-Commit: 6506ea0cb185ce28811b2ce895fc72215822ab91 (2.39-313)
+Fix-Commit: 7b697a816d8d5be9da0630ed5c2b24e09d69ec93 (2.38-235)
+Fix-Commit: 9fd9cbf6cf7a3a40ea1844996e39fd4e7c692628 (2.37-204)
+Fix-Commit: 27fa5cb40f8ff0ea19aede49142c6f7573a13e58 (2.36-277)
+Fix-Commit: ccbfb4956694d4d84799f54a98fa2a1f3ad73ca8 (2.35-413)
+Fix-Commit: f430c8f78ffafef57279b8f846d30499c3ffdbf7 (2.34-539)

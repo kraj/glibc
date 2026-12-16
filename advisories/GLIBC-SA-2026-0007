@@ -13,6 +13,8 @@ Public-Date: 2026-03-12
 Vulnerable-Commit: 0ecb606cb6cf65de1d9fc8a919bceb4be476c602 (2.3.3-1501)
 Fix-Commit: d6f08d1cf027f4eb2ba289a6cc66853722d4badc (2.44)
 Reported-By: Rocket Ma
+Fix-Commit: d1b721736c3ed68f27e9a3452b13853cbeb21910 (2.34-538)
+Fix-Commit: 3d4199d1dd68e44bde696e8911cb9170e447f3c0 (2.35-412)
 Fix-Commit: 7abd383d439dc348419a9fd526d42ea4591e8aaf (2.36-252)
 Fix-Commit: ba37b7465239b5496b013dd5279b495a4a0f4eb5 (2.37-180)
 Fix-Commit: 55b2c0820d47b5983b4210f96991f87f11ebe7c5 (2.38-221)

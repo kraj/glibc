@@ -16,5 +16,17 @@ conversion and the input and encoding needs to be attacker controlled.
 CVE-Id: CVE-2026-121757
 Public-Date: 2020-11-17
 Vulnerable-Commit: 918b9d72a9980efd4622bd25506da9531a952dbe (2.0.92-117)
+Fix-Commit: ceaaea8ac1c18c829db40be6cee4895d03d905b3 (2.45)
+Fix-Commit: a19add984c222ca8da3a788990126a05e358b97f (2.44-95)
+Fix-Commit: c35a0335cad5f6d0a48f38b59c08610e2e166711 (2.43-101)
+Fix-Commit: 35ddda351d47eefacbae47d2c42674694b0470ec (2.42-119)
+Fix-Commit: cc68b2840b1db99ea520f8a59232d854eb4ba28e (2.41-183)
+Fix-Commit: e0255667219930c97d74f497449d8bd50de27968 (2.40-274)
+Fix-Commit: 291aa680d8d24fe391e49f2c3b08dd8228e769da (2.39-339)
+Fix-Commit: 71b8df7cd8a20211f6d4fb056ea6be77ea1bad50 (2.38-261)
+Fix-Commit: 6d4e5d14a09d9a871f1cb9686959c7ebba4c1942 (2.37-230)
+Fix-Commit: 1b358741e5c44475380805e1732ffed8fab969c0 (2.36-302)
+Fix-Commit: ca3f55d6cfa4df647e440eeee61381aa05fd2ac6 (2.35-438)
+Fix-Commit: 760820d0a8d3a362c2c345137a48a691599c3ee3 (2.34-564)
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H - 5.9
 Reported-By: Dickson Wu (SEAL & CertiK)
