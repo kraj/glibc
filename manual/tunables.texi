@@ -186,9 +186,9 @@ path, or the basename of such a path.  The process name is read from
 AT_SECURE is in effect).  Example:
 
 @example
--glibc.cpu.x86_shstk=on
+-glibc.cpu.hwcaps=SHSTK
 [proc:/usr/bin/program_that_crashes_with_shstk]
-+glibc.cpu.x86_shstk=off
++glibc.cpu.hwcaps=-SHSTK
 @end example
 
 @end table
@@ -650,22 +650,30 @@ of whether IBT is enabled in the executable and its dependent shared
 libraries.  @code{permissive} is the same as the default which disables
 IBT on non-CET executables and shared libraries.
 
-This tunable is specific to i386 and x86-64.
+@Theglibc{} currently never enables IBT.
+
+This tunable is specific to x86-64.
 @end deftp
 
 @deftp Tunable glibc.cpu.x86_shstk
 The @code{glibc.cpu.x86_shstk} tunable allows the user to control how
-the shadow stack (SHSTK) should be enabled.  Accepted values are
-@code{on}, @code{off}, and @code{permissive}.  @code{on} always turns on
-SHSTK regardless of whether SHSTK is enabled in the executable and its
-dependent shared libraries.  @code{off} always turns off SHSTK regardless
-of whether SHSTK is enabled in the executable and its dependent shared
-libraries.  @code{permissive} changes how dlopen works on non-CET shared
-libraries.  By default, when SHSTK is enabled, dlopening a non-CET shared
-library returns an error.  With @code{permissive}, it turns off SHSTK
-instead.
+the shadow stack (SHSTK) should be enabled.  SHSTK is disabled by
+default and can be enabled with @code{glibc.cpu.hwcaps=SHSTK} if the
+processor and the kernel support it.  Accepted values are
+@code{on}, @code{off}, and @code{permissive}.  @code{on} ignores whether
+SHSTK is enabled in the dependent shared libraries, including shared
+libraries loaded with dlopen, so that non-CET shared libraries neither
+turn off SHSTK nor make dlopen fail.  @code{on} alone does not turn on
+SHSTK: SHSTK must still be enabled with @code{glibc.cpu.hwcaps=SHSTK},
+and it is never turned on for non-CET executables.  @code{off} always
+turns off SHSTK regardless of whether SHSTK is enabled in the executable
+and its dependent shared libraries.  @code{permissive} changes how
+dlopen works on non-CET shared libraries.  By default, when SHSTK is
+enabled, dlopening a non-CET shared library returns an error.  With
+@code{permissive}, dlopen turns off SHSTK instead, unless the process
+has already created a thread, in which case it is still an error.
 
-This tunable is specific to i386 and x86-64.
+This tunable is specific to x86-64.
 @end deftp
 
 @deftp Tunable glibc.cpu.prefer_map_32bit_exec

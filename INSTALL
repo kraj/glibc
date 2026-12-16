@@ -147,15 +147,20 @@ passed to 'configure'.  For example:
 '--enable-cet=permissive'
      Enable Intel Control-flow Enforcement Technology (CET) support.
      When the GNU C Library is built with '--enable-cet' or
-     '--enable-cet=permissive', the resulting library is protected with
-     indirect branch tracking (IBT) and shadow stack (SHSTK).  When CET
-     is enabled, the GNU C Library is compatible with all existing
-     executables and shared libraries.  This feature is currently
-     supported on x86_64 and x32 with GCC 8 and binutils 2.29 or later.
-     With '--enable-cet', it is an error to dlopen a non CET enabled
-     shared library in CET enabled application.  With
-     '--enable-cet=permissive', CET is disabled when dlopening a non CET
-     enabled shared library in CET enabled application.
+     '--enable-cet=permissive', the resulting library is built with
+     indirect branch tracking (IBT) and shadow stack (SHSTK) support.
+     When CET is enabled, the GNU C Library is compatible with all
+     existing executables and shared libraries.  This feature is
+     currently supported on x86_64 and x32 with GCC 8 and binutils 2.29
+     or later.  At run time, only SHSTK is used.  It is disabled by
+     default and can be enabled with the 'glibc.cpu.hwcaps=SHSTK'
+     tunable.  It requires a kernel built with
+     'CONFIG_X86_USER_SHADOW_STACK' (Linux 6.6 or later on x86_64, Linux
+     6.10 or later on x32).  If SHSTK is enabled in a process, with
+     '--enable-cet' it is an error to dlopen a non CET enabled shared
+     library.  With '--enable-cet=permissive', dlopen disables SHSTK
+     instead, unless the process has already created a thread, in which
+     case it is still an error.
 
      NOTE: '--enable-cet' is only supported on x86_64 and x32.
 

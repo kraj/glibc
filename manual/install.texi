@@ -179,14 +179,19 @@ available with GCC 8 or above, to create static PIE.
 Enable Intel Control-flow Enforcement Technology (CET) support.  When
 @theglibc{} is built with @option{--enable-cet} or
 @option{--enable-cet=permissive}, the resulting library
-is protected with indirect branch tracking (IBT) and shadow stack
-(SHSTK)@.  When CET is enabled, @theglibc{} is compatible with all
+is built with indirect branch tracking (IBT) and shadow stack (SHSTK)
+support.  When CET is enabled, @theglibc{} is compatible with all
 existing executables and shared libraries.  This feature is currently
 supported on x86_64 and x32 with GCC 8 and binutils 2.29 or later.
-With @option{--enable-cet}, it is an error to dlopen a non CET
-enabled shared library in CET enabled application.  With
-@option{--enable-cet=permissive}, CET is disabled when dlopening a
-non CET enabled shared library in CET enabled application.
+At run time, only SHSTK is used.  It is disabled by default and can be
+enabled with the @code{glibc.cpu.hwcaps=SHSTK} tunable.  It requires a
+kernel built with @code{CONFIG_X86_USER_SHADOW_STACK} (Linux 6.6 or
+later on x86_64, Linux 6.10 or later on x32).
+If SHSTK is enabled in a process, with @option{--enable-cet} it is an
+error to dlopen a non CET enabled shared library.  With
+@option{--enable-cet=permissive}, dlopen disables SHSTK instead, unless
+the process has already created a thread, in which case it is still an
+error.
 
 NOTE: @option{--enable-cet} is only supported on x86_64 and x32.
 
