@@ -1,6 +1,6 @@
 Buffer overflow in strfmon and strfmon_l right-justification padding
 
-Calling strfmon and strfmon_l in the GNU C Library version 2.38 to
+Calling strfmon and strfmon_l in the GNU C Library version 2.37 to
 2.44 can write past the end of the caller-supplied output buffer
 when a conversion uses right-justified width padding.
 
@@ -16,7 +16,7 @@ known.
 CVE-Id: CVE-2026-19499
 CVSS: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:H - 7.7
 Public-Date: 2026-08-11
-Vulnerable-Commit: e88b9f0e5cc50cab57a299dc7efe1a4eb385161d (2.38)
+Vulnerable-Commit: e88b9f0e5cc50cab57a299dc7efe1a4eb385161d (2.37)
 Fix-Commit: b090cf226ff65b913e41536f1f573f500855615c (2.45)
 Reported-By: AISLE in partnership with Red Hat
 Fix-Commit: 6a8a47b75e56530a0e71b131799dd32d60362b4c (2.37-217)
