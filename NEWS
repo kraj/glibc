@@ -80,6 +80,11 @@ Major new features:
   descriptor NUMBER; the program name argument then only names the
   program.  This is the explicit-invocation counterpart of AT_EXECFD.
 
+* On x86-64 Linux, LD_DEBUG=security makes the dynamic linker print a
+  warning naming each loaded object, including the executable, that
+  lacks Shadow Stack (SHSTK) support, when SHSTK is enabled or may be
+  enabled at startup.
+
 Deprecated and removed features, and other changes affecting compatibility:
 
 * The posix_spawn_file_actions_addchdir and posix_spawn_file_actions_addfchdir

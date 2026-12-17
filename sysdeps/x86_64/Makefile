@@ -314,6 +314,15 @@ tests-static += \
 tst-cet-legacy-1a-ARGS = -- $(host-test-program-cmd)
 
 tests += \
+  tst-cet-ld-debug-dlopen \
+  tst-cet-ld-debug-dlopen-mt \
+  tst-cet-ld-debug-dlopen-on \
+  tst-cet-ld-debug-exe \
+  tst-cet-ld-debug-startup \
+  tst-cet-ld-debug-startup-on \
+# tests
+
+tests += \
   tst-shstk-legacy-1a \
   tst-shstk-legacy-1a-static \
   tst-shstk-legacy-1b \
@@ -479,6 +488,73 @@ $(objpfx)tst-shstk-legacy-1g: $(objpfx)tst-shstk-legacy-mod-1.so
 $(objpfx)tst-shstk-legacy-1g.out: \
   $(..)/sysdeps/x86_64/tst-shstk-legacy-1g.sh $(objpfx)tst-shstk-legacy-1g
 	$(SHELL) $< $(common-objpfx) '$(test-program-prefix)' 2> $@; \
+	$(evaluate-test)
+
+# Tunables for the runs below.  With glibc.cpu.x86_ibt and
+# glibc.cpu.x86_shstk both on, SHSTK is enabled for an executable
+# marked with SHSTK without glibc.cpu.hwcaps=SHSTK.
+cet-ld-debug-permissive = glibc.cpu.hwcaps=SHSTK:glibc.cpu.x86_shstk=permissive
+cet-ld-debug-on = glibc.cpu.hwcaps=SHSTK:glibc.cpu.x86_shstk=on
+cet-ld-debug-both-on = glibc.cpu.x86_ibt=on:glibc.cpu.x86_shstk=on
+
+# Run test $(1) under LD_DEBUG=security with GLIBC_TUNABLES=$(2), and
+# check that the output has a line with the SHSTK warning for $(3).
+# The helper ignores the exit status of the test except 77, so a failed
+# check, a crash or a timeout in the test is caught by cet-ld-debug-only
+# from the line the test driver prints for it.
+cet-ld-debug-run = $(SHELL) $(..)elf/tst-dl-debug-protect.sh $(objpfx) \
+  '$(test-wrapper-env)' '$(rtld-prefix)' \
+  '$(run-program-env) GLIBC_TUNABLES=$(2)' \
+  'security: not compatible with x86 SHSTK: $(objpfx)$(3)$$' $(objpfx)$(1)
+
+# The output must have no failed check, crash or timeout, and no
+# security: line except for objects matching $(1).
+cet-ld-debug-only = \
+  ! grep -q "^\(error\|Timed out\|Didn't expect\)" $@ \
+  && ! grep 'security:' $@ | grep -qv 'x86 SHSTK: $(objpfx)$(1)'
+
+$(objpfx)tst-cet-ld-debug-startup $(objpfx)tst-cet-ld-debug-startup-on: \
+  $(objpfx)tst-cet-legacy-mod-1.so $(objpfx)tst-cet-legacy-mod-2.so
+$(objpfx)tst-cet-ld-debug-startup.out: $(..)elf/tst-dl-debug-protect.sh \
+  $(objpfx)tst-cet-ld-debug-startup
+	$(call cet-ld-debug-run,tst-cet-ld-debug-startup,$(cet-ld-debug-permissive),tst-cet-legacy-mod-1.so) > $@ \
+	&& $(call cet-ld-debug-run,tst-cet-ld-debug-startup,$(cet-ld-debug-permissive),tst-cet-legacy-mod-2.so) >> $@ \
+	&& $(call cet-ld-debug-only,tst-cet-legacy-mod-[12].so$$); \
+	$(evaluate-test)
+$(objpfx)tst-cet-ld-debug-startup-on.out: $(..)elf/tst-dl-debug-protect.sh \
+  $(objpfx)tst-cet-ld-debug-startup-on
+	$(call cet-ld-debug-run,tst-cet-ld-debug-startup-on,$(cet-ld-debug-on),tst-cet-legacy-mod-1.so) > $@ \
+	&& $(call cet-ld-debug-run,tst-cet-ld-debug-startup-on,$(cet-ld-debug-on),tst-cet-legacy-mod-2.so) >> $@ \
+	&& $(call cet-ld-debug-run,tst-cet-ld-debug-startup-on,$(cet-ld-debug-both-on),tst-cet-legacy-mod-1.so) >> $@ \
+	&& $(call cet-ld-debug-run,tst-cet-ld-debug-startup-on,$(cet-ld-debug-both-on),tst-cet-legacy-mod-2.so) >> $@ \
+	&& $(call cet-ld-debug-only,tst-cet-legacy-mod-[12].so$$); \
+	$(evaluate-test)
+
+$(objpfx)tst-cet-ld-debug-dlopen.out: $(..)elf/tst-dl-debug-protect.sh \
+  $(objpfx)tst-cet-ld-debug-dlopen $(objpfx)tst-cet-legacy-mod-4.so
+	$(call cet-ld-debug-run,tst-cet-ld-debug-dlopen,$(cet-ld-debug-permissive),tst-cet-legacy-mod-4.so) > $@ \
+	&& $(call cet-ld-debug-only,tst-cet-legacy-mod-4.so$$); \
+	$(evaluate-test)
+$(objpfx)tst-cet-ld-debug-dlopen-mt.out: $(..)elf/tst-dl-debug-protect.sh \
+  $(objpfx)tst-cet-ld-debug-dlopen-mt $(objpfx)tst-cet-legacy-mod-4.so
+	$(call cet-ld-debug-run,tst-cet-ld-debug-dlopen-mt,$(cet-ld-debug-permissive),tst-cet-legacy-mod-4.so) > $@ \
+	&& $(call cet-ld-debug-only,tst-cet-legacy-mod-4.so$$); \
+	$(evaluate-test)
+$(objpfx)tst-cet-ld-debug-dlopen-on.out: $(..)elf/tst-dl-debug-protect.sh \
+  $(objpfx)tst-cet-ld-debug-dlopen-on $(objpfx)tst-cet-legacy-mod-4.so
+	$(call cet-ld-debug-run,tst-cet-ld-debug-dlopen-on,$(cet-ld-debug-on),tst-cet-legacy-mod-4.so) > $@ \
+	&& $(call cet-ld-debug-run,tst-cet-ld-debug-dlopen-on,$(cet-ld-debug-both-on),tst-cet-legacy-mod-4.so) >> $@ \
+	&& $(call cet-ld-debug-only,tst-cet-legacy-mod-4.so$$); \
+	$(evaluate-test)
+
+# The executable is marked with IBT only.  Under "permissive", SHSTK
+# stays off because of it; under "on", SHSTK is enabled anyway.
+CFLAGS-tst-cet-ld-debug-exe.c += -fcf-protection=none -fcf-protection=branch
+$(objpfx)tst-cet-ld-debug-exe.out: $(..)elf/tst-dl-debug-protect.sh \
+  $(objpfx)tst-cet-ld-debug-exe
+	$(call cet-ld-debug-run,tst-cet-ld-debug-exe,$(cet-ld-debug-permissive),tst-cet-ld-debug-exe) > $@ \
+	&& $(call cet-ld-debug-run,tst-cet-ld-debug-exe,$(cet-ld-debug-on),tst-cet-ld-debug-exe) >> $@ \
+	&& $(call cet-ld-debug-only,tst-cet-ld-debug-exe$$); \
 	$(evaluate-test)
 
 ifeq (yes,$(build-shared))

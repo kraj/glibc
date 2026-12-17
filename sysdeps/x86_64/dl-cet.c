@@ -55,6 +55,66 @@ struct dl_cet_info
   unsigned int feature_1_legacy_shstk;
 };
 
+/* Report under LD_DEBUG=security that L does not support SHSTK.  */
+
+static void
+warn (struct link_map *l, const char *program)
+{
+  if (l->l_name[0] != '\0')
+    _dl_debug_printf ("security: not compatible with x86 SHSTK: %s\n",
+		      l->l_name);
+  else if (__glibc_likely (program != NULL))
+    _dl_debug_printf ("security: not compatible with x86 SHSTK: %s\n",
+		      program);
+}
+
+/* Under LD_DEBUG=security, name each object in the search list of M,
+   not yet initialized, that does not support SHSTK.  At startup
+   (PROGRAM is not NULL) this includes the executable, and it is done
+   if SHSTK may be enabled for the process; at dlopen it is done if
+   SHSTK is enabled.  The report runs before glibc.cpu.x86_shstk is
+   enforced, so each such object is named whether SHSTK is then
+   disabled, the dlopen fails, or SHSTK stays enabled.  */
+
+static void
+dl_cet_report (struct link_map *m, const char *program)
+{
+  if (program != NULL)
+    {
+      /* dl_cet_check_startup enables SHSTK only if it is usable, but
+	 when glibc.cpu.x86_ibt and glibc.cpu.x86_shstk are both on,
+	 dl_cet_check returns first, and SHSTK is requested if the
+	 executable is marked with SHSTK, whether SHSTK is usable or
+	 not.  */
+      enum dl_x86_cet_control shstk = GL(dl_x86_feature_control).shstk;
+      if (shstk == cet_always_off
+	  || !(CPU_FEATURE_USABLE (SHSTK)
+	       || (shstk == cet_always_on
+		   && GL(dl_x86_feature_control).ibt == cet_always_on)))
+	return;
+    }
+  else if ((GL(dl_x86_feature_1) & GNU_PROPERTY_X86_FEATURE_1_SHSTK) == 0)
+    return;
+
+  unsigned int i = m->l_searchlist.r_nlist;
+  while (i-- > 0)
+    {
+      struct link_map *l = m->l_initfini[i];
+
+      if (l->l_init_called)
+	continue;
+
+#ifdef SHARED
+      /* ld.so is not checked for SHSTK; see dl_check_legacy_object.  */
+      if (is_rtld_link_map (l) || is_rtld_link_map (l->l_real))
+	continue;
+#endif
+
+      if ((l->l_x86_feature_1_and & GNU_PROPERTY_X86_FEATURE_1_SHSTK) == 0)
+	warn (l, program);
+    }
+}
+
 /* Check if the object M and its dependencies are legacy object.  */
 
 static void
@@ -277,6 +337,9 @@ dl_cet_check (struct link_map *m, const char *program)
 			    & (X86_FEATURE_1_IBT
 			       | X86_FEATURE_1_SHSTK));
 #endif
+
+  if (__glibc_unlikely (GLRO(dl_debug_mask) & DL_DEBUG_SECURITY))
+    dl_cet_report (m, program);
 
   /* Check how IBT and SHSTK should be enabled. */
   info.enable_ibt_type = GL(dl_x86_feature_control).ibt;
