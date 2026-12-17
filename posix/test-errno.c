@@ -99,7 +99,7 @@ do_test (void)
   size_t pagesize = sysconf (_SC_PAGESIZE);
   struct statfs sfs;
   struct sockaddr sa;
-  socklen_t sl;
+  socklen_t sl = sizeof (sa);
   char buf[1];
   struct iovec iov[1] = { { buf, 1 } };
   struct sockaddr_in sin;
