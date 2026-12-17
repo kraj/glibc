@@ -79,6 +79,9 @@ L (thread_start):
 	.cfi_label .Ldummy
 	cfi_undefined (1)
 
+	/* Terminate the frame-pointer chain.  */
+	move		fp, zero
+
 	/* Restore the arg for user's function.  */
 	REG_L		a1, sp, 0   /* Function pointer.  */
 	REG_L		a0, sp, SZREG   /* Argument pointer.  */

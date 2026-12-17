@@ -59,6 +59,10 @@ ENTRY (ENTRY_POINT)
    .cfi_label to force starting the FDE.  */
 	.cfi_label .Ldummy
 	cfi_undefined	(1)
+
+	/* Terminate the frame-pointer chain.  */
+	move		fp, zero
+
 	or		a5, a0, zero /* rtld_fini */
 
 #if defined PIC && !defined SHARED

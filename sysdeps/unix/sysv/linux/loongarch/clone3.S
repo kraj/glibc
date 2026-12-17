@@ -66,6 +66,9 @@ L (thread_start3):
 	.cfi_label .Ldummy
 	cfi_undefined (1)
 
+	/* Terminate the frame-pointer chain.  */
+	move		fp, zero
+
 	/* Align stack to 16.  */
 	REG_ALIGN_ASM (sp, 4)
 
