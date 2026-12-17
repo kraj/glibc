@@ -1,4 +1,5 @@
 /* Test that catopen rejects locale values with path traversal (bug 35137).
+   Copyright The GNU Toolchain Authors.
    Copyright (C) 2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
@@ -36,6 +37,19 @@ check_rejected (const char *nlspath, const char *lang, const char *cat_name,
   TEST_VERIFY (cd == (nl_catd) -1);
   if (cd != (nl_catd) -1)
     TEST_COMPARE (catclose (cd), 0);
+}
+
+static void
+check_message (const char *nlspath, const char *lang, const char *cat_name)
+{
+  TEST_COMPARE (setenv ("NLSPATH", nlspath, 1), 0);
+  TEST_COMPARE (setenv ("LANG", lang, 1), 0);
+
+  nl_catd cd = catopen (cat_name, 0);
+  TEST_VERIFY_EXIT (cd != (nl_catd) -1);
+  TEST_COMPARE_STRING (catgets (cd, 42, 1, "fallback"),
+		       "Explicitly assigned #2");
+  TEST_COMPARE (catclose (cd), 0);
 }
 
 static int
@@ -98,6 +112,19 @@ do_test (void)
   add_temp_file (ccat);
   char *nlspath_tmp = xasprintf ("%s/%%L/%%N.cat", tmpdir);
 
+  /* Verify that valid language, territory, and codeset components select
+     the intended catalog before a later valid NLSPATH entry.  */
+  char *locale_cat = xasprintf ("%s/pt_BR.UTF-8-test2.cat", tmpdir);
+  xsymlink (test2_cat, locale_cat);
+  add_temp_file (locale_cat);
+  char *nlspath_full = xasprintf ("%s/%%L-%%N.cat:%s/test1.cat",
+				  tmpdir, objpfx);
+  char *nlspath_components
+    = xasprintf ("%s/%%l_%%t.%%c-%%N.cat:%s/test1.cat", tmpdir, objpfx);
+
+  check_message (nlspath_full, "pt_BR.UTF-8", "test2");
+  check_message (nlspath_components, "pt_BR.UTF-8", "test2");
+
   static const char *const bad_langs[] = { "..", "../de", "de..." };
   for (size_t i = 0; i < sizeof (bad_langs) / sizeof (bad_langs[0]); ++i)
     {
@@ -114,6 +141,9 @@ do_test (void)
     }
 
   free (nlspath_tmp);
+  free (nlspath_components);
+  free (nlspath_full);
+  free (locale_cat);
   free (ccat);
   free (cdir);
   free (tmpdir);

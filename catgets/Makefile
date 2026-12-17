@@ -1,4 +1,5 @@
 # Copyright (C) 1996-2026 Free Software Foundation, Inc.
+# Copyright The GNU Toolchain Authors.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -122,6 +123,7 @@ $(objpfx)de/libc.cat: $(objpfx)de.msg $(objpfx)gencat $(gen-locales)
 	$(evaluate-test)
 $(objpfx)tst-catgets.out: $(objpfx)de/libc.cat
 $(objpfx)tst-catopen-path-traversal.out: $(objpfx)de/libc.cat \
+					 $(objpfx)test1.cat \
 					 $(objpfx)test2.cat
 
 # Generate a non-simple input file.
