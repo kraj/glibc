@@ -130,7 +130,9 @@ libc_feupdateenv_test_loongarch (fenv_t *envp, int excepts)
   if (__glibc_unlikely (((cw & ENABLE_MASK) << ENABLE_SHIFT) & held_ex))
     __feraiseexcept (held_ex);
 
-  return cw & excepts & FE_ALL_EXCEPT;
+  /* Return the exceptions raised since the hold, not the flags restored
+     from the saved environment.  */
+  return held_ex & excepts & FE_ALL_EXCEPT;
 }
 #define libc_feupdateenv_test libc_feupdateenv_test_loongarch
 #define libc_feupdateenv_testf libc_feupdateenv_test_loongarch

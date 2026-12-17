@@ -10,6 +10,14 @@ tests += \
 tst-hwcap-tunables-ARGS = -- $(host-test-program-cmd)
 endif
 
+ifeq ($(subdir),math)
+tests += \
+  tst-narrow-inexact \
+  # tests
+
+CFLAGS-tst-narrow-inexact.c += -fno-builtin
+endif
+
 ifeq ($(subdir),elf)
 sysdep-dl-routines += \
   dl-tlsdesc \
