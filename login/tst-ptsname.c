@@ -84,7 +84,7 @@ do_test (void)
       close (fd);
     }
   else
-    printf ("open (\"%s\", O_RDWR) failed\nerrno %d (%s)\n",
+    printf ("open (\"%s\", O_RDONLY) failed\nerrno %d (%s)\n",
 	    DEV_TTY, errno, strerror (errno));
 
   /* Test with a file.  */
@@ -96,7 +96,7 @@ do_test (void)
       unlink (PTSNAME_EINVAL);
     }
   else
-    printf ("open (\"%s\", O_RDWR | OCREAT) failed\nerrno %d (%s)\n",
+    printf ("open (\"%s\", O_RDWR | O_CREAT) failed\nerrno %d (%s)\n",
 	    PTSNAME_EINVAL, errno, strerror (errno));
 
   return result;
