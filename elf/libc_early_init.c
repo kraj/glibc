@@ -44,7 +44,11 @@ __libc_early_init (_Bool initial)
 
   __pthread_early_init ();
 
+#ifdef SHARED
+  /* Static programs call it from _dl_non_dynamic_init, after the vDSO
+     setup.  */
   __getrandom_early_init (initial);
+#endif
 
   /* Initialize system malloc (needs __libc_initial to be set).  */
   call_function_static_weak (__ptmalloc_init);

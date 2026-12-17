@@ -322,9 +322,11 @@ tests-static += \
   # tests-static
 
 tests-internal += \
+  tst-getrandom-vdso-static \
   tst-procutils \
   # tests-internal
 tests-static += \
+  tst-getrandom-vdso-static \
   tst-procutils \
   # tests-static
 

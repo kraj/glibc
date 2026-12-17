@@ -45,6 +45,7 @@
 #include <array_length.h>
 #include <dl-symbol-redir-ifunc.h>
 #include <dl-tunables.h>
+#include <getrandom-internal.h>
 
 extern char *__progname;
 char **_dl_argv = &__progname;	/* This is checked for some error messages.  */
@@ -279,6 +280,10 @@ _dl_non_dynamic_init (void)
 
   /* With vDSO setup we can initialize the function pointers.  */
   setup_vdso_pointers ();
+
+  /* For static programs __getrandom_early_init is called here instead of
+     in __libc_early_init, which runs before the vDSO setup.  */
+  __getrandom_early_init (true);
 
   if (__libc_enable_secure)
     {
