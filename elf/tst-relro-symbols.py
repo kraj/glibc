@@ -38,18 +38,18 @@ def find_relro(path: str, img: glibcelf.Image) -> (int, int):
         if phdr.p_type == glibcelf.Pt.PT_GNU_RELRO:
             # The computation is not entirely accurate because
             # _dl_protect_relro in elf/dl-reloc.c rounds both the
-            # start end and downwards using the run-time page size.
+            # start and end downwards using the run-time page size.
             return phdr.p_vaddr, phdr.p_vaddr + phdr.p_memsz
     sys.stdout.write('{}: error: no PT_GNU_RELRO segment\n'.format(path))
     sys.exit(1)
 
 def check_in_relro(kind, relro_begin, relro_end, name, start, size, error):
-    """Check if a section or symbol falls within in the RELRO segment."""
+    """Check if a section or symbol falls within the RELRO segment."""
     end = start + size - 1
     if not (relro_begin <= start < end < relro_end):
         error(
             '{} {!r} of size {} at 0x{:x} is not in RELRO range [0x{:x}, 0x{:x})'.format(
-                kind, name.decode('UTF-8'), start, size,
+                kind, name.decode('UTF-8'), size, start,
                 relro_begin, relro_end))
 
 def get_parser():
@@ -59,7 +59,7 @@ def get_parser():
     parser.add_argument('--required', metavar='NAME', action='append',
                         default=[], help='required symbol names')
     parser.add_argument('--optional', metavar='NAME', action='append',
-                        default=[], help='required symbol names')
+                        default=[], help='optional symbol names')
     return parser
 
 def main(argv):
