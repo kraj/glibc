@@ -16,6 +16,9 @@
    License along with the GNU C Library; if not, see
    <https://www.gnu.org/licenses/>.  */
 
+#include <sys/types.h>
+#include <kernel_stat.h>
+
 #define FTS_OPEN __fts64_open
 #define FTS_CLOSE __fts64_close
 #define FTS_READ __fts64_read
@@ -50,8 +53,10 @@ weak_alias (__fts64_read, fts64_read)
 weak_alias (__fts64_set, fts64_set)
 weak_alias (__fts64_children, fts64_children)
 
+/* See fts.c.  */
 #if defined __OFF_T_MATCHES_OFF64_T \
-    && defined __INO_T_MATCHES_INO64_T
+    && defined __INO_T_MATCHES_INO64_T \
+    && XSTAT_IS_XSTAT64
 weak_alias (__fts64_open, fts_open)
 weak_alias (__fts64_close, fts_close)
 weak_alias (__fts64_read, fts_read)
