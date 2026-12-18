@@ -29,6 +29,7 @@
 #include <support/xunistd.h>
 #include <support/check_mem_access.h>
 #include <sys/mman.h>
+#include <sys/param.h>
 #include <stdlib.h>
 
 static long int pagesz;
@@ -296,6 +297,144 @@ do_test7 (void *closure)
   TEST_VERIFY (status == 0);
 }
 
+/* Number of stack pages next to the guard area that tf_resize checks, it
+   should cover the difference between the guards used by the tests.  */
+enum { RESIZE_PAGES = 4 };
+
+/* Return the N-th stack page starting from the guard area.  */
+static char *
+get_stack_page (const struct stack_t *s, size_t n)
+{
+#if _STACK_GROWS_DOWN
+  return s->stack + n * pagesz;
+#elif _STACK_GROWS_UP
+  return s->stack + s->stacksize - (n + 1) * pagesz;
+#endif
+}
+
+/* Stack page locked by tf_resize.  */
+static char *locked_page;
+
+static void *
+tf_resize (void *closure)
+{
+  bool *lock = closure;
+
+  tf (NULL);
+
+  struct stack_t s = get_current_stack_info ();
+  for (size_t i = 0; i < RESIZE_PAGES; i++)
+    TEST_COMPARE (try_read_write_buf (get_stack_page (&s, i)), true);
+
+  /* The page is kept locked on the cached stack, so MADV_GUARD_INSTALL fails
+     for a larger guard.  */
+  if (*lock)
+    {
+      locked_page = get_stack_page (&s, 1);
+      if (mlock (locked_page, pagesz) != 0)
+	FAIL ("mlock (%p): %m", locked_page);
+    }
+
+  /* Return the start of the allocated block, which does not depend on the
+     guard size.  */
+#if _STACK_GROWS_DOWN
+  return s.stack - s.guardsize;
+#elif _STACK_GROWS_UP
+  return s.stack;
+#endif
+}
+
+/* Create a thread where the stack and guard add up to TOTAL bytes, so calls
+   with the same TOTAL use the same cached stack.  */
+static void *
+run_resize (size_t total, size_t guardsize, bool lock)
+{
+  pthread_attr_t attr;
+  xpthread_attr_init (&attr);
+  struct thread_args_t args =
+    {
+      .stacksize = total - guardsize,
+      .guardsize = guardsize
+    };
+  set_thread_args (&attr, &args);
+
+  void *block = xpthread_join (xpthread_create (&attr, tf_resize, &lock));
+
+  xpthread_attr_destroy (&attr);
+  return block;
+}
+
+/* Unlock the page locked by tf_resize, so the tests run without fork do not
+   add up locked pages over RLIMIT_MEMLOCK.  */
+static void
+unlock_page (void)
+{
+  if (munlock (locked_page, pagesz) != 0)
+    FAIL ("munlock (%p): %m", locked_page);
+}
+
+static size_t
+get_min_guardsize (void)
+{
+  return MAX (pagesz, ARCH_MIN_GUARD_SIZE);
+}
+
+static size_t
+get_resize_total (void)
+{
+  return support_small_thread_stack_size (false) + get_min_guardsize ()
+	 + RESIZE_PAGES * pagesz;
+}
+
+/* Test 8: increase the guard area over a locked page, where
+   MADV_GUARD_INSTALL fails, and then decrease it.  */
+static void
+do_test8 (void *closure)
+{
+  size_t total = get_resize_total ();
+  size_t guardsize = get_min_guardsize ();
+
+  void *block = run_resize (total, guardsize + pagesz, true);
+  TEST_VERIFY (run_resize (total, guardsize + RESIZE_PAGES * pagesz, false)
+	       == block);
+  TEST_VERIFY (run_resize (total, guardsize, false) == block);
+  unlock_page ();
+}
+
+/* Test 9: same as 8., but without an initial guard area.  The
+   MADV_GUARD_INSTALL still sets the pages before the locked one.  */
+static void
+do_test9 (void *closure)
+{
+  size_t total = get_resize_total ();
+  size_t guardsize = get_min_guardsize ();
+
+  void *block = run_resize (total, 0, true);
+  TEST_VERIFY (run_resize (total, guardsize + RESIZE_PAGES * pagesz, false)
+	       == block);
+  TEST_VERIFY (run_resize (total, 0, false) == block);
+  unlock_page ();
+}
+
+/* Test 10: same as 8., but MADV_GUARD_INSTALL fails on another stack.  */
+static void
+do_test10 (void *closure)
+{
+  size_t total = get_resize_total ();
+  size_t guardsize = get_min_guardsize ();
+
+  void *block = run_resize (total, guardsize + pagesz, false);
+
+  size_t other_total = total + pagesz;
+  run_resize (other_total, 0, true);
+  run_resize (other_total, guardsize + RESIZE_PAGES * pagesz, false);
+  unlock_page ();
+
+  TEST_VERIFY (run_resize (total, guardsize + RESIZE_PAGES * pagesz, false)
+	       == block);
+  TEST_VERIFY (run_resize (total, guardsize, false) == block);
+}
+
 static int
 do_test (void)
 {
@@ -304,6 +443,9 @@ do_test (void)
   static const struct {
     const char *descr;
     void (*test) (void *);
+    /* The test locks a stack page to make MADV_GUARD_INSTALL fail, so it is
+       skipped if mlock is not allowed.  */
+    bool mlock;
   } tests[] = {
     { "user provided stack without guard", do_test1 },
     { "user provided stack with guard",    do_test2 },
@@ -319,11 +461,26 @@ do_test (void)
     { "non default stack and guard sizes", do_test5 },
     { "reused stack with larger guard",    do_test6 },
     { "reused stack with smaller guard",   do_test7 },
+    /* These disable MADV_GUARD_INSTALL for the whole process, so they should
+       be the last ones (BZ 35170).  */
+    { "resize guard over a locked page",   do_test8, true },
+    { "resize no guard over a locked page", do_test9, true },
+    { "resize guard after a failure on another stack", do_test10, true },
   };
+
+  /* mlock might not be allowed, for instance with a RLIMIT_MEMLOCK of 0.  */
+  void *page = xmmap (NULL, pagesz, PROT_READ | PROT_WRITE,
+		      MAP_PRIVATE | MAP_ANONYMOUS, -1);
+  bool mlock_ok = mlock (page, pagesz) == 0;
+  if (!mlock_ok)
+    printf ("warning: mlock failed (%m), skipping the tests that use it\n");
+  xmunmap (page, pagesz);
 
   /* Run each test with a clean state.  */
   for (int i = 0; i < array_length (tests); i++)
     {
+      if (tests[i].mlock && !mlock_ok)
+	continue;
       printf ("debug: fork: test%01d: %s\n", i, tests[i].descr);
       struct support_capture_subprocess result =
 	support_capture_subprocess (tests[i].test, NULL);
@@ -335,6 +492,8 @@ do_test (void)
   /* And now run the same tests along with the thread stack cache.  */
   for (int i = 0; i < array_length (tests); i++)
     {
+      if (tests[i].mlock && !mlock_ok)
+	continue;
       printf ("debug: test%01d: %s\n", i, tests[i].descr);
       tests[i].test ( NULL);
     }
