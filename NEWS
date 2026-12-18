@@ -135,6 +135,9 @@ The following bugs were resolved with this release:
   [35141] math: AArch64 AdvSIMD powf uses inconsistent tie rounding
   [35142] math: AArch64 AdvSIMD pow uses inconsistent tie rounding
   [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
+  [35170] nptl: adjust_stack_prot() leaves stale MADV_GUARD_INSTALL
+    markers when falling back to PROT_NONE, causing SIGSEGV in reused
+    thread stack
 
 Version 2.42
 
