@@ -1463,8 +1463,11 @@ fts_build (register FTSOBJ *sp, int type)
            choice: we must read all entries into memory before calling that
            function.  But when no such function is specified, we can read
            entries in batches that are large enough to help us with inode-
-           sorting, yet not so large that we risk exhausting memory.  */
-        size_t max_entries = sp->fts_compar ? SIZE_MAX : FTS_MAX_READDIR_ENTRIES;
+           sorting, yet not so large that we risk exhausting memory.
+           fts_children has no choice either, since it returns the whole
+           list to the application.  */
+        size_t max_entries = (sp->fts_compar != NULL || type != BREAD
+                              ? SIZE_MAX : FTS_MAX_READDIR_ENTRIES);
 
         /*
          * If we're going to need to stat anything or we want to descend
