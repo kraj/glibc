@@ -201,6 +201,7 @@ tests := \
   tst-fts-bz34782 \
   tst-fts-bz34782-root \
   tst-fts-bz35172 \
+  tst-fts-children-large \
   tst-fts-cwdfd-follow \
   tst-fts-follow \
   tst-fts-lfs \
