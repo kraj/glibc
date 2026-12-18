@@ -568,6 +568,7 @@ FTS_OPEN (char * const *argv,
                    FTS_XDEV) requires that.  */
                 if (defer_stat && root != NULL) {
                         p->fts_info = FTS_NSOK;
+                        p->fts_statp->st_mode = 0;
                         fts_set_stat_required(p, true);
                 } else {
                         p->fts_info = fts_stat(sp, p, false);
@@ -1236,9 +1237,21 @@ FTS_CHILDREN (FTSOBJ *sp, int instr)
         if (ISSET(FTS_STOP))
                 return (NULL);
 
-        /* Return logical hierarchy of user's arguments. */
-        if (p->fts_info == FTS_INIT)
+        /* Return logical hierarchy of user's arguments.  Without a
+           comparison function, fts_open defers the stat calls of all
+           roots but the first, and fts_read does them as it reaches each
+           root.  Unless the application asked to defer them, do them
+           now.  */
+        if (p->fts_info == FTS_INIT) {
+                if (instr != FTS_NAMEONLY && !ISSET(FTS_DEFER_STAT))
+                        for (FTSENTRY *r = p->fts_link; r != NULL;
+                             r = r->fts_link)
+                                if (r->fts_info == FTS_NSOK
+                                    && (r->fts_statp->st_size
+                                        == FTS_STAT_REQUIRED))
+                                        r->fts_info = fts_stat(sp, r, false);
                 return (p->fts_link);
+        }
 
         /*
          * If not a directory being visited in pre-order, stop here.  Could
@@ -1650,6 +1663,16 @@ mem1: ;
                            to caller, when possible.  */
                         set_stat_type (p->fts_statp, D_TYPE (dp));
                         fts_set_stat_required(p, !skip_stat);
+                        /* fts_read does the deferred stat before it
+                           returns the entry, but fts_children returns the
+                           list as is, so unless the application asked to
+                           defer it, do it now.  This needs the directory
+                           to be the working directory, which it is not if
+                           the FTS_NOSTAT leaf optimization avoided the
+                           chdir.  */
+                        if (type == BCHILD && !skip_stat && descend
+                            && !ISSET(FTS_DEFER_STAT))
+                                p->fts_info = fts_stat(sp, p, false);
                 } else {
                         p->fts_info = fts_stat(sp, p, false);
                 }
