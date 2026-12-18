@@ -201,7 +201,7 @@ endif
 
 routines = malloc mcheck mtrace obstack reallocarray \
   scratch_buffer_grow scratch_buffer_grow_preserve \
-  scratch_buffer_set_array_size \
+  scratch_buffer_grow_to \
   dynarray_at_failure \
   dynarray_emplace_enlarge \
   dynarray_finalize \

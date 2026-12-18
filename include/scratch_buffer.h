@@ -94,7 +94,9 @@
      element.
 */
 
+#include <errno.h>
 #include <stdbool.h>
+#include <stdckdint.h>
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -150,23 +152,44 @@ scratch_buffer_grow_preserve (struct scratch_buffer *buffer)
   return __glibc_likely (__libc_scratch_buffer_grow_preserve (buffer));
 }
 
+/* Grow *BUFFER so that it can store NEW_LENGTH bytes.
+   NEW_LENGTH must be larger than BUFFER->length.
+   The buffer contents are NOT preserved.
+   Return true on success, false on allocation failure (in which case
+   the old buffer is freed, but *BUFFER remains in a free-able state,
+   and errno is set).  */
+bool __libc_scratch_buffer_grow_to (struct scratch_buffer *buffer,
+				    size_t new_length);
+libc_hidden_proto (__libc_scratch_buffer_grow_to)
+
 /* Grow *BUFFER so that it can store at least NELEM elements of SIZE
    bytes.  The buffer contents are NOT preserved.  Both NELEM and SIZE
    can be zero.  Return true on success, false on allocation failure
    (in which case the old buffer is freed, but *BUFFER remains in a
    free-able state, and errno is set).  It is unspecified whether this
    function can reduce the array size.  */
-bool __libc_scratch_buffer_set_array_size (struct scratch_buffer *buffer,
-					   size_t nelem, size_t size);
-libc_hidden_proto (__libc_scratch_buffer_set_array_size)
-
-/* Alias for __libc_scratch_set_array_size.  */
 static __always_inline bool
 scratch_buffer_set_array_size (struct scratch_buffer *buffer,
 			       size_t nelem, size_t size)
 {
-  return __glibc_likely (__libc_scratch_buffer_set_array_size
-			 (buffer, nelem, size));
+  size_t new_length;
+  /* This overflow check is inlined.  */
+  if (__glibc_unlikely (ckd_mul (&new_length, nelem, size)))
+    {
+      /* Overflow.  Discard the old buffer, but it must remain valid
+	 to free.  */
+      scratch_buffer_free (buffer);
+      scratch_buffer_init (buffer);
+      __set_errno (ENOMEM);
+      return false;
+    }
+
+  if (__glibc_likely (new_length <= buffer->length))
+    /* Nothing to do.  */
+    return true;
+
+  /* Grow the buffer.  */
+  return __libc_scratch_buffer_grow_to (buffer, new_length);
 }
 
 #endif /* _SCRATCH_BUFFER_H */

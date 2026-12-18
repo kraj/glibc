@@ -81,7 +81,7 @@ libc {
     # struct scratch_buffer support
     __libc_scratch_buffer_grow;
     __libc_scratch_buffer_grow_preserve;
-    __libc_scratch_buffer_set_array_size;
+    __libc_scratch_buffer_grow_to;
 
     # Internal name for reallocarray
     __libc_reallocarray;
