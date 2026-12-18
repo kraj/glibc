@@ -236,7 +236,12 @@ setup_stack_prot (char *mem, size_t size, struct pthread *pd,
 }
 
 /* Update the guard area of the thread stack MEM of size SIZE with the new
-   GUARDISZE.  It uses the method defined by PD stack_mode.  */
+   GUARDSIZE.  It uses the method defined by PD stack_mode.
+
+   Return true if the guard area was updated or if no change was required.
+   Return false if the kernel failed to change it, with errno set by the
+   failed call.  In this case the stack protection is unspecified and the
+   caller should not use the stack.  */
 static inline bool
 adjust_stack_prot (char *mem, size_t size, struct pthread *pd,
 		   size_t guardsize, size_t pagesize_m1)
@@ -270,6 +275,14 @@ adjust_stack_prot (char *mem, size_t size, struct pthread *pd,
 	  atomic_store_relaxed (&allocate_stack_mode,
 				ALLOCATE_GUARD_PROT_NONE);
 	}
+
+      /* The mprotect does not remove the MADV_GUARD_INSTALL markers, and
+	 if the stack is later reused with a smaller guard, the pages given
+	 back to the stack would still fault.  */
+      if (pd->stack_mode == ALLOCATE_GUARD_MADV_GUARD
+	  && __madvise (guard, guardsize, MADV_GUARD_REMOVE) != 0
+	  && pd->guardsize != 0)
+	return false;
 
       pd->stack_mode = ALLOCATE_GUARD_PROT_NONE;
       return __mprotect (guard, guardsize, PROT_NONE) == 0;
