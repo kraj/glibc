@@ -122,6 +122,8 @@ The following bugs are resolved with this release:
   [35142] math: AArch64 AdvSIMD pow and powr use inconsistent tie
     rounding
   [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
+  [35172] libc: fts_children(ftsp, 0) returns FTS_NSOK and leaks
+    FTS_STAT_REQUIRED in st_size when compar is NULL
 
 Version 2.44
 
