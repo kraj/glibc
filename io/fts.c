@@ -17,8 +17,10 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include <sys/types.h>
+#include <kernel_stat.h>
 
 #if !defined __OFF_T_MATCHES_OFF64_T \
-    || !defined __INO_T_MATCHES_INO64_T
+    || !defined __INO_T_MATCHES_INO64_T \
+    || !XSTAT_IS_XSTAT64
 # include "io/fts-common.c"
 #endif
