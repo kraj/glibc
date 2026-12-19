@@ -972,7 +972,10 @@ _nl_find_msg (struct loaded_l10nfile *domain_file,
 	      /* Resource problems are fatal.  If we continue onwards we will
 	         only attempt to calloc a new conv_tab and fail later.  */
 	      if (__builtin_expect (nullentry == (char *) -1, 0))
-	        return (char *) -1;
+		{
+		  free ((char *) encoding);
+		  goto unlock_fail;
+		}
 
 	      if (nullentry != NULL)
 		{
