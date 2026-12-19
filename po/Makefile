@@ -84,9 +84,9 @@ libc.pot.files: FORCE
 # files of translations for each language.
 $(objpfx)%.mo: %.po
 	$(make-target-directory)
-	$(MSGFMT) -o $@ $<
+	$(MSGFMT) --check -o $@ $<
 
-# Install the message object files as libc.po in the language directory.
+# Install the message object files as libc.mo in the language directory.
 $(mo-installed): $(objpfx)%.mo $(+force); $(do-install) || exit 0
 
 # Update translations from the translation project.
