@@ -5298,8 +5298,9 @@ as:
 int @var{seeker} (void *@var{cookie}, off64_t *@var{position}, int @var{whence})
 @end smallexample
 
-For this function, the @var{position} and @var{whence} arguments are
-interpreted as for @code{fgetpos}; see @ref{Portable Positioning}.
+The initial value of @code{*@var{position}} and the @var{whence}
+argument are interpreted as the @var{offset} and @var{whence}
+arguments of @code{fseeko64}; see @ref{File Positioning}.
 
 After doing the seek operation, your function should store the resulting
 file position relative to the beginning of the file in @var{position}.
