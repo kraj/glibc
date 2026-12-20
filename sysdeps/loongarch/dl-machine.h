@@ -125,6 +125,9 @@ static inline ElfW (Addr) elf_machine_dynamic (void)
 	" CFI_UNDEFINED (1) "   \n\
 	or	$a0, $sp, $zero   \n\
 	bl	_dl_start   \n\
+	.globl	_dl_start_user   \n\
+	.type	_dl_start_user, @function   \n\
+_dl_start_user:   \n\
 	# Stash user entry point in s0.   \n\
 	or	$s0, $a0, $zero   \n\
 	# Load the original argument count.   \n\
