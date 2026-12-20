@@ -28,12 +28,18 @@
 # define FRAME_SIZE (-((-9 * SZREG) & ALMASK))
 #endif
 
+/* Keep CFI register operands numeric: LoongArch GAS accepts register
+   names in .cfi directives only from binutils 2.44, but glibc still
+   supports binutils 2.41.  */
+
 ENTRY (_dl_runtime_resolve)
 
 	/* Save arguments to stack. */
 	ADDI	sp, sp, -FRAME_SIZE
+	cfi_adjust_cfa_offset (FRAME_SIZE)
 
 	REG_S	ra, sp, 0*SZREG
+	cfi_rel_offset (1, 0*SZREG)
 	REG_S	a0, sp, 1*SZREG
 	REG_S	a1, sp, 2*SZREG
 	REG_S	a2, sp, 3*SZREG
@@ -82,6 +88,7 @@ ENTRY (_dl_runtime_resolve)
 
 	/* Restore arguments from stack. */
 	REG_L	ra, sp, 0*SZREG
+	cfi_restore (1)
 	REG_L	a0, sp, 1*SZREG
 	REG_L	a1, sp, 2*SZREG
 	REG_L	a2, sp, 3*SZREG
@@ -121,6 +128,7 @@ ENTRY (_dl_runtime_resolve)
 #endif
 
 	ADDI	sp, sp, FRAME_SIZE
+	cfi_adjust_cfa_offset (-FRAME_SIZE)
 
 	/* Invoke the callee. */
 	jirl	zero, t1, 0
@@ -157,10 +165,14 @@ ENTRY (_dl_runtime_profile)
 
 	/* Save arguments to stack. */
 	ADDI	sp, sp, -SF_SIZE
+	cfi_adjust_cfa_offset (SF_SIZE)
 	REG_S	ra, sp, 0
+	cfi_rel_offset (1, 0)
 	REG_S	fp, sp, SZREG
+	cfi_rel_offset (22, SZREG)
 
 	or	fp, sp, zero
+	cfi_def_cfa_register (22)
 
 	REG_S	a0, fp, OFFSET_RG + DL_OFFSET_RG_A0 + 0*SZREG
 	REG_S	a1, fp, OFFSET_RG + DL_OFFSET_RG_A0 + 1*SZREG
@@ -223,6 +235,7 @@ ENTRY (_dl_runtime_profile)
 
 	REG_L	t3, fp, OFFSET_FS
 	bge	t3, zero, 1f
+	cfi_remember_state
 
 	/* Save the return.  */
 	or	t4, a0, zero
@@ -267,11 +280,16 @@ ENTRY (_dl_runtime_profile)
 #endif
 
 	REG_L   ra, fp, 0
+	cfi_restore (1)
+	cfi_def_cfa_register (3)
 	REG_L   fp, fp, SZREG
+	cfi_restore (22)
 
 	ADDI	sp, sp, SF_SIZE
+	cfi_adjust_cfa_offset (-SF_SIZE)
 	jirl	zero, t4, 0
 
+	cfi_restore_state
 1:
 	/* The new frame size is in t3.  */
 	SUB	sp, fp, t3
@@ -366,9 +384,13 @@ ENTRY (_dl_runtime_profile)
 
 	/* RA from within La_loongarch_reg.  */
 	REG_L   ra, fp, OFFSET_RG + DL_OFFSET_RG_RA
+	cfi_restore (1)
 	or	sp, fp, zero
+	cfi_def_cfa_register (3)
 	REG_L   fp, fp, SZREG
+	cfi_restore (22)
 	ADDI	sp, sp, SF_SIZE
+	cfi_adjust_cfa_offset (-SF_SIZE)
 
 	jirl	zero, ra, 0
 
