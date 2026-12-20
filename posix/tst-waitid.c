@@ -157,11 +157,11 @@ do_test_waitd_common (idtype_t type, pid_t pid)
   if (kill (pid, SIGSTOP) != 0)
     FAIL_RET ("kill (%d, SIGSTOP): %m\n", pid);
 
-  /* Wait the child stop.  The waitid call below will block until it has
-     stopped, but if we are real quick and enter the waitid system call
-     before the SIGCHLD has been generated, then it will be discarded and
-     never delivered.  */
-  support_process_state_wait (pid, stop_state);
+  /* Wait for the SIGCHLD that reports the stop to become pending before
+     calling waitid.  /proc can show the child as stopped before the stop
+     has been reported to the parent, and a waitid call in between would
+     clear the stop code that the SIGCHLD reports.  */
+  support_wait_sigpending (SIGCHLD);
 
   fail = waitid (type, pid, &info, WEXITED|WSTOPPED);
   TEST_COMPARE (fail, 0);
