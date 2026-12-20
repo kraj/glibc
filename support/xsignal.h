@@ -39,6 +39,11 @@ void xsigaction (int sig, const struct sigaction *newact,
 
 void xpthread_sigmask (int how, const sigset_t *set, sigset_t *oldset);
 
+/* Wait until the signal SIGNO is pending for the calling thread or
+   the process.  SIGNO must be blocked, so that the signal stays pending
+   and is not consumed.  */
+void support_wait_sigpending (int signo);
+
 /* Allocate and activate an alternate signal stack.  This stack will
    have SIZE + MINSIGSTKSZ bytes of space, rounded up to a whole
    number of pages.  There will be large (at least 1 MiB) inaccessible

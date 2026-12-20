@@ -125,6 +125,7 @@ libsupport-routines = \
   support_test_main \
   support_test_verify_impl \
   support_wait_for_thread_exit \
+  support_wait_sigpending \
   support_write_file_string \
   temp_file \
   timespec \
@@ -390,6 +391,7 @@ tests = \
   tst-support_readdir \
   tst-support_record_failure \
   tst-support_spawn_wrap \
+  tst-support_wait_sigpending \
   tst-test_compare \
   tst-test_compare_blob \
   tst-test_compare_string \
