@@ -22,7 +22,26 @@
 #include <hurd/msg.h>
 #include <hurd/sigpreempt.h>
 #include <assert.h>
+#include <string.h>
 #include <sysdep-cancel.h>
+
+static void
+copy_detail_to_siginfo (const struct hurd_signal_detail *detail,
+			 siginfo_t *info, int signo)
+{
+  if (info == NULL)
+    return;
+
+  memset (info, 0, sizeof (*info));
+  info->si_signo = signo;
+  info->si_errno = detail->error;
+  info->si_code = detail->code;
+
+  /* XXX */
+  info->si_pid = -1;
+  info->si_uid = -1;
+}
+
 
 int
 __sigtimedwait (const sigset_t *set, siginfo_t *info,
@@ -50,21 +69,7 @@ __sigtimedwait (const sigset_t *set, siginfo_t *info,
 	return SIG_ERR;
 
       signo = *sigp;
-
-      if (info)
-	{
-	  info->si_signo = signo;
-	  info->si_errno = detail->error;
-	  info->si_code = detail->code;
-
-	  /* XXX */
-	  info->si_pid = -1;
-	  info->si_uid = -1;
-	  info->si_addr = (void *) NULL;
-	  info->si_status = 0;
-	  info->si_band = 0;
-	  info->si_value.sival_int = 0;
-	}
+      copy_detail_to_siginfo (detail, info, signo);
 
       /* Make sure this is all kosher */
       assert (__sigismember (&mask, signo));
@@ -102,7 +107,9 @@ __sigtimedwait (const sigset_t *set, siginfo_t *info,
       for (signo = 1; signo < NSIG; signo++)
 	if (__sigismember (&ready, signo))
 	  {
-	    __sigdelset (&ready, signo);
+	    struct hurd_signal_detail detail
+	      = _hurd_sigstate_clear_pending (ss, signo);
+	    copy_detail_to_siginfo (&detail, info, signo);
 	    goto all_done;
 	  }
       /* Huh?  Where'd it go? */

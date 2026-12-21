@@ -16,6 +16,10 @@ extern int _hurd_sigstate_is_global_rcv (const struct hurd_sigstate *ss);
 extern error_t __sigthreadmask (struct hurd_sigstate *ss, int how,
 				const sigset_t *set, sigset_t *oset, int clear_pending);
 
+struct hurd_signal_detail _hurd_sigstate_clear_pending (struct hurd_sigstate *,
+							int signo)
+  attribute_hidden;
+
 #if defined __USE_EXTERN_INLINES
 # if IS_IN (libc) || IS_IN (libpthread)
 #  include <sigsetops.h>

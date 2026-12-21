@@ -31,6 +31,7 @@
 #include <hurd.h>
 #include <hurd/id.h>
 #include <hurd/signal.h>
+#include <sigsetops.h>
 
 #include "hurdfault.h"
 #include "hurdmalloc.h"		/* XXX */
@@ -194,8 +195,8 @@ libc_hidden_def (_hurd_sigstate_pending)
 /* Clear a pending signal and return the associated detailed
    signal information. SS must be locked, and must have signal SIGNO
    pending, either directly or through the global sigstate.  */
-static struct hurd_signal_detail
-sigstate_clear_pending (struct hurd_sigstate *ss, int signo)
+struct hurd_signal_detail
+_hurd_sigstate_clear_pending (struct hurd_sigstate *ss, int signo)
 {
   if (_hurd_sigstate_is_global_rcv (ss)
       && __sigismember (&_hurd_global_sigstate->pending, signo))
@@ -483,7 +484,7 @@ _hurdsig_abort_rpcs (struct hurd_sigstate *ss, int signo, int sigthread,
          call above will retry their RPCs unless we clear SS->intr_port.  So we
          clear it for the thread taking a signal when SA_RESTART is clear, so
          that its call returns the server's response to the RPC (which includes
-         the possibility of EINTR).  */      
+         the possibility of EINTR).  */
       if (! signo || !(_hurd_sigstate_actions (ss) [signo].sa_flags & SA_RESTART))
         ss->intr_port = MACH_PORT_NULL;
     }
@@ -1206,12 +1207,17 @@ post_pending (struct hurd_sigstate *ss, sigset_t pending, void (*reply) (void))
   for (signo = 1; signo < NSIG; ++signo)
     if (__sigismember (&pending, signo))
       {
-	detail = sigstate_clear_pending (ss, signo);
+	detail = _hurd_sigstate_clear_pending (ss, signo);
 	_hurd_sigstate_unlock (ss);
 
 	/* Will reacquire the lock, except if the signal is traced.  */
 	if (! post_signal (ss, signo, &detail, 0, reply))
 	  return 0;
+
+	/* Another thread may have cleared pending signals via
+	   sigtimedwait while this thread did not have the lock.  */
+	sigset_t newpending = _hurd_sigstate_pending (ss);
+	__sigandset (&pending, &pending, &newpending);
       }
 
   /* No more signals pending; SS->lock is still locked.  */
