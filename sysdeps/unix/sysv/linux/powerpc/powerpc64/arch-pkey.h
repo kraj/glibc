@@ -37,7 +37,8 @@ pkey_read (void)
 static inline void
 pkey_write (unsigned long int value)
 {
-  __asm__ volatile ("isync; mtspr 13, %0; isync" : : "r" (value));
+  __asm__ volatile ("isync; mtspr 13, %0; isync" : : "r" (value)
+		    : "memory");
 }
 
 /* Number of the largest supported key.  This depends on the width of
