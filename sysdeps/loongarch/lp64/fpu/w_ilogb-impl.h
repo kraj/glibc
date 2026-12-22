@@ -26,8 +26,10 @@ IMPL_NAME (double x)
 
   if (__glibc_unlikely (x_cond & _FCLASS_ZERO))
     return RET_INVALID (RET_LOGB0);
-  else if (__glibc_unlikely (x_cond & ( _FCLASS_NAN | _FCLASS_INF)))
+  else if (__glibc_unlikely (x_cond & _FCLASS_NAN))
     return RET_INVALID (RET_LOGBNAN);
+  else if (__glibc_unlikely (x_cond & _FCLASS_INF))
+    return RET_INVALID (RET_LOGMAX);
   else
     {
       asm volatile ("fabs.d \t%0, %1" : "=f" (x) : "f" (x));
