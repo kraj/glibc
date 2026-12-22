@@ -120,13 +120,13 @@ extern int killpg (__pid_t __pgrp, int __sig) __THROW;
 #endif /* Use misc || X/Open Unix.  */
 
 /* Raise signal SIG, i.e., send SIG to yourself.  */
-extern int raise (int __sig) __THROW;
+extern int raise (int __sig) __THROWNL;
 
 #ifdef __USE_MISC
 /* SVID names for the same things.  */
 extern __sighandler_t ssignal (int __sig, __sighandler_t __handler)
      __THROW;
-extern int gsignal (int __sig) __THROW;
+extern int gsignal (int __sig) __THROWNL;
 #endif /* Use misc.  */
 
 #ifdef __USE_XOPEN2K8

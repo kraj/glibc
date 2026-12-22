@@ -54,6 +54,7 @@ tests := \
   tst-minsigstksz-4 \
   tst-minsigstksz-5 \
   tst-raise \
+  tst-raise-leaf \
   tst-sigaction \
   tst-sigisemptyset \
   tst-signal \
