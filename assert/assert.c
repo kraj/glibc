@@ -43,3 +43,4 @@ __assert_fail (const char *assertion, const char *file, unsigned int line,
 		 function ? ": " : "",
 		 assertion);
 }
+strong_alias (__assert_fail, __assert_fail_internal)

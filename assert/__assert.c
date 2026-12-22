@@ -22,5 +22,7 @@
 void
 __assert (const char *assertion, const char *file, int line)
 {
-  __assert_fail (assertion, file, line, (const char *) 0);
+  /* The __assert_fail is redirected to __libc_assert_fail, which does not
+     handle a null function name.  */
+  __assert_fail_internal (assertion, file, line, (const char *) 0);
 }

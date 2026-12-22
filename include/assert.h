@@ -26,6 +26,11 @@ libc_hidden_proto (__assert_perror_fail)
 
 
 # if IS_IN (libc)
+/* The __assert_fail for the calls from libc that have to keep its
+   semantics.  */
+extern _Noreturn __typeof (__assert_fail) __assert_fail_internal
+     attribute_hidden;
+
 /* Redirect to the internal version which does not use stderr.  */
 extern _Noreturn __typeof (__assert_fail) __libc_assert_fail attribute_hidden;
 #  define __assert_fail __libc_assert_fail
