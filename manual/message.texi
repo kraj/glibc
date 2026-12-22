@@ -225,38 +225,6 @@ The environment variable and the locale name should have a value of the
 form @code{@var{lang}[_@var{terr}[.@var{codeset}]]} as explained above.
 If no environment variable is set the @code{"C"} locale is used which
 prevents any translation.
-
-The return value of the function is in any case a valid string.  Either
-it is a translation from a message catalog or it is the same as the
-@var{string} parameter.  So a piece of code to decide whether a
-translation actually happened must look like this:
-
-@smallexample
-@{
-  char *trans = catgets (desc, set, msg, input_string);
-  if (trans == input_string)
-    @{
-      /* Something went wrong.  */
-    @}
-@}
-@end smallexample
-
-@noindent
-When an error occurs the global variable @code{errno} is set to
-
-@table @var
-@item EBADF
-The catalog does not exist.
-@item ENOMSG
-The set/message tuple does not name an existing element in the
-message catalog.
-@end table
-
-While it sometimes can be useful to test for errors programs normally
-will avoid any test.  If the translation is not available it is no big
-problem if the original, untranslated message is printed.  Either the
-user understands this as well or s/he will look for the reason why the
-messages are not translated.
 @end deftypefun
 
 Please note that the currently selected locale does not depend on a call
@@ -295,6 +263,38 @@ on the string which is expected to be returned.
 @item
 all @var{string} arguments should be written in the same language.
 @end itemize
+
+The return value of the function is in any case a valid string.  Either
+it is a translation from a message catalog or it is the same as the
+@var{string} parameter.  So a piece of code to decide whether a
+translation actually happened must look like this:
+
+@smallexample
+@{
+  char *trans = catgets (desc, set, msg, input_string);
+  if (trans == input_string)
+    @{
+      /* Something went wrong.  */
+    @}
+@}
+@end smallexample
+
+@noindent
+When an error occurs the global variable @code{errno} is set to
+
+@table @var
+@item EBADF
+The catalog does not exist.
+@item ENOMSG
+The set/message tuple does not name an existing element in the
+message catalog.
+@end table
+
+While it sometimes can be useful to test for errors programs normally
+will avoid any test.  If the translation is not available it is no big
+problem if the original, untranslated message is printed.  Either the
+user understands this as well or s/he will look for the reason why the
+messages are not translated.
 @end deftypefun
 
 It is somewhat uncomfortable to write a program using the @code{catgets}
