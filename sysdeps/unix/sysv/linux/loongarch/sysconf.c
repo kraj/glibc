@@ -15,8 +15,9 @@
    License along with the GNU C Library.  If not, see
    <https://www.gnu.org/licenses/>.  */
 
-#include <unistd.h>
 #include <limits.h>
+#include <sys/auxv.h>
+#include <unistd.h>
 
 static long int linux_sysconf (int name);
 
@@ -98,6 +99,12 @@ __sysconf (int name)
 
   /* LoongArch doesn't have L4 caches.  */
   if (name >= _SC_LEVEL4_CACHE_SIZE)
+    return 0;
+
+  /* Check whether the CPUCFG instruction is supported.  */
+  unsigned long int hwcap;
+  if (!__getauxval2 (AT_HWCAP, &hwcap)
+      || (hwcap & HWCAP_LOONGARCH_CPUCFG) == 0)
     return 0;
 
   unsigned int config = __builtin_loongarch_cpucfg (0x10);

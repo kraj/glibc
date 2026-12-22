@@ -18,6 +18,7 @@
 
 #include <stdbool.h>
 #include <stdio.h>
+#include <sys/auxv.h>
 #include <unistd.h>
 #include <support/check.h>
 
@@ -67,10 +68,10 @@ check_cache_level (const char *level, int size_sc, int assoc_sc,
 }
 
 static void
-check_cache_level_absent (const char *level, int size_sc, int assoc_sc,
-			  int linesize_sc)
+check_cache_info_unavailable (const char *level, int size_sc, int assoc_sc,
+			      int linesize_sc)
 {
-  printf ("Test sysconf (_SC_%s_*) absent\n", level);
+  printf ("Test sysconf (_SC_%s_*) unavailable\n", level);
   TEST_COMPARE (sysconf (size_sc), 0);
   TEST_COMPARE (sysconf (assoc_sc), 0);
   TEST_COMPARE (sysconf (linesize_sc), 0);
@@ -79,18 +80,39 @@ check_cache_level_absent (const char *level, int size_sc, int assoc_sc,
 static int
 do_test (void)
 {
-  check_cache_level ("LEVEL1_ICACHE", _SC_LEVEL1_ICACHE_SIZE,
-		     _SC_LEVEL1_ICACHE_ASSOC, _SC_LEVEL1_ICACHE_LINESIZE,
-		     true);
-  check_cache_level ("LEVEL1_DCACHE", _SC_LEVEL1_DCACHE_SIZE,
-		     _SC_LEVEL1_DCACHE_ASSOC, _SC_LEVEL1_DCACHE_LINESIZE,
-		     true);
-  check_cache_level ("LEVEL2_CACHE", _SC_LEVEL2_CACHE_SIZE,
-		     _SC_LEVEL2_CACHE_ASSOC, _SC_LEVEL2_CACHE_LINESIZE, false);
-  check_cache_level ("LEVEL3_CACHE", _SC_LEVEL3_CACHE_SIZE,
-		     _SC_LEVEL3_CACHE_ASSOC, _SC_LEVEL3_CACHE_LINESIZE, false);
-  check_cache_level_absent ("LEVEL4_CACHE", _SC_LEVEL4_CACHE_SIZE,
-			    _SC_LEVEL4_CACHE_ASSOC, _SC_LEVEL4_CACHE_LINESIZE);
+  if ((getauxval (AT_HWCAP) & HWCAP_LOONGARCH_CPUCFG) == 0)
+    {
+      check_cache_info_unavailable ("LEVEL1_ICACHE", _SC_LEVEL1_ICACHE_SIZE,
+				    _SC_LEVEL1_ICACHE_ASSOC,
+				    _SC_LEVEL1_ICACHE_LINESIZE);
+      check_cache_info_unavailable ("LEVEL1_DCACHE", _SC_LEVEL1_DCACHE_SIZE,
+				    _SC_LEVEL1_DCACHE_ASSOC,
+				    _SC_LEVEL1_DCACHE_LINESIZE);
+      check_cache_info_unavailable ("LEVEL2_CACHE", _SC_LEVEL2_CACHE_SIZE,
+				    _SC_LEVEL2_CACHE_ASSOC,
+				    _SC_LEVEL2_CACHE_LINESIZE);
+      check_cache_info_unavailable ("LEVEL3_CACHE", _SC_LEVEL3_CACHE_SIZE,
+				    _SC_LEVEL3_CACHE_ASSOC,
+				    _SC_LEVEL3_CACHE_LINESIZE);
+    }
+  else
+    {
+      check_cache_level ("LEVEL1_ICACHE", _SC_LEVEL1_ICACHE_SIZE,
+			 _SC_LEVEL1_ICACHE_ASSOC, _SC_LEVEL1_ICACHE_LINESIZE,
+			 true);
+      check_cache_level ("LEVEL1_DCACHE", _SC_LEVEL1_DCACHE_SIZE,
+			 _SC_LEVEL1_DCACHE_ASSOC, _SC_LEVEL1_DCACHE_LINESIZE,
+			 true);
+      check_cache_level ("LEVEL2_CACHE", _SC_LEVEL2_CACHE_SIZE,
+			 _SC_LEVEL2_CACHE_ASSOC, _SC_LEVEL2_CACHE_LINESIZE,
+			 false);
+      check_cache_level ("LEVEL3_CACHE", _SC_LEVEL3_CACHE_SIZE,
+			 _SC_LEVEL3_CACHE_ASSOC, _SC_LEVEL3_CACHE_LINESIZE, false);
+    }
+
+  check_cache_info_unavailable ("LEVEL4_CACHE", _SC_LEVEL4_CACHE_SIZE,
+				_SC_LEVEL4_CACHE_ASSOC,
+				_SC_LEVEL4_CACHE_LINESIZE);
   return 0;
 }
 
