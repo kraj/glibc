@@ -293,6 +293,7 @@ tests := \
   tst-environ-change-2 \
   tst-environ-change-3 \
   tst-environ-change-4 \
+  tst-exit-leaf \
   tst-getenv-signal \
   tst-getenv-static \
   tst-getenv-thread \
