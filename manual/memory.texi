@@ -2289,7 +2289,7 @@ obstack_savestring (char *addr, int size)
 
 @noindent
 Contrast this with the previous example of @code{savestring} using
-@code{malloc} (@pxref{Basic Allocation}).
+@code{malloc} (@pxref{Malloc Examples}).
 
 @node Freeing Obstack Objects
 @subsubsection Freeing Objects in an Obstack
