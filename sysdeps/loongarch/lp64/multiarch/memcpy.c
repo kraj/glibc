@@ -31,7 +31,7 @@ libc_ifunc_redirected (__redirect_memcpy, memcpy,
 
 # ifdef SHARED
 __hidden_ver1 (memcpy, __GI_memcpy, __redirect_memcpy)
-  __attribute__ ((visibility ("hidden"))) __attribute_copy__ (memcmp);
+  __attribute__ ((visibility ("hidden"))) __attribute_copy__ (memcpy);
 # endif
 
 #endif
