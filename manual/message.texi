@@ -279,16 +279,9 @@ translation actually happened must look like this:
 @}
 @end smallexample
 
-@noindent
-When an error occurs the global variable @code{errno} is set to
-
-@table @var
-@item EBADF
-The catalog does not exist.
-@item ENOMSG
-The set/message tuple does not name an existing element in the
-message catalog.
-@end table
+If the catalog does not contain the message identified by @var{set}
+and @var{message}, @code{catgets} returns @var{string} and sets
+@code{errno} to @code{ENOMSG}.
 
 While it sometimes can be useful to test for errors programs normally
 will avoid any test.  If the translation is not available it is no big
