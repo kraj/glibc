@@ -136,7 +136,6 @@
 #define xr5 $xr5
 #define xr6 $xr6
 #define xr7 $xr7
-#define xr7 $xr7
 #define xr8 $xr8
 #define xr9 $xr9
 #define xr10 $xr10
