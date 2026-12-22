@@ -133,7 +133,7 @@ extern int pidfd_getfd (int __pidfd, int __targetfd,
 /* Sends the signal SIG to the target process referred by the PIDFD.  If
    INFO points to a siginfo_t buffer, it will be populated.  */
 extern int pidfd_send_signal (int __pidfd, int __sig, siginfo_t *__info,
-			      unsigned int __flags) __THROW;
+			      unsigned int __flags) __THROWNL;
 
 /* Query the process ID (PID) from process descriptor FD.  Return the PID
    or -1 in case of an error.  */

@@ -234,6 +234,7 @@ tests += \
   tst-ofdlocks \
   tst-personality \
   tst-pidfd \
+  tst-pidfd-send-signal-leaf \
   tst-pidfd_getinfo \
   tst-pidfd_getpid \
   tst-pkey \

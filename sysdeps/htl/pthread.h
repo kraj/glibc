@@ -864,7 +864,7 @@ extern int pthread_atfork (void (*__prepare) (void), void (*__parent) (void),
 /* Signals (should be in <signal.h>).  */
 
 /* Send signal SIGNO to thread THREAD.  */
-extern int pthread_kill (pthread_t __thr, int __signo) __THROW;
+extern int pthread_kill (pthread_t __thr, int __signo) __THROWNL;
 
 
 /* Time.  */

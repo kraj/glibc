@@ -109,14 +109,14 @@ extern __sighandler_t bsd_signal (int __sig, __sighandler_t __handler)
    send SIG to all processes in the current process's process group.
    If PID is < -1, send SIG to all processes in process group - PID.  */
 #ifdef __USE_POSIX
-extern int kill (__pid_t __pid, int __sig) __THROW;
+extern int kill (__pid_t __pid, int __sig) __THROWNL;
 #endif /* Use POSIX.  */
 
 #if defined __USE_MISC || defined __USE_XOPEN_EXTENDED
 /* Send SIG to all processes in process group PGRP.
    If PGRP is zero, send SIG to all processes in
    the current process's process group.  */
-extern int killpg (__pid_t __pgrp, int __sig) __THROW;
+extern int killpg (__pid_t __pgrp, int __sig) __THROWNL;
 #endif /* Use misc || X/Open Unix.  */
 
 /* Raise signal SIG, i.e., send SIG to yourself.  */
@@ -290,7 +290,7 @@ extern int __REDIRECT (sigtimedwait,
 /* Send signal SIG to the process PID.  Associate data in VAL with the
    signal.  */
 extern int sigqueue (__pid_t __pid, int __sig, const union sigval __val)
-     __THROW;
+     __THROWNL;
 # endif	/* Use POSIX 199306.  */
 
 #endif /* Use POSIX.  */
