@@ -29,7 +29,7 @@
      memalign, valloc, pvalloc
      posix_memalign
      malloc_usable_size
-     aligned_alloc, free_sized, free_aligned_sized
+     aligned_alloc
 */
 #define USE_MULTIARCH_MALLOC 0
 

@@ -50,10 +50,4 @@ libc_hidden_proto (__posix_memalign_mte)
 void *__aligned_alloc_mte (size_t, size_t);
 libc_hidden_proto (__aligned_alloc_mte)
 
-/* For ISO C23: MTE version.  */
-void __free_sized_mte (void *, size_t);
-libc_hidden_proto (__free_sized_mte)
-void __free_aligned_sized_mte (void *, size_t, size_t);
-libc_hidden_proto (__free_aligned_sized_mte)
-
 #endif /* _AARCH64_MALLOC_IFUNCS_H */

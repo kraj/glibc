@@ -69,14 +69,6 @@ libc_ifunc_hidden (__aligned_alloc, __aligned_alloc_redirect,
 		   MTE_ACTIVE ? __aligned_alloc_mte : __aligned_alloc)
 weak_alias (__aligned_alloc_redirect, aligned_alloc)
 
-libc_ifunc_hidden (__free_sized, __free_sized_redirect,
-		   MTE_ACTIVE ? __free_sized_mte : __free_sized)
-weak_alias (__free_sized_redirect, free_sized)
-
-libc_ifunc_hidden (__free_aligned_sized, __free_aligned_sized_redirect,
-		   MTE_ACTIVE ? __free_aligned_sized_mte : __free_aligned_sized)
-weak_alias (__free_aligned_sized_redirect, free_aligned_sized)
-
 # endif /* IS_IN (libc) */
 
 # if SHLIB_COMPAT (libc, GLIBC_2_0, GLIBC_2_26)

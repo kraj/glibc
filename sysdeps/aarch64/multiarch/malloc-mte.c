@@ -167,25 +167,3 @@ void *__aligned_alloc_mte (size_t alignment, size_t bytes)
   return TAG_MEM (untagged, __mte_tag_region);
 }
 libc_hidden_def (__aligned_alloc_mte)
-
-void __free_sized_mte (void *tagged, size_t size)
-{
-  if (__glibc_unlikely (tagged == NULL))
-    return;
-  /* Mark the chunk as belonging to the library again.  */
-  void *untagged = UNTAG_MEM (tagged);
-  /* Call core function.  */
-  __free_sized (untagged, size);
-}
-libc_hidden_def (__free_sized_mte)
-
-void __free_aligned_sized_mte (void *tagged, size_t alignment, size_t size)
-{
-  if (__glibc_unlikely (tagged == NULL))
-    return;
-  /* Mark the chunk as belonging to the library again.  */
-  void *untagged = UNTAG_MEM (tagged);
-  /* Call core function.  */
-  __free_aligned_sized (untagged, alignment, size);
-}
-libc_hidden_def (__free_aligned_sized_mte)
