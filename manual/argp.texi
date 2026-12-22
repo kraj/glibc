@@ -1178,7 +1178,7 @@ These example programs demonstrate the basic usage of argp.
 * 1: Argp Example 1.            A minimal program using argp.
 * 2: Argp Example 2.            A program using only default options.
 * 3: Argp Example 3.            A simple program with user options.
-* 4: Argp Example 4.            Combining multiple argp parsers.
+* 4: Argp Example 4.            Structuring help output.
 @end menu
 
 @node Argp Example 1, Argp Example 2, , Argp Examples
@@ -1240,7 +1240,7 @@ somewhat more flexible and clean.
 @end smallexample
 
 @node Argp Example 4, , Argp Example 3, Argp Examples
-@subsubsection A Program Using Multiple Combined Argp Parsers
+@subsubsection A Program with Structured Help Output
 
 This program uses the same features as example 3, but has more options,
 and presents more structure in the @samp{--help} output.  It also
