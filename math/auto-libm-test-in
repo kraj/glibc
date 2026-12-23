@@ -7507,6 +7507,7 @@ lgamma -0x4.0a82e8p-4
 lgamma -0x1.bca67ap+0
 lgamma -0x3.46446bb6a23aap+0
 lgamma -0x3.f3d2c40911814p+0
+lgamma 0x1.06200cb0ce568p+0
 
 log 1
 log e

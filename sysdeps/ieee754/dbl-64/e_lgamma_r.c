@@ -4,7 +4,7 @@ value.
 Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
 
 The original version of this file was copied from the CORE-MATH
-project (file src/binary64/lgamma/lgamma.c, revision c537979a).
+project (file src/binary64/lgamma/lgamma.c, revision 940a911b).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1349,7 +1349,7 @@ __ieee754_lgamma_r (double x, int *signgamp)
 	      z = ax - 2;
 	      fh = mulddd2 (z, fh, fl, &fl);
 	    }
-	  eps = fabs (fh) * 8.7e-20 + 1e-24;
+	  eps = fabs (fh) * 0x1.c6p-64 + 0x1.36p-80;
 	}
       if (t >> 63)
 	{ // x<0 so use reflection formula

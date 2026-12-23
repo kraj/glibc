@@ -271,7 +271,7 @@ core-math:
   sysdeps/ieee754/dbl-64/e_cosh.c
   # src/binary64/tgamma/tgamma.c, revision c537979a
   sysdeps/ieee754/dbl-64/e_gamma_r.c
-  # src/binary64/lgamma/lgamma.c, revision c537979a
+  # src/binary64/lgamma/lgamma.c, revision 940a911b
   sysdeps/ieee754/dbl-64/e_lgamma_r.c
   # src/binary64/sinh/sinh.c, revision e756933f
   sysdeps/ieee754/dbl-64/e_sinh.c
