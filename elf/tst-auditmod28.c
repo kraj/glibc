@@ -27,6 +27,8 @@
 #include <support/check.h>
 #include <support/xdlfcn.h>
 
+#include "tst-dladdr-libc.h"
+
 unsigned int
 la_version (unsigned int current)
 {
@@ -65,7 +67,7 @@ la_version (unsigned int current)
   if (strcmp (info.dli_sname, "_Exit") != 0) /* _Exit is an alias.  */
     TEST_COMPARE_STRING (info.dli_sname, "_exit");
   TEST_VERIFY (info.dli_saddr == &_exit);
-  TEST_VERIFY (strstr (info.dli_fname, LIBC_SO));
+  TEST_VERIFY (addr_in_libc (&_exit));
   void *extra_info;
   memset (&info, 0, sizeof (info));
   TEST_VERIFY (dladdr1 (&_exit, &info, &extra_info, RTLD_DL_LINKMAP) != 0);

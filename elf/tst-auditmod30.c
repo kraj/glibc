@@ -27,6 +27,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "tst-dladdr-libc.h"
+
 unsigned int
 la_version (unsigned int v)
 {
@@ -53,15 +55,13 @@ la_symbind64 (Elf64_Sym *sym, unsigned int ndx, uintptr_t *refcook,
      or produces duplicated frames; either condition fails the test.  */
   void *bt[32];
   int nframes = backtrace (bt, 32);
-  char **names = backtrace_symbols (bt, nframes);
   int reached_libc = 0;
   int duplicated = 0;
   for (int i = 1; i < nframes; i++)
     {
       if (bt[i] == bt[i - 1])
 	duplicated = 1;
-      if (names != NULL && names[i] != NULL
-	  && strstr (names[i], "libc.so.6(") != NULL)
+      if (addr_in_libc (bt[i]))
 	reached_libc = 1;
     }
   fprintf (stderr,
@@ -69,7 +69,6 @@ la_symbind64 (Elf64_Sym *sym, unsigned int ndx, uintptr_t *refcook,
 	   symname, nframes, reached_libc ? "reached" : "NOT reached");
   if (duplicated)
     fprintf (stderr, "tst-auditmod30: duplicated frames detected\n");
-  free (names);
   if (duplicated || !reached_libc)
     {
       fprintf (stderr, "error: broken trampoline CFI\n");
