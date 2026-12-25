@@ -605,6 +605,7 @@ tests-container += \
   tst-ldconfig-cache \
   tst-origin-secure \
   tst-pldd \
+  tst-preload-comments \
   tst-preload-pthread-libc \
   tst-ptrguard-static-dlopen \
   tst-rootdir \
@@ -3447,6 +3448,8 @@ $(objpfx)tst-dl-cache-long-path: $(shared-thread-library)
 # Both cache tests reuse the trivial module already built for tst-dl-path-buf.
 $(objpfx)tst-dl-cache-long-path.out: $(objpfx)tst-dl-path-buf-mod.so
 $(objpfx)tst-dl-cache-old-format.out: $(objpfx)tst-dl-path-buf-mod.so
+
+$(objpfx)tst-preload-comments.out: $(objpfx)tst-dl-path-buf-mod.so
 
 LDFLAGS-tst-dst-needed-leaf-mod.so = \
   -Wl,-soname,\$$ORIGIN/\$$ORIGIN/\$$ORIGIN/\$$ORIGIN/\$$ORIGIN/leaf.so
