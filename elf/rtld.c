@@ -2071,6 +2071,11 @@ warning: LD_PROFILE ignored because glibc.rtld.bind_now is set\n");
 	      do
 		*comment = ' ';
 	      while (--rest > 0 && *++comment != '\n');
+	      if (rest > 0)
+		{
+		  runp = comment + 1;
+		  --rest;
+		}
 	    }
 
 	  /* We have one problematic case: if we have a name at the end of
