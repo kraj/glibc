@@ -199,6 +199,12 @@ before-compile += $(interface-headers:%=$(objpfx)%)
 $(foreach h,$(interface-headers:%.h=$(objpfx)%),$h.h $h.__h $h.uh) :
 $(interface-routines:%=$(objpfx)%.c) :
 
+# Avoid directly calling ifunc-enabled memcpy or strlen,
+# because they would introduce a relocation loop between lib*user and
+# libc.so.
+$(foreach routine,$(interface-routines),\
+    $(eval CFLAGS-$(routine).c = -minline-all-stringops))
+
 # Convenient target to generate all the headers.
 .PHONY: interface-headers
 interface-headers: $(interface-headers)

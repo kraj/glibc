@@ -183,11 +183,6 @@ generated += $(inlines:=.c)
 CFLAGS-hurdstartup.o = $(no-stack-protector)
 CFLAGS-RPC_exec_startup_get_info.o = $(no-stack-protector)
 
-# Avoid directly calling ifunc-enabled memcpy or strlen,
-# because they would introduce a relocation loop between lib*user and
-# libc.so.
-CFLAGS-RPC_proc_uname.o = -minline-all-stringops
-
 # Make it simpler to unwind over INTR_MSG_TRAP
 CFLAGS-intr-msg.o = -fno-omit-frame-pointer
 CFLAGS-intr-msg.os = -fno-omit-frame-pointer
