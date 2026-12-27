@@ -179,10 +179,6 @@ $(inlines:%=$(objpfx)%.c): $(objpfx)%-inlines.c: %.h
 	mv -f $@-new $@
 generated += $(inlines:=.c)
 
-# Avoid ssp before TLS is initialized.
-CFLAGS-hurdstartup.o = $(no-stack-protector)
-CFLAGS-RPC_exec_startup_get_info.o = $(no-stack-protector)
-
 # Make it simpler to unwind over INTR_MSG_TRAP
 CFLAGS-intr-msg.o = -fno-omit-frame-pointer
 CFLAGS-intr-msg.os = -fno-omit-frame-pointer
@@ -192,6 +188,10 @@ migheaderpipe := | sed -e 's/\<ino64_t\>/__ino64_t/' -e 's/\<loff_t\>/__loff_t/'
 include ../mach/Machrules
 libhurduser-routines += RPC_gsync_wait_intr
 include ../Rules
+
+# Avoid ssp before TLS is initialized.
+CFLAGS-hurdstartup.o += $(no-stack-protector)
+CFLAGS-RPC_exec_startup_get_info.o += $(no-stack-protector)
 
 # intr-rpc.defs defines the INTR_INTERFACE macro to make the generated RPC
 # stubs import <hurd/signal.h> and #define __mach_msg to
