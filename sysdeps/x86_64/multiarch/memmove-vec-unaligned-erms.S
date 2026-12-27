@@ -571,15 +571,12 @@ L(movsb):
 #  endif
 	jz	L(skip_short_movsb_check)
 #  if AVOID_SHORT_DISTANCE_REP_MOVSB
-	/* Avoid "rep movsb" if RCX, the distance between source and
-	   destination, is N*4GB + [1..63] with N >= 0.  */
+	/* Avoid "rep movsb" if the difference between
+	   addresses is [-63..63] modulo 2^32.  */
 
-	/* ecx contains dst - src. Early check for backward copy
-	   conditions means only case of slow movsb with src = dst + [0,
-	   63] is ecx in [-63, 0]. Use unsigned comparison with -64 check
-	   for that case.  */
-	cmpl	$-64, %ecx
-	ja	L(more_8x_vec_forward)
+	addl	$63, %ecx
+	cmpl	$127, %ecx
+	jb	L(more_8x_vec_forward)
 #  endif
 # endif
 # if ALIGN_MOVSB
