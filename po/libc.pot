@@ -5,8 +5,8 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: libc 2.43.9000\n"
-"POT-Creation-Date: 2026-07-24 21:11+0900\n"
+"Project-Id-Version: libc 2.44.9000\n"
+"POT-Creation-Date: 2026-12-28 23:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -148,7 +148,7 @@ msgid ""
 msgstr ""
 
 #: catgets/gencat.c:247 debug/pcprofiledump.c:235 debug/xtrace.sh:63
-#: elf/ldconfig.c:251 elf/ldd.bash.in:39 elf/pldd.c:262 elf/sotruss.sh:76
+#: elf/ldconfig.c:251 elf/ldd.bash.in:41 elf/pldd.c:262 elf/sotruss.sh:76
 #: elf/sprof.c:389 iconv/iconv_prog.c:391 iconv/iconvconfig.c:397
 #: locale/programs/locale.c:292 locale/programs/localedef.c:459
 #: login/programs/pt_chown.c:62 malloc/memusage.sh:70 malloc/memusagestat.c:582
@@ -331,7 +331,7 @@ msgid ""
 "\n"
 msgstr ""
 
-#: debug/xtrace.sh:56 elf/ldd.bash.in:56 elf/sotruss.sh:49
+#: debug/xtrace.sh:56 elf/ldd.bash.in:59 elf/sotruss.sh:49
 #: malloc/memusage.sh:63
 msgid "For bug reporting instructions, please see:\\\\n%s.\\\\n"
 msgstr ""
@@ -354,7 +354,7 @@ msgstr ""
 msgid "\\`$program' is no executable\\n"
 msgstr ""
 
-#: dlfcn/dlinfo.c:48
+#: dlfcn/dlinfo.c:49
 msgid "unsupported dlinfo request"
 msgstr ""
 
@@ -457,11 +457,11 @@ msgstr ""
 msgid "DYNAMIC LINKER BUG!!!"
 msgstr ""
 
-#: elf/dl-close.c:368 elf/dl-open.c:297
+#: elf/dl-close.c:368 elf/dl-open.c:306
 msgid "cannot create scope list"
 msgstr ""
 
-#: elf/dl-close.c:795
+#: elf/dl-close.c:802
 msgid "shared object not open"
 msgstr ""
 
@@ -500,133 +500,141 @@ msgstr ""
 msgid "cannot create capability list"
 msgstr ""
 
-#: elf/dl-load.c:408
+#: elf/dl-load.c:377 elf/dl-load.c:2261
 msgid "cannot allocate name record"
 msgstr ""
 
-#: elf/dl-load.c:595
+#: elf/dl-load.c:564
 msgid "cannot create RUNPATH/RPATH copy"
 msgstr ""
 
-#: elf/dl-load.c:612 elf/dl-load.c:621 elf/dl-load.c:712 elf/dl-load.c:810
-#: elf/dl-load.c:830
+#: elf/dl-load.c:581 elf/dl-load.c:590 elf/dl-load.c:681 elf/dl-load.c:779
+#: elf/dl-load.c:799
 msgid "cannot create cache for search path"
 msgstr ""
 
-#: elf/dl-load.c:698
+#: elf/dl-load.c:667
 msgid "cannot create search path array"
 msgstr ""
 
-#: elf/dl-load.c:1000 elf/dl-load.c:1354 elf/dl-load.c:1647
+#: elf/dl-load.c:969 elf/dl-load.c:1323 elf/dl-load.c:1619
 msgid "cannot read file data"
 msgstr ""
 
-#: elf/dl-load.c:1011 elf/dl-map-segments.h:120
+#: elf/dl-load.c:980 elf/dl-map-segments.h:120
 msgid "ELF load command address/offset not page-aligned"
 msgstr ""
 
-#: elf/dl-load.c:1105
+#: elf/dl-load.c:1074
 msgid "ELF file incompatible with this system"
 msgstr ""
 
-#: elf/dl-load.c:1151
+#: elf/dl-load.c:1120
 msgid "cannot stat shared object"
 msgstr ""
 
-#: elf/dl-load.c:1246 elf/dl-load.c:2203
+#: elf/dl-load.c:1215 elf/dl-load.c:2175
 msgid "cannot create shared object descriptor"
 msgstr ""
 
-#: elf/dl-load.c:1278
+#: elf/dl-load.c:1247
 msgid "object file has no loadable segments"
 msgstr ""
 
-#: elf/dl-load.c:1291
+#: elf/dl-load.c:1260
 msgid "cannot dynamically load executable"
 msgstr ""
 
-#: elf/dl-load.c:1298
+#: elf/dl-load.c:1267
 msgid "object file has no dynamic section"
 msgstr ""
 
-#: elf/dl-load.c:1333
+#: elf/dl-load.c:1302
 msgid "cannot dynamically load position-independent executable"
 msgstr ""
 
-#: elf/dl-load.c:1335
+#: elf/dl-load.c:1304
 msgid "shared object cannot be dlopen()ed"
 msgstr ""
 
-#: elf/dl-load.c:1347
+#: elf/dl-load.c:1316
 msgid "cannot allocate memory for program header"
 msgstr ""
 
-#: elf/dl-load.c:1377
+#: elf/dl-load.c:1346
 msgid "cannot enable executable stack as shared object requires"
 msgstr ""
 
-#: elf/dl-load.c:1401
+#: elf/dl-load.c:1370
 msgid "cannot close file descriptor"
 msgstr ""
 
-#: elf/dl-load.c:1647
+#: elf/dl-load.c:1619
 msgid "file too short"
 msgstr ""
 
-#: elf/dl-load.c:1681
+#: elf/dl-load.c:1653
 msgid "invalid ELF header"
 msgstr ""
 
-#: elf/dl-load.c:1698
+#: elf/dl-load.c:1670
 msgid "ELF file data encoding not big-endian"
 msgstr ""
 
-#: elf/dl-load.c:1700
+#: elf/dl-load.c:1672
 msgid "ELF file data encoding not little-endian"
 msgstr ""
 
-#: elf/dl-load.c:1704
+#: elf/dl-load.c:1676
 msgid "ELF file version ident does not match current one"
 msgstr ""
 
-#: elf/dl-load.c:1708
+#: elf/dl-load.c:1680
 msgid "ELF file OS ABI invalid"
 msgstr ""
 
-#: elf/dl-load.c:1711
+#: elf/dl-load.c:1683
 msgid "ELF file ABI version invalid"
 msgstr ""
 
-#: elf/dl-load.c:1714
+#: elf/dl-load.c:1686
 msgid "nonzero padding in e_ident"
 msgstr ""
 
-#: elf/dl-load.c:1717
+#: elf/dl-load.c:1689
 msgid "internal error"
 msgstr ""
 
-#: elf/dl-load.c:1724
+#: elf/dl-load.c:1696
 msgid "ELF file version does not match current one"
 msgstr ""
 
-#: elf/dl-load.c:1738
+#: elf/dl-load.c:1710
 msgid "only ET_DYN and ET_EXEC can be loaded"
 msgstr ""
 
-#: elf/dl-load.c:1743
+#: elf/dl-load.c:1715
 msgid "ELF file's phentsize not the expected size"
 msgstr ""
 
-#: elf/dl-load.c:2222
+#: elf/dl-load.c:2194 elf/dl-load.c:2242
 msgid "wrong ELF class: ELFCLASS64"
 msgstr ""
 
-#: elf/dl-load.c:2223
+#: elf/dl-load.c:2195 elf/dl-load.c:2243
 msgid "wrong ELF class: ELFCLASS32"
 msgstr ""
 
-#: elf/dl-load.c:2226
+#: elf/dl-load.c:2198
 msgid "cannot open shared object file"
+msgstr ""
+
+#: elf/dl-load.c:2249
+msgid "cannot load main program from descriptor: incompatible ELF machine"
+msgstr ""
+
+#: elf/dl-load.c:2253
+msgid "cannot load main program from descriptor"
 msgstr ""
 
 #: elf/dl-load.h:249
@@ -645,48 +653,48 @@ msgstr ""
 msgid "symbol lookup error"
 msgstr ""
 
-#: elf/dl-open.c:83
+#: elf/dl-open.c:92
 msgid "cannot extend global scope"
 msgstr ""
 
-#: elf/dl-open.c:381
+#: elf/dl-open.c:647
 msgid "TLS generation counter wrapped!  Please report this."
 msgstr ""
 
-#: elf/dl-open.c:729
+#: elf/dl-open.c:741
 msgid "cannot allocate address lookup data"
 msgstr ""
 
-#: elf/dl-open.c:816
+#: elf/dl-open.c:799
 msgid "invalid mode for dlopen()"
 msgstr ""
 
-#: elf/dl-open.c:833
+#: elf/dl-open.c:816
 msgid "no more namespaces available for dlmopen()"
 msgstr ""
 
-#: elf/dl-open.c:858
+#: elf/dl-open.c:841
 msgid "invalid target namespace in dlmopen()"
 msgstr ""
 
-#: elf/dl-reloc.c:139
-msgid "cannot allocate memory in static TLS block"
+#: elf/dl-reloc.c:198
+msgid "TLS allocation error"
 msgstr ""
 
-#: elf/dl-reloc.c:261
+#: elf/dl-reloc.c:319
 msgid "cannot make segment writable for relocation"
 msgstr ""
 
-#: elf/dl-reloc.c:311
+#: elf/dl-reloc.c:372
 #, c-format
 msgid "%s: out of memory to store relocation results for %s\n"
 msgstr ""
 
-#: elf/dl-reloc.c:326
+#: elf/dl-reloc.c:387
 msgid "cannot restore segment prot after reloc"
 msgstr ""
 
-#: elf/dl-reloc.c:364
+#: elf/dl-reloc.c:425
 msgid "cannot apply additional memory protection after relocation"
 msgstr ""
 
@@ -698,7 +706,7 @@ msgstr ""
 msgid "RTLD_NEXT used in code not dynamically loaded"
 msgstr ""
 
-#: elf/dl-tls.c:1279
+#: elf/dl-tls.c:1276
 msgid "cannot create TLS data structures"
 msgstr ""
 
@@ -987,11 +995,11 @@ msgstr ""
 msgid "Can't open cache file directory %s\n"
 msgstr ""
 
-#: elf/ldd.bash.in:43
+#: elf/ldd.bash.in:45
 msgid "Written by %s and %s.\n"
 msgstr ""
 
-#: elf/ldd.bash.in:48
+#: elf/ldd.bash.in:50
 msgid ""
 "Usage: ldd [OPTION]... FILE...\n"
 "      --help              print this help and exit\n"
@@ -1000,48 +1008,49 @@ msgid ""
 "  -r, --function-relocs   process data and function relocations\n"
 "  -u, --unused            print unused direct dependencies\n"
 "  -v, --verbose           print all information\n"
+"  -t, --target-info       print target-specific properties\n"
 msgstr ""
 
-#: elf/ldd.bash.in:81
+#: elf/ldd.bash.in:89
 msgid "ldd: option \\`$1' is ambiguous"
 msgstr ""
 
-#: elf/ldd.bash.in:88
+#: elf/ldd.bash.in:96
 msgid "unrecognized option"
 msgstr ""
 
-#: elf/ldd.bash.in:89 elf/ldd.bash.in:126
+#: elf/ldd.bash.in:97 elf/ldd.bash.in:138
 msgid "Try \\`ldd --help' for more information."
 msgstr ""
 
-#: elf/ldd.bash.in:125
+#: elf/ldd.bash.in:137
 msgid "missing file arguments"
 msgstr ""
 
 #. TRANS This is a ``file doesn't exist'' error
 #. TRANS for ordinary files that are referenced in contexts where they are
 #. TRANS expected to already exist.
-#: elf/ldd.bash.in:148 sysdeps/gnu/errlist.h:13
+#: elf/ldd.bash.in:160 sysdeps/gnu/errlist.h:13
 msgid "No such file or directory"
 msgstr ""
 
-#: elf/ldd.bash.in:151 inet/rcmd.c:483
+#: elf/ldd.bash.in:163 inet/rcmd.c:483
 msgid "not regular file"
 msgstr ""
 
-#: elf/ldd.bash.in:154
+#: elf/ldd.bash.in:166
 msgid "warning: you do not have execution permission for"
 msgstr ""
 
-#: elf/ldd.bash.in:171
+#: elf/ldd.bash.in:183
 msgid "\tnot a dynamic executable"
 msgstr ""
 
-#: elf/ldd.bash.in:179
+#: elf/ldd.bash.in:191
 msgid "exited with unknown exit code"
 msgstr ""
 
-#: elf/ldd.bash.in:184
+#: elf/ldd.bash.in:196
 msgid "error: you do not have read permission for"
 msgstr ""
 
@@ -1143,32 +1152,38 @@ msgstr ""
 msgid "process %lu is no ELF program"
 msgstr ""
 
-#: elf/readelflib.c:34
+#: elf/readelflib.c:50 elf/readelflib.c:91 elf/readelflib.c:240
+#: elf/readelflib.c:274 elf/readelflib.c:287 elf/readelflib.c:323
 #, c-format
 msgid "file %s is truncated\n"
 msgstr ""
 
-#: elf/readelflib.c:63
+#: elf/readelflib.c:61
 #, c-format
 msgid "%s is a 32 bit ELF file.\n"
 msgstr ""
 
-#: elf/readelflib.c:65
+#: elf/readelflib.c:63
 #, c-format
 msgid "%s is a 64 bit ELF file.\n"
 msgstr ""
 
-#: elf/readelflib.c:67
+#: elf/readelflib.c:65
 #, c-format
 msgid "Unknown ELFCLASS in file %s.\n"
 msgstr ""
 
-#: elf/readelflib.c:74
+#: elf/readelflib.c:72
 #, c-format
 msgid "%s is not a shared object file (Type: %d).\n"
 msgstr ""
 
-#: elf/readelflib.c:101
+#: elf/readelflib.c:81
+#, c-format
+msgid "%s has an unexpected program header entry size.\n"
+msgstr ""
+
+#: elf/readelflib.c:113
 #, c-format
 msgid "more than one dynamic segment\n"
 msgstr ""
@@ -2721,17 +2736,17 @@ msgid ""
 "[-a|-m]"
 msgstr ""
 
-#: locale/programs/locale.c:521
+#: locale/programs/locale.c:533
 #, c-format
 msgid "while preparing output"
 msgstr ""
 
-#: locale/programs/locale.c:999
+#: locale/programs/locale.c:1017
 #, c-format
 msgid "Cannot set %s to default locale"
 msgstr ""
 
-#: locale/programs/locale.c:1097
+#: locale/programs/locale.c:1115
 #, c-format
 msgid "warning: The LOCPATH variable is set to \"%s\"\n"
 msgstr ""
@@ -3839,12 +3854,12 @@ msgstr ""
 msgid "yp_update: cannot get server address\n"
 msgstr ""
 
-#: nscd/aicache.c:77 nscd/hstcache.c:451
+#: nscd/aicache.c:77 nscd/hstcache.c:472
 #, c-format
 msgid "Haven't found \"%s\" in hosts cache!"
 msgstr ""
 
-#: nscd/aicache.c:79 nscd/hstcache.c:453
+#: nscd/aicache.c:79 nscd/hstcache.c:474
 #, c-format
 msgid "Reloading \"%s\" in hosts cache!"
 msgstr ""
@@ -4147,7 +4162,7 @@ msgstr ""
 msgid "setgroups failed"
 msgstr ""
 
-#: nscd/grpcache.c:384 nscd/hstcache.c:402 nscd/initgrcache.c:377
+#: nscd/grpcache.c:384 nscd/hstcache.c:423 nscd/initgrcache.c:377
 #: nscd/pwdcache.c:362 nscd/servicescache.c:309
 #, c-format
 msgid "short write in %s: %s"
@@ -4899,7 +4914,7 @@ msgstr ""
 msgid "No previous regular expression"
 msgstr ""
 
-#: posix/wordexp.c:1807
+#: posix/wordexp.c:1816
 msgid "parameter null or not set"
 msgstr ""
 
@@ -6292,46 +6307,43 @@ msgstr ""
 
 #. TRANS The file was the wrong type for the
 #. TRANS operation, or a data file had the wrong format.
-#. TRANS
-#. TRANS On some systems @code{chmod} returns this error if you try to set the
-#. TRANS sticky bit on a non-directory file; @pxref{Setting Permissions}.
-#: sysdeps/gnu/errlist.h:696
+#: sysdeps/gnu/errlist.h:693
 msgid "Inappropriate file type or format"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:699
+#: sysdeps/gnu/errlist.h:696
 msgid "RPC bad procedure for program"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:702
+#: sysdeps/gnu/errlist.h:699
 msgid "Authentication error"
 msgstr ""
 
 #. TRANS On @gnuhurdsystems{}, opening a file returns this error when the file is
 #. TRANS translated by a program and the translator program dies while starting
 #. TRANS up, before it has connected to the file.
-#: sysdeps/gnu/errlist.h:709
+#: sysdeps/gnu/errlist.h:706
 msgid "Translator died"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:712
+#: sysdeps/gnu/errlist.h:709
 msgid "RPC version wrong"
 msgstr ""
 
 #. TRANS You did @strong{what}?
-#: sysdeps/gnu/errlist.h:717
+#: sysdeps/gnu/errlist.h:714
 msgid "You really blew it this time"
 msgstr ""
 
 #. TRANS This means that the per-user limit on new process would be exceeded by
 #. TRANS an attempted @code{fork}.  @xref{Limits on Resources}, for details on
 #. TRANS the @code{RLIMIT_NPROC} limit.
-#: sysdeps/gnu/errlist.h:724
+#: sysdeps/gnu/errlist.h:721
 msgid "Too many processes"
 msgstr ""
 
 #. TRANS This error code has no purpose.
-#: sysdeps/gnu/errlist.h:729
+#: sysdeps/gnu/errlist.h:726
 msgid "Gratuitous error"
 msgstr ""
 
@@ -6347,11 +6359,11 @@ msgstr ""
 #. TRANS
 #. TRANS If the entire function is not available at all in the implementation,
 #. TRANS it returns @code{ENOSYS} instead.
-#: sysdeps/gnu/errlist.h:745
+#: sysdeps/gnu/errlist.h:742
 msgid "Not supported"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:748
+#: sysdeps/gnu/errlist.h:745
 msgid "RPC program version wrong"
 msgstr ""
 
@@ -6361,7 +6373,7 @@ msgstr ""
 #. TRANS error because functions such as @code{read} and @code{write} translate
 #. TRANS it into a @code{SIGTTIN} or @code{SIGTTOU} signal.  @xref{Job Control},
 #. TRANS for information on process groups and these signals.
-#: sysdeps/gnu/errlist.h:758
+#: sysdeps/gnu/errlist.h:755
 msgid "Inappropriate operation for background process"
 msgstr ""
 
@@ -6379,7 +6391,7 @@ msgstr ""
 #. TRANS @c
 #. TRANS @c Translators, please do not translate this litteraly, translate it into
 #. TRANS @c an idiomatic funny way of saying that the computer died.
-#: sysdeps/gnu/errlist.h:776
+#: sysdeps/gnu/errlist.h:773
 msgid "Computer bought the farm"
 msgstr ""
 
@@ -6388,34 +6400,34 @@ msgstr ""
 #. TRANS
 #. TRANS C libraries in many older Unix systems have @code{EWOULDBLOCK} as a
 #. TRANS separate error code.
-#: sysdeps/gnu/errlist.h:785
+#: sysdeps/gnu/errlist.h:782
 msgid "Operation would block"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:788
+#: sysdeps/gnu/errlist.h:785
 msgid "Need authenticator"
 msgstr ""
 
 #. TRANS The experienced user will know what is wrong.
 #. TRANS @c This error code is a joke.  Its perror text is part of the joke.
 #. TRANS @c Don't change it.
-#: sysdeps/gnu/errlist.h:795
+#: sysdeps/gnu/errlist.h:792
 msgid "?"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:798
+#: sysdeps/gnu/errlist.h:795
 msgid "RPC program not available"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:801
+#: sysdeps/gnu/errlist.h:798
 msgid "Initialization error"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:804
+#: sysdeps/gnu/errlist.h:801
 msgid "Device is remote"
 msgstr ""
 
-#: sysdeps/gnu/errlist.h:807
+#: sysdeps/gnu/errlist.h:804
 msgid "Too many levels of remote in path"
 msgstr ""
 
@@ -6520,19 +6532,19 @@ msgstr ""
 msgid "%s is for unknown machine %d.\n"
 msgstr ""
 
-#: sysdeps/x86_64/dl-cet.c:214
+#: sysdeps/x86_64/dl-cet.c:274
 msgid "rebuild shared object with IBT support enabled"
 msgstr ""
 
-#: sysdeps/x86_64/dl-cet.c:233
+#: sysdeps/x86_64/dl-cet.c:293
 msgid "rebuild shared object with SHSTK support enabled"
 msgstr ""
 
-#: sysdeps/x86_64/dl-cet.c:251
+#: sysdeps/x86_64/dl-cet.c:311
 msgid "can't disable IBT"
 msgstr ""
 
-#: sysdeps/x86_64/dl-cet.c:253
+#: sysdeps/x86_64/dl-cet.c:313
 msgid "can't disable SHSTK"
 msgstr ""
 
