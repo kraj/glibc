@@ -21,4 +21,7 @@
 /* Arbitrary start of the brk. This is after usual binary and library mappings.  */
 #define BRK_START	0x20000000
 
+/* Default top of the stack.  This is right below non-PIE binaries.  */
+#define STACK_TOP	0x08048000
+
 #endif /* i386/vm_param.h */

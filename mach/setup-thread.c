@@ -20,6 +20,7 @@
 #include <thread_state.h>
 #include <string.h>
 #include <ldsodefs.h>
+#include <vm_param.h>
 #include "sysdep.h"		/* Defines stack direction.  */
 
 #define	STACK_SIZE	(16 * 1024 * 1024) /* 16MB, arbitrary.  */
@@ -42,7 +43,13 @@ mach_setup_thread_impl (task_t task, thread_t thread, int is_call,
   stack = stack_base ? *stack_base ? : 0 : 0;
   anywhere = !stack_base || !*stack_base;
 
-  error = __vm_allocate (task, &stack, size + __vm_page_size, anywhere);
+  /* Leave the low addresses to non-PIE programs.  */
+  if (anywhere)
+    stack = STACK_TOP - (size + __vm_page_size);
+
+  error = __vm_allocate (task, &stack, size + __vm_page_size, 0);
+  if (error && anywhere)
+    error = __vm_allocate (task, &stack, size + __vm_page_size, 1);
   if (error)
     return error;
 
