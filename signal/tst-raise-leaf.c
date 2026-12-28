@@ -18,7 +18,6 @@
 
 #include <signal.h>
 #include <unistd.h>
-#include <unistd.h>
 
 #include <support/check.h>
 #include <support/xsignal.h>
