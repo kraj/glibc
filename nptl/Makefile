@@ -326,6 +326,7 @@ tests = \
   tst-pthread-gdb-attach-static \
   tst-pthread-getcpuclockid-invalid \
   tst-pthread-key1-static \
+  tst-pthread-sigqueue-leaf \
   tst-pthread-timedlock-lockloop \
   tst-pthread_exit-nothreads \
   tst-pthread_exit-nothreads-static \

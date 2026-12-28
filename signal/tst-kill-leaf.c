@@ -78,18 +78,6 @@ call_pthread_kill (void)
   return 5;
 }
 
-__attribute__ ((noinline))
-static unsigned int
-call_pthread_sigqueue (void)
-{
-  int r = pthread_sigqueue (pthread_self (), SIGUSR1, (union sigval) { 0 });
-  if (r == ENOSYS)
-    unsupported = 1;
-  else if (r != 0)
-    _exit (1);
-  return 5;
-}
-
 static int
 do_test (void)
 {
@@ -113,19 +101,11 @@ do_test (void)
   state = call_sigqueue ();
   if (!unsupported)
     TEST_COMPARE (seen, 8);
-  unsupported = 0;
 
   seen = 0;
   state = 9;
   state = call_pthread_kill ();
   TEST_COMPARE (seen, 9);
-
-  seen = 0;
-  state = 10;
-  state = call_pthread_sigqueue ();
-  if (!unsupported)
-    TEST_COMPARE (seen, 10);
-  unsupported = 0;
 
   return 0;
 }
