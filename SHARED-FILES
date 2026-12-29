@@ -545,7 +545,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/log10p1.c
   # math/aarch64/sve/la/log10p1f.c, revision 8124d30
   sysdeps/aarch64/fpu/sve/log10p1f.c
-  # math/aarch64/sve/la/log1p.c, revision 1aad38d
+  # math/aarch64/sve/la/log1p.c, revision 6a04a05
   sysdeps/aarch64/fpu/sve/log1p.c
   # math/aarch64/sve/la/log1pf.c, revision 5e51e52
   sysdeps/aarch64/fpu/sve/log1pf.c
@@ -775,7 +775,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/sinpif.c
   # math/aarch64/advsimd/la/tan.c, revision 5ae4cb7
   sysdeps/aarch64/fpu/advsimd/tan.c
-  # math/aarch64/advsimd/la/tanf.c, revision 1aad38d
+  # math/aarch64/advsimd/la/tanf.c, revision 52a710f
   sysdeps/aarch64/fpu/advsimd/tanf.c
   # math/aarch64/advsimd/la/tanh.c, revision 447bbaa
   sysdeps/aarch64/fpu/advsimd/tanh.c
@@ -819,9 +819,9 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/v_trigf_fallback.h
   # String routines
   # string/aarch64/__mtag_tag_region.S, revision 41e5ae5
-  sysdeps/aarch64/__mtag_tag_region.S
+  sysdeps/aarch64/__mte_tag_region.S
   # string/aarch64/__mtag_tag_zero_region.S, revision 41e5ae5
-  sysdeps/aarch64/__mtag_tag_zero_region.S
+  sysdeps/aarch64/__mte_tag_region_zero.S
   # string/aarch64/memchr-mte.S, revision 41e5ae5
   sysdeps/aarch64/memchr.S
   # string/aarch64/memchr-sve2.S, revision 5e20a93
