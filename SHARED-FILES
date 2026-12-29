@@ -531,9 +531,9 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/expm1.c
   # math/aarch64/sve/la/expm1f.c, revision d664b69
   sysdeps/aarch64/fpu/sve/expm1f.c
-  # math/aarch64/sve/la/hypot.c, revision 74d699d
+  # math/aarch64/sve/la/hypot.c, revision bf55a9a
   sysdeps/aarch64/fpu/sve/hypot.c
-  # math/aarch64/sve/la/hypotf.c, revision 74d699d
+  # math/aarch64/sve/la/hypotf.c, revision bf55a9a
   sysdeps/aarch64/fpu/sve/hypotf.c
   # math/aarch64/sve/la/log.c, revision 91b052e
   sysdeps/aarch64/fpu/sve/log.c
