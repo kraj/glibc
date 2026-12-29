@@ -319,7 +319,7 @@ fgets (__fortify_clang_overload_arg (char *, __restrict, __s), int __n,
 }
 
 __fortify_function __wur __nonnull ((4)) __attribute_overloadable__ size_t
-fread (__fortify_clang_overload_arg (void *, __restrict, __ptr),
+fread (__fortify_clang_overload_arg0 (void *, __restrict, __ptr),
        size_t __size, size_t __n, FILE *__restrict __stream)
      __fortify_clang_warning (__fortify_clang_bos0_static_lt (__size * __n, __ptr)
 			      && !__fortify_clang_mul_may_overflow (__size, __n),

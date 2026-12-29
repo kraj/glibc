@@ -21,7 +21,7 @@
 #endif
 
 __fortify_function __attribute_overloadable__ wchar_t *
-__NTH (wmemcpy (__fortify_clang_overload_arg (wchar_t *, __restrict, __s1),
+__NTH (wmemcpy (__fortify_clang_overload_arg0 (wchar_t *, __restrict, __s1),
 		const wchar_t *__restrict __s2, size_t __n))
      __fortify_clang_warning_only_if_bos0_lt2 (__n, __s1, sizeof (wchar_t),
 					       "wmemcpy called with length bigger "
@@ -33,7 +33,7 @@ __NTH (wmemcpy (__fortify_clang_overload_arg (wchar_t *, __restrict, __s1),
 }
 
 __fortify_function __attribute_overloadable__ wchar_t *
-__NTH (wmemmove (__fortify_clang_overload_arg (wchar_t *, ,__s1),
+__NTH (wmemmove (__fortify_clang_overload_arg0 (wchar_t *, ,__s1),
 		 const wchar_t *__s2, size_t __n))
      __fortify_clang_warning_only_if_bos0_lt2 (__n, __s1, sizeof (wchar_t),
 					       "wmemmove called with length bigger "
@@ -46,7 +46,7 @@ __NTH (wmemmove (__fortify_clang_overload_arg (wchar_t *, ,__s1),
 
 #ifdef __USE_GNU
 __fortify_function __attribute_overloadable__ wchar_t *
-__NTH (wmempcpy (__fortify_clang_overload_arg (wchar_t *, __restrict, __s1),
+__NTH (wmempcpy (__fortify_clang_overload_arg0 (wchar_t *, __restrict, __s1),
 		 const wchar_t *__restrict __s2, size_t __n))
      __fortify_clang_warning_only_if_bos0_lt2 (__n, __s1, sizeof (wchar_t),
 					       "wmempcpy called with length bigger "
@@ -59,7 +59,7 @@ __NTH (wmempcpy (__fortify_clang_overload_arg (wchar_t *, __restrict, __s1),
 #endif
 
 __fortify_function __attribute_overloadable__ wchar_t *
-__NTH (wmemset (__fortify_clang_overload_arg (wchar_t *, ,__s), wchar_t __c,
+__NTH (wmemset (__fortify_clang_overload_arg0 (wchar_t *, ,__s), wchar_t __c,
 		size_t __n))
      __fortify_clang_warning_only_if_bos0_lt2 (__n, __s, sizeof (wchar_t),
 					       "wmemset called with length bigger "
