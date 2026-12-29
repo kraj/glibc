@@ -32,26 +32,18 @@ static const struct data
 	    V2 (0x1.507834891188ep-4), V2 (-0x1.e30750a28c88ep-8),
 	    V2 (0x1.e8f48308acda4p-12), V2 (-0x1.6fc0032b3c29fp-16),
 	    V2 (0x1.af86ae521260bp-21), V2 (-0x1.012a9870eeb7dp-25) },
-  .range_val = V2 (0x1p63),
+  .range_val = V2 (0x1p53),
 };
 
-static float64x2_t VPCS_ATTR NOINLINE
-special_case (float64x2_t x, float64x2_t y, uint64x2_t odd, uint64x2_t cmp)
-{
-  /* Fall back to scalar code.  */
-  y = vreinterpretq_f64_u64 (veorq_u64 (vreinterpretq_u64_f64 (y), odd));
-  return v_call_f64 (cospi, x, y, cmp);
-}
-
 /* Approximation for vector double-precision cospi(x).
-   Maximum Error 3.06 ULP:
-  _ZGVnN2v_cospi(0x1.7dd4c0b03cc66p-5) got 0x1.fa854babfb6bep-1
-				      want 0x1.fa854babfb6c1p-1.  */
+   The maximum observed error is 2.75 + 0.5 ULP.
+   _ZGVnN2v_cospi(0x1.f691211cc5978p-6)
+    got 0x1.fd9fe07f782bfp-1
+   want 0x1.fd9fe07f782c2p-1.  */
 float64x2_t VPCS_ATTR V_NAME_D1 (cospi) (float64x2_t x)
 {
   const struct data *d = ptr_barrier (&data);
 
-  uint64x2_t cmp = vcageq_f64 (x, d->range_val);
   uint64x2_t odd
       = vshlq_n_u64 (vreinterpretq_u64_s64 (vcvtaq_s64_f64 (x)), 63);
 
@@ -65,10 +57,8 @@ float64x2_t VPCS_ATTR V_NAME_D1 (cospi) (float64x2_t x)
   float64x2_t r4 = vmulq_f64 (r2, r2);
   float64x2_t y = vmulq_f64 (v_pw_horner_9_f64 (r2, r4, d->poly), r);
 
-  /* Fallback to scalar.  */
-  if (__glibc_unlikely (v_any_u64 (cmp)))
-    return special_case (x, y, odd, cmp);
-
-  /* Reintroduce the sign bit for inputs which round to odd.  */
+  /* Finite |x| >= 2^53 is always an even integer.  For those inputs r is
+     0.5, the polynomial gives +1 and the sign bit is cleared.  */
+  odd = vbicq_u64 (odd, vcageq_f64 (x, d->range_val));
   return vreinterpretq_f64_u64 (veorq_u64 (vreinterpretq_u64_f64 (y), odd));
 }

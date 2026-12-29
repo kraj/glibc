@@ -28,25 +28,18 @@ static const struct data
   /* Taylor series coefficents for sin(pi * x).  */
   .poly = { V4 (0x1.921fb6p1f), V4 (-0x1.4abbcep2f), V4 (0x1.466bc6p1f),
 	    V4 (-0x1.32d2ccp-1f), V4 (0x1.50783p-4f), V4 (-0x1.e30750p-8f) },
-  .range_val = V4 (0x1p31f),
+  .range_val = V4 (0x1p24f),
 };
 
-static float32x4_t VPCS_ATTR NOINLINE
-special_case (float32x4_t x, float32x4_t y, uint32x4_t odd, uint32x4_t cmp)
-{
-  y = vreinterpretq_f32_u32 (veorq_u32 (vreinterpretq_u32_f32 (y), odd));
-  return v_call_f32 (cospif, x, y, cmp);
-}
-
-/* Approximation for vector single-precision cospi(x)
-    Maximum Error: 3.17 ULP:
-    _ZGVnN4v_cospif(0x1.d341a8p-5) got 0x1.f7cd56p-1
-				  want 0x1.f7cd5p-1.  */
+/* Approximation for vector single-precision cospi(x).
+   The maximum observed error is 2.67 + 0.5 ULP.
+   _ZGVnN4v_cospif(0x1.d341a8p-5)
+    got 0x1.f7cd56p-1
+   want 0x1.f7cd5p-1.  */
 float32x4_t VPCS_ATTR NOINLINE V_NAME_F1 (cospi) (float32x4_t x)
 {
   const struct data *d = ptr_barrier (&data);
 
-  uint32x4_t cmp = vcageq_f32 (x, d->range_val);
   uint32x4_t odd
       = vshlq_n_u32 (vreinterpretq_u32_s32 (vcvtaq_s32_f32 (x)), 31);
 
@@ -61,11 +54,9 @@ float32x4_t VPCS_ATTR NOINLINE V_NAME_F1 (cospi) (float32x4_t x)
   float32x4_t r4 = vmulq_f32 (r2, r2);
   float32x4_t y = vmulq_f32 (v_pw_horner_5_f32 (r2, r4, d->poly), r);
 
-  /* Fallback to scalar.  */
-  if (__glibc_unlikely (v_any_u32 (cmp)))
-    return special_case (x, y, odd, cmp);
-
-  /* Reintroduce the sign bit for inputs which round to odd.  */
+  /* Finite |x| >= 2^24 is always an even integer.  For those inputs r is
+     0.5, the polynomial gives +1 and the sign bit is cleared.  */
+  odd = vbicq_u32 (odd, vcageq_f32 (x, d->range_val));
   return vreinterpretq_f32_u32 (veorq_u32 (vreinterpretq_u32_f32 (y), odd));
 }
 libmvec_hidden_def (V_NAME_F1 (cospi))
