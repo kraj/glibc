@@ -84,6 +84,7 @@ L(copy32_128):
 	stp	C_q, D_q, [dstend, -32]
 	ret
 
+	.p2align 4
 	/* Copy 65..128 bytes.  */
 L(copy128):
 	ldp	E_q, F_q, [src, 32]
@@ -143,9 +144,9 @@ END (__memcpy_sve)
 
 
 ENTRY (__memmove_sve)
+	cntb	vlen
 	cmp	count, 128
 	b.hi	L(move_long)
-	cntb	vlen
 	cmp	count, vlen, lsl 1
 	b.hi	L(copy32_128)
 	whilelo p0.b, xzr, count
