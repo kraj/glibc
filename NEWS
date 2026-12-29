@@ -129,6 +129,7 @@ The following bugs are resolved with this release:
     thread stack
   [35172] libc: fts_children(ftsp, 0) returns FTS_NSOK and leaks
     FTS_STAT_REQUIRED in st_size when compar is NULL
+  [35251] libc: sync_file_range ignores the flags argument on mips o32
 
 Version 2.44
 
