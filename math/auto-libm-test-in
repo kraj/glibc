@@ -5912,6 +5912,10 @@ exp -0x6.58b64p-4
 exp 0x1.fefe02p-16
 # the next value generates larger error bounds on x86_64 (binary64)
 exp -0x1.0c4af1ad4ee36p+9
+# AArch64 SVE exp special-case bound (subnormal results)
+exp -0x1.62336f49c49a1p+9
+exp -0x1.62336f49c3c7ep+9
+exp -0x1.62336f2e48e8ap+9
 
 exp10 0
 exp10 -0
@@ -5988,6 +5992,8 @@ exp10 0x5.b00bcd891ffe56fp+0
 exp10 0xe.8b349p+4
 exp10 0x3.495c78p+0
 exp10 0xf.f33f6p+0
+# AArch64 SVE exp10 special-case bound (subnormal results)
+exp10 -0x1.33a7ae8db8bacp+8
 
 exp10m1 0
 exp10m1 -0
@@ -6216,6 +6222,8 @@ exp2 -0xe.2ce69p-4
 exp2 -0xc.1bf12p-16
 exp2 -0x4.8ce878p-4
 exp2 0xf.93d18bf7be8d272p-4
+# AArch64 SVE exp2 special-case bound (subnormal results)
+exp2 -0x1.ff00fff2e48e9p+9
 
 exp2m1 0
 exp2m1 -0

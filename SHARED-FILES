@@ -507,9 +507,9 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/erfcf.c
   # math/aarch64/sve/la/erff.c, revision 1aad38d
   sysdeps/aarch64/fpu/sve/erff.c
-  # math/aarch64/sve/la/exp.c, revision d664b69
+  # math/aarch64/sve/la/exp.c, revision 22bc70e
   sysdeps/aarch64/fpu/sve/exp.c
-  # math/aarch64/sve/la/exp10.c, revision d664b69
+  # math/aarch64/sve/la/exp10.c, revision 22bc70e
   sysdeps/aarch64/fpu/sve/exp10.c
   # math/aarch64/sve/la/exp10f.c, revision d664b69
   sysdeps/aarch64/fpu/sve/exp10f.c
@@ -517,7 +517,7 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/sve/exp10m1.c
   # math/aarch64/sve/la/exp10m1f.c, revision d664b69
   sysdeps/aarch64/fpu/sve/exp10m1f.c
-  # math/aarch64/sve/la/exp2.c, revision d664b69
+  # math/aarch64/sve/la/exp2.c, revision 22bc70e
   sysdeps/aarch64/fpu/sve/exp2.c
   # math/aarch64/sve/la/exp2f.c, revision d664b69
   sysdeps/aarch64/fpu/sve/exp2f.c
