@@ -530,6 +530,8 @@ CFLAGS-raise.op = $(no-stack-protector)
 CFLAGS-raise_direct.o = $(no-stack-protector)
 CFLAGS-raise_direct.op = $(no-stack-protector)
 
+CFLAGS-raise_direct.c += -fasynchronous-unwind-tables
+
 tests-special += \
   $(objpfx)tst-signal-numbers.out \
   # tests-special
