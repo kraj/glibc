@@ -22,25 +22,29 @@
 # error "Never use <bits/string_fortified.h> directly; include <string.h> instead."
 #endif
 
-__fortify_function void *
-__NTH (memcpy (void *__restrict __dest, const void *__restrict __src,
-	       size_t __len))
+__fortify_function __attribute_overloadable__ __nonnull ((1, 2)) void *
+__NTH (memcpy (__fortify_clang_overload_arg0 (void *, __restrict, __dest),
+	       const void *__restrict __src, size_t __len))
+     __fortify_clang_warn_if_dest_too_small0 (__dest, __len)
 {
   return __builtin___memcpy_chk (__dest, __src, __len,
 				 __glibc_objsize0 (__dest));
 }
 
-__fortify_function void *
-__NTH (memmove (void *__dest, const void *__src, size_t __len))
+__fortify_function __attribute_overloadable__ __nonnull ((1, 2)) void *
+__NTH (memmove (__fortify_clang_overload_arg0 (void *, , __dest),
+		const void *__src, size_t __len))
+     __fortify_clang_warn_if_dest_too_small0 (__dest, __len)
 {
   return __builtin___memmove_chk (__dest, __src, __len,
 				  __glibc_objsize0 (__dest));
 }
 
 #ifdef __USE_GNU
-__fortify_function void *
-__NTH (mempcpy (void *__restrict __dest, const void *__restrict __src,
-		size_t __len))
+__fortify_function __attribute_overloadable__ __nonnull ((1, 2)) void *
+__NTH (mempcpy (__fortify_clang_overload_arg0 (void *, __restrict, __dest),
+		const void *__restrict __src, size_t __len))
+     __fortify_clang_warn_if_dest_too_small0 (__dest, __len)
 {
   return __builtin___mempcpy_chk (__dest, __src, __len,
 				  __glibc_objsize0 (__dest));
@@ -53,8 +57,10 @@ __NTH (mempcpy (void *__restrict __dest, const void *__restrict __src,
    especially problematic if the intended fill value is zero.  In this
    case no work is done at all.  We detect these problems by referring
    non-existing functions.  */
-__fortify_function void *
-__NTH (memset (void *__dest, int __ch, size_t __len))
+__fortify_function __attribute_overloadable__ __nonnull ((1)) void *
+__NTH (memset (__fortify_clang_overload_arg0 (void *, , __dest),
+	       int __ch, size_t __len))
+     __fortify_clang_warn_if_dest_too_small0 (__dest, __len)
 {
   return __builtin___memset_chk (__dest, __ch, __len,
 				 __glibc_objsize0 (__dest));
@@ -66,8 +72,10 @@ __NTH (memset (void *__dest, int __ch, size_t __len))
 void __explicit_bzero_chk (void *__dest, size_t __len, size_t __destlen)
   __THROW __nonnull ((1)) __fortified_attr_access (__write_only__, 1, 2);
 
-__fortify_function void
-__NTH (explicit_bzero (void *__dest, size_t __len))
+__fortify_function __attribute_overloadable__ __nonnull ((1)) void
+__NTH (explicit_bzero (__fortify_clang_overload_arg0 (void *, , __dest),
+		       size_t __len))
+     __fortify_clang_warn_if_dest_too_small0 (__dest, __len)
 {
   __explicit_bzero_chk (__dest, __len, __glibc_objsize0 (__dest));
 }
