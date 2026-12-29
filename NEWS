@@ -112,6 +112,9 @@ The following bugs are resolved with this release:
     sizes >= 8 MB when VL is 128 or 256
 
 Version 2.40
+  [35247] libc: _FORTIFY_SOURCE=3: Clang misses bounds checks for mem*/wmem*
+    functions when a counted_by destination is passed through a function
+    parameter
 
 Major new features:
 
