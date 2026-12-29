@@ -715,9 +715,9 @@ arm-optimized-routines:
   sysdeps/aarch64/fpu/advsimd/expm1.c
   # math/aarch64/advsimd/la/expm1f.c, revision a5092e8
   sysdeps/aarch64/fpu/advsimd/expm1f.c
-  # math/aarch64/advsimd/la/hypot.c, revision 09f8d05
+  # math/aarch64/advsimd/la/hypot.c, revision bf55a9a
   sysdeps/aarch64/fpu/advsimd/hypot.c
-  # math/aarch64/advsimd/la/hypotf.c, revision 99dff4f
+  # math/aarch64/advsimd/la/hypotf.c, revision bf55a9a
   sysdeps/aarch64/fpu/advsimd/hypotf.c
   # math/aarch64/advsimd/la/log.c, revision 0345857
   sysdeps/aarch64/fpu/advsimd/log.c
