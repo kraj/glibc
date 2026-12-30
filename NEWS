@@ -176,6 +176,8 @@ The following bugs are resolved with this release:
     bytes, exceeding MB_CUR_MAX==1 (CVE-2026-146838)
   [35136] regex: double free after partial realloc failure in
     re_copy_regs (CVE-2026-145112)
+  [35226] string: aarch64: memset_a64fx leaves bytes uncleared for
+    sizes >= 8 MB when VL is 128 or 256
 
 Security related changes:
 
