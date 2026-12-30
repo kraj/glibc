@@ -93,6 +93,7 @@ def compile_dump(cxx, source, dump):
         os.unlink(dump)
     cmd = cxx + ['-fsyntax-only', '-fdump-lang-raw=' + dump, '-x', 'c++', '-']
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE,
+                            env=dict(os.environ, LC_ALL="C"),
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             universal_newlines=True)
     output = proc.communicate(source)[0]
