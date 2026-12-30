@@ -130,6 +130,8 @@ The following bugs are resolved with this release:
   [35172] libc: fts_children(ftsp, 0) returns FTS_NSOK and leaks
     FTS_STAT_REQUIRED in st_size when compar is NULL
   [35251] libc: sync_file_range ignores the flags argument on mips o32
+  [35252] build: Parallel build failure with glibc-2.44 (mv: cannot stat
+    /.../libc.so.6.new: No such file or directory)
 
 Version 2.44
 
