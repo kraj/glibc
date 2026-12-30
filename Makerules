@@ -1017,7 +1017,12 @@ ifdef libc.so-version
 $(inst_slibdir)/libc.so$(libc.so-version): $(common-objpfx)libc.so $(+force)
 	$(do-install-program)
 
+# Only the top-level make installs the shared library.  Some subdirectories
+# (manual) run their own install target from subdir_install, which would
+# otherwise race with the top-level make to create the same file.
+ifndef subdir
 install: $(inst_slibdir)/libc.so$(libc.so-version)
+endif
 
 # This fragment of linker script gives the OUTPUT_FORMAT statement
 # for the configuration we are building.  We put this statement into
@@ -1057,7 +1062,9 @@ $(inst_libdir)/libc.so: $(common-objpfx)format.lds \
 endif
 
 else
+ifndef subdir
 install: $(inst_slibdir)/libc.so
+endif
 $(inst_slibdir)/libc.so: $(common-objpfx)libc.so $(+force)
 	$(do-install-program)
 endif
