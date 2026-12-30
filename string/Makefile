@@ -167,6 +167,7 @@ tests := \
   test-mempcpy \
   test-memrchr \
   test-memset \
+  test-memset-large \
   test-memset_explicit \
   test-rawmemchr \
   test-sig_np \
