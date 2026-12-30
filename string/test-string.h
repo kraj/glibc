@@ -54,14 +54,23 @@ extern impl_t __start_impls[], __stop_impls[];
 #include <errno.h>
 #include <time.h>
 #include <ifunc-impl-list.h>
+#include <support/test-driver.h>
+#include <support/xunistd.h>
+#include <sys/wait.h>
+#include <test-string-sysdep.h>
 #define GL(x) _##x
 #define GLRO(x) _##x
 
 
-# define TEST_FUNCTION test_main
+/* Run the test on all the configurations from test-string-sysdep.h.  */
+# define TEST_FUNCTION test_string_driver (test_main)
 # ifndef TIMEOUT
 #  define TIMEOUT (4 * 60)
 # endif
+/* The timeout is for each configuration.  */
+enum { test_string_timeout = TIMEOUT };
+# undef TIMEOUT
+# define TIMEOUT (test_string_timeout * test_string_configs ())
 # define OPT_ITERATIONS 10000
 # define OPT_RANDOM 10001
 # define OPT_SEED 10002
@@ -210,6 +219,72 @@ test_init (void)
 
   buf1_size = BUF1PAGES * page_size;
   buf2_size = page_size;
+}
+
+/* Return the number of times the test should run.  */
+static __attribute_maybe_unused__ unsigned int
+test_string_configs (void)
+{
+  static unsigned int configs;
+  if (configs == 0)
+    {
+#ifdef TEST_NAME
+      /* Only functions with multiple implementations are worth
+	 repeating.  */
+      if (__libc_ifunc_impl_list (TEST_NAME, func_list,
+				  sizeof func_list / sizeof func_list[0]) > 0)
+	configs = test_string_num_configs ();
+#endif
+      configs = MAX (configs, 1);
+    }
+  return configs;
+}
+
+static int (*test_string_function) (void);
+
+static int
+test_string_run (void)
+{
+  unsigned int configs = test_string_configs ();
+  if (configs == 1)
+    return test_string_function ();
+
+  int result = 0;
+  for (unsigned int i = 0; i < configs; i++)
+    {
+      /* Use a new process so each configuration starts from the same state,
+	 and the change does not affect the current process.  */
+      pid_t pid = xfork ();
+      if (pid == 0)
+	{
+	  test_string_set_config (i);
+	  int r = test_string_function ();
+	  fflush (stdout);
+	  _exit (r);
+	}
+
+      int status;
+      xwaitpid (pid, &status, 0);
+      if (status == 0)
+	continue;
+      printf ("error: test failed for configuration %u (wait status 0x%x)\n",
+	      i, status);
+      if (WIFEXITED (status) && WEXITSTATUS (status) == EXIT_UNSUPPORTED
+	  && result == 0)
+	result = EXIT_UNSUPPORTED;
+      else
+	result = 1;
+    }
+  return result;
+}
+
+/* Used by TEST_FUNCTION, it allows test_main to be either static or
+   external.  */
+static __attribute_maybe_unused__ int
+(*test_string_driver (int (*function) (void))) (void)
+{
+  test_string_function = function;
+  return test_string_run;
 }
 
 #endif
