@@ -90,6 +90,7 @@ __sigreturn (struct sigcontext *scp)
   struct hurd_sigstate *ss;
   struct hurd_userlink *link = (void *) &scp[1];
   int *usp;
+  volatile char *touch;
 
   /* Stack usage while trampolining back:
    * register dump, parameters, and rough estimation of usage in __sigreturn2
@@ -101,8 +102,12 @@ __sigreturn (struct sigcontext *scp)
 
   usp = (int *) scp->sc_uesp;
 
-  /* If we are to segfault, do it now before locking the ss.  */
-  memset ((void*) usp - tramp_usage, 0, tramp_usage);
+  /* If we are to segfault, do it now before locking the ss.
+   * But keep the content intact: the xstate is still there, needed below.  */
+  touch = (volatile char *) usp - 1;
+  *touch = *touch;
+  touch = (volatile char *) usp - tramp_usage;
+  *touch = *touch;
 
   ss = _hurd_self_sigstate ();
   _hurd_sigstate_lock (ss);
