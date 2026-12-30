@@ -124,12 +124,14 @@ L(last):
 	ret
 
 	// count >= L1_SIZE
+	// The prefetch and the DC ZVA loops assume that 4 vectors cover a
+	// cache line, so use them only for 512-bit vectors.
 	.p2align 3
 L(L1_prefetch):
-	cmp	count, L2_SIZE
-	b.hs	L(L2)
 	cmp	vector_length, 64
 	b.ne	L(unroll8)
+	cmp	count, L2_SIZE
+	b.hs	L(L2)
 1:	st1b_unroll 0, 3
 	prfm	pstl1keep, [dst, PF_DIST_L1]
 	st1b_unroll 4, 7
@@ -140,7 +142,7 @@ L(L1_prefetch):
 	b.hs	1b
 	b	L(unroll8)
 
-	// count >= L2_SIZE
+	// count >= L2_SIZE, vector_length == 64
 	.p2align 3
 L(L2):
 	tst	valw, 255
