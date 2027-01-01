@@ -1,6 +1,6 @@
 /* Test that dlopen on a large-e_phnum DSO does not overflow the stack when
    called from a thread with PTHREAD_STACK_MIN stack size (BZ #26577).
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

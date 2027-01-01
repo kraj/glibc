@@ -1,6 +1,6 @@
 /* Save current context.
 
-   Copyright (C) 2009-2026 Free Software Foundation, Inc.
+   Copyright (C) 2009-2027 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 

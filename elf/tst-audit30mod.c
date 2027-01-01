@@ -1,6 +1,6 @@
 /* Module used by tst-audit30 (BZ #35074): the first call from the test
    program goes through the PLT and triggers lazy binding.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

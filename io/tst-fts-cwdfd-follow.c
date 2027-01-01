@@ -1,5 +1,5 @@
 /* Check fts_set FTS_FOLLOW on directories in an FTS_CWDFD walk (BZ 34781).
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

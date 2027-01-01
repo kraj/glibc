@@ -1,6 +1,6 @@
 /* Minimal audit module used by tst-bz34144-audit to force PLT calls
    to go through _dl_runtime_profile instead of _dl_runtime_resolve.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

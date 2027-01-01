@@ -1,6 +1,6 @@
 /* Check that a stack-protector-instrumented IFUNC resolver works in a
    static binary.  BZ #34164.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

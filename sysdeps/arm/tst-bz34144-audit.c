@@ -1,6 +1,6 @@
 /* Test that lazy PLT resolution via _dl_runtime_profile preserves
    caller-saved VFP registers used to pass double arguments (BZ 34144).
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

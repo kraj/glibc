@@ -4,7 +4,7 @@
    trampoline CFI is broken (the caller CFA off by the 16 bytes pushed by
    the PLT header), the unwind either crashes, stops early, or produces
    duplicated caller frames; all of those fail the test.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

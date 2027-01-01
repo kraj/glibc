@@ -1,7 +1,7 @@
 /* Test to check that static binary without PT_GNU_PROPERTY can
    still be enforced to have BTI marking (and abort since it
    doesn't have any).
-   Copyright (C) 2025 Free Software Foundation, Inc.
+   Copyright (C) 2025-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

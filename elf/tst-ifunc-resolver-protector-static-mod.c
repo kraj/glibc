@@ -1,6 +1,6 @@
 /* Stack-protector-instrumented IFUNC resolver used by
    tst-ifunc-resolver-protector-static.  BZ #34164.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

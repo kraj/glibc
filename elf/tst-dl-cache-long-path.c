@@ -1,6 +1,6 @@
 /* Test dlopen through ld.so.cache with a cache entry longer than the
    dl_scratch_buffer inline area.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

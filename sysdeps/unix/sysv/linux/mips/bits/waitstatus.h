@@ -1,7 +1,7 @@
 /* Definitions of status bits for `wait' et al.
    MIPS version, based on the generic version (bits/waitstatus.h).
 
-   Copyright (C) 1992-2026 Free Software Foundation, Inc.
+   Copyright (C) 1992-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

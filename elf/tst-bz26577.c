@@ -1,6 +1,6 @@
 /* Tests for BZ #26577: stack overflow when loading a crafted ELF with
    large e_phnum in _dl_map_object_from_fd.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

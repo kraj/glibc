@@ -1,5 +1,5 @@
 /* Definitions for ELF binary marking: generic version.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 

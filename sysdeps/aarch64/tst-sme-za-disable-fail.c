@@ -1,5 +1,5 @@
 /* Test that __libc_arm_za_disable aborts on unknown TPIDR2 extensions.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or

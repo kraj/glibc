@@ -1,6 +1,6 @@
 /* Test that the glibc.cpu.name tunable is parsed correctly during early
    startup of a static PIE binary (bug 34205).
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
